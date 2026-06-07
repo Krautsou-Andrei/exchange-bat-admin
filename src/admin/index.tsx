@@ -20,19 +20,17 @@ import { AdminCreate } from "@/pages/admin/adminCreate/adminCreate";
 import { AdminEdit } from "@/pages/admin/adminEdit/adminEdit";
 import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
-import { PayoutCreate } from "@/pages/payuot/payout-create/payout-create";
-import { PayoutList } from "@/pages/payuot/payout-list/payout-list";
 import { RateCreate, RateEdit, RateList } from "@/pages/rates";
-import {
-  TelegramMessageCreate,
-  TelegramMessageEdit,
-  TelegramMessageList,
-} from "@/pages/telegram-messages";
 import {
   TelegramButtonCreate,
   TelegramButtonEdit,
   TelegramButtonList,
 } from "@/pages/telegram-buttons";
+import {
+  TelegramMessageCreate,
+  TelegramMessageEdit,
+  TelegramMessageList,
+} from "@/pages/telegram-messages";
 import { UserEdit } from "@/pages/users/userEdit/userEdit";
 import { UserList } from "@/pages/users/userList/userList";
 import { UserShow } from "@/pages/users/userShow/userShow";
@@ -40,15 +38,13 @@ import { WithdrawCreate } from "@/pages/withdraw/withdraw-create/withdraw-create
 import { WithdrawList } from "@/pages/withdraw/withdraw-list/withdraw-list";
 import { WithdrawShow } from "@/pages/withdraw/withdraw-show/withdraw-show";
 
-import { useAdminStore } from "@/entities/admin/model/store/admin.store";
-import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
-import { CustomAppBar } from "@/features/custom-app-bar";
-
 import authProvider from "./authProvider";
 import { dataProvider } from "./dataProvider";
 import { i18nProvider } from "./i18nProvider";
 import { LoginPage } from "./login-page";
 import { useInitAdmin } from "./model/hooks/useInitAdminRole";
+import { useAdminStore } from "@/entities/admin/model/store/admin.store";
+import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
 const theme = deepmerge(defaultDarkTheme, {
   components: {
@@ -79,9 +75,7 @@ const MyMenu = () => (
 );
 
 const MyLayout = ({ children }: { children: React.ReactNode }) => (
-  <Layout menu={MyMenu} appBar={CustomAppBar}>
-    {children}
-  </Layout>
+  <Layout menu={MyMenu}>{children}</Layout>
 );
 
 const App = () => {
@@ -150,13 +144,6 @@ const App = () => {
             show={WithdrawShow}
             create={WithdrawCreate}
             options={{ label: "Запросы на вывод" }}
-            icon={CreditCardIcon}
-          />
-          <Resource
-            name="payout"
-            list={PayoutList}
-            create={PayoutCreate}
-            options={{ label: "Вывод RUB" }}
             icon={CreditCardIcon}
           />
         </>
