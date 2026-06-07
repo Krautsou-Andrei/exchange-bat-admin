@@ -1,0 +1,11 @@
+import { Create, SimpleForm, TextInput } from "react-admin";
+
+export const TelegramMessageCreate = () => (
+  <Create>
+    <SimpleForm>
+      <TextInput source="key" label="Key" required fullWidth />
+      <TextInput source="label" label="Label" fullWidth />
+      <TextInput source="text" label="Text" multiline minRows={8} required fullWidth />
+    </SimpleForm>
+  </Create>
+);

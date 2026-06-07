@@ -1,0 +1,333 @@
+import type { AxiosError } from "axios";
+import type { DataProvider, RaRecord } from "react-admin";
+
+import { CURRENCIES } from "@/model/types/exchange.type";
+
+import apiInstance from "@/api/axiosInstance";
+
+function extractErrorMessage(error: AxiosError<{ message: string }>): string {
+  const raw = error?.response?.data?.message || error?.message;
+
+  if (Array.isArray(raw)) {
+    return raw.join("\n"); // каждый элемент с новой строки
+  }
+
+  if (typeof raw === "string") {
+    return raw;
+  }
+
+  return "Произошла неизвестная ошибка";
+}
+
+function withErrorHandler<T>(fn: () => Promise<T>): Promise<T> {
+  return fn().catch((error) => {
+    throw new Error(extractErrorMessage(error));
+  });
+}
+
+function normalizeRecord(record: unknown): RaRecord {
+  const source =
+    record && typeof record === "object"
+      ? (record as { key?: string; id?: string })
+      : {};
+
+  return {
+    ...source,
+    id: source.id ?? source.key ?? "",
+  };
+}
+
+function normalizeResourceRecord(resource: string, record: unknown) {
+  const normalized = normalizeRecord(record);
+  const emptyUser = {
+    id: "",
+    telegramId: "",
+    username: "",
+    accountId: "",
+    phone: "",
+    address: "",
+    wallet: "",
+    balance: 0,
+    balanceUSDT: 0,
+    balanceRUB: 0,
+    referralCode: "",
+    refLevel1: "",
+    refLevel2: "",
+  };
+
+  if (resource === "users") {
+    return {
+      telegramId: "",
+      username: "",
+      accountId: "",
+      phone: "",
+      address: "",
+      wallet: "",
+      balance: 0,
+      balanceUSDT: 0,
+      balanceRUB: 0,
+      referralCode: "",
+      refLevel1: "",
+      refLevel2: "",
+      createdAt: "",
+      updatedAt: "",
+      ...normalized,
+    };
+  }
+
+  if (resource === "admin") {
+    return {
+      username: "",
+      telegramId: "",
+      phone: "",
+      role: "",
+      createdAt: "",
+      updatedAt: "",
+      ...normalized,
+    };
+  }
+
+  if (
+    resource === "exchange" ||
+    resource === "payout" ||
+    resource === "withdraw"
+  ) {
+    return {
+      payment: {},
+      payout: {},
+      amount: 0,
+      amountFrom: 0,
+      amountTo: 0,
+      status: "",
+      currency: "",
+      ...normalized,
+      user: {
+        ...emptyUser,
+        ...((normalized.user && typeof normalized.user === "object"
+          ? normalized.user
+          : {}) as Record<string, unknown>),
+      },
+    };
+  }
+
+  return normalized;
+}
+
+const getResponseList = (payload: unknown) => {
+  if (Array.isArray(payload)) {
+    return payload;
+  }
+
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "data" in payload &&
+    Array.isArray((payload as { data?: unknown }).data)
+  ) {
+    return (payload as { data: unknown[] }).data;
+  }
+
+  return [];
+};
+
+const getResponseTotal = (payload: unknown, fallback: number) => {
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "total" in payload &&
+    typeof (payload as { total?: unknown }).total === "number"
+  ) {
+    return (payload as { total: number }).total;
+  }
+
+  return fallback;
+};
+
+export const dataProvider = {
+  getList: (resource, params) =>
+    withErrorHandler(async () => {
+      const { page = 1, perPage = 10 } = params.pagination || {};
+
+      let response;
+      if (resource === "admin") {
+        response = await apiInstance.get("admin", {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+          },
+        });
+      } else if (resource === "users") {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            id: params.filter?.id,
+            telegramId: params.filter?.telegramId,
+            username: params.filter?.username,
+          },
+        });
+      } else if (resource === "exchange") {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            id: params.filter?.id,
+            userId: params.filter?.userId,
+            phone: params.filter?.phone,
+            type: params.filter?.type,
+          },
+        });
+      } else if (resource === "payout") {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            id: "",
+            currency: CURRENCIES.RUB,
+          },
+        });
+      } else if (resource === "rates") {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            fromCurrency: params.filter?.fromCurrency,
+            toCurrency: params.filter?.toCurrency,
+          },
+        });
+      } else if (
+        resource === "telegram-messages" ||
+        resource === "telegram-buttons"
+      ) {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            key: params.filter?.key,
+          },
+        });
+      } else {
+        response = await apiInstance.get(`/admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+          },
+        });
+      }
+
+      const data = getResponseList(response.data).map((record) =>
+        normalizeResourceRecord(resource, record),
+      );
+
+      return {
+        data,
+        total: getResponseTotal(response.data, data.length),
+      };
+    }),
+
+  getOne: (resource, params) =>
+    withErrorHandler(async () => {
+      let response;
+      if (resource === "admin") {
+        response = await apiInstance.get(`admin/${params.id}`);
+      } else if (resource === "users") {
+        response = await apiInstance.get(
+          `admin/${resource}/by-id/${params.id}`,
+        );
+      } else if (resource === "balance") {
+        response = await apiInstance.get(`/admin/${resource}`);
+      } else {
+        response = await apiInstance.get(`admin/${resource}/${params.id}`);
+      }
+
+      return { data: normalizeResourceRecord(resource, response.data) };
+    }),
+
+  update: (resource, params) =>
+    withErrorHandler(async () => {
+      const { id, data } = params;
+
+      if (resource !== "rates" && data.rate) {
+        data.rate = Number(data.rate);
+      }
+
+      if (data.card) {
+        data.card = Number(data.card);
+      }
+
+      if (data.phone) {
+        data.phone = String(data.phone);
+      }
+
+      if (data.accountId) {
+        data.accountId = String(data.accountId);
+      }
+
+      const url =
+        resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
+      const response = await apiInstance.put(url, data);
+
+      return { data: normalizeResourceRecord(resource, response.data) };
+    }),
+
+  create: (resource, params) =>
+    withErrorHandler(async () => {
+      const url =
+        resource === "admin"
+          ? "/admin"
+          : `/admin/${params.data.url ? params.data.url : resource}`;
+      const response = await apiInstance.post(url, params.data);
+
+      return { data: normalizeResourceRecord(resource, response.data) };
+    }),
+
+  getMany: (resource, params) =>
+    withErrorHandler(async () => {
+      const { ids } = params;
+
+      const response = await apiInstance.get(`/admin/${resource}/many`, {
+        params: { ids },
+      });
+      const data = getResponseList(response.data).map((record) =>
+        normalizeResourceRecord(resource, record),
+      );
+
+      return { data };
+    }),
+  getManyReference: (resource, params) =>
+    withErrorHandler(async () => {
+      const { page = 1, perPage = 10 } = params.pagination || {};
+
+      const response = await apiInstance.get(`/admin/${resource}`, {
+        params: {
+          page,
+          limit: perPage,
+        },
+      });
+      const data = getResponseList(response.data).map((record) =>
+        normalizeResourceRecord(resource, record),
+      );
+
+      return {
+        data,
+        total: getResponseTotal(response.data, data.length),
+      };
+    }),
+
+  updateMany: () => Promise.reject("Not implemented"),
+  delete: (resource, params) =>
+    withErrorHandler(async () => {
+      const { id } = params;
+      const url =
+        resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
+      const response = await apiInstance.delete(url);
+
+      return { data: normalizeResourceRecord(resource, response.data) };
+    }),
+  deleteMany: (resource, params) =>
+    withErrorHandler(async () => {
+      const { ids } = params; // массив id для удаления
+      await apiInstance.delete(`/admin/${resource}`, { data: { ids } });
+      return { data: ids }; // возвращаем удалённые id
+    }),
+} as DataProvider;
