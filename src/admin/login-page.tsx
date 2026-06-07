@@ -54,6 +54,7 @@ export const LoginPage = () => {
 
     if (!authToken) {
       notify("Start Telegram login first", { type: "warning" });
+
       return;
     }
 
@@ -62,6 +63,8 @@ export const LoginPage = () => {
     try {
       await login({ authToken });
     } catch {
+      localStorage.removeItem(ADMIN_TELEGRAM_AUTH_TOKEN);
+      setTelegramAuthToken("");
       notify("Telegram authorization is not confirmed", { type: "error" });
     } finally {
       setIsLoading(false);

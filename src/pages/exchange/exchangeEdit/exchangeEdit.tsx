@@ -23,6 +23,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      mutationMode="pessimistic"
       redirect="list"
       transform={(data) => ({
         type: data.type,

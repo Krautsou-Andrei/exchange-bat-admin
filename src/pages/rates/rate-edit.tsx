@@ -11,7 +11,7 @@ import {
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 export const RateEdit = () => (
-  <Edit redirect="list">
+  <Edit mutationMode="pessimistic" redirect="list">
     <SimpleForm toolbar={<FormToolbar showDelete />}>
       <TextInput source="fromCountry" label="From country" validate={required()} />
       <TextInput source="fromCurrency" label="From currency" validate={required()} />

@@ -13,6 +13,7 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      mutationMode="pessimistic"
       redirect="list"
       transform={(data) => ({
         phone: data.phone,
