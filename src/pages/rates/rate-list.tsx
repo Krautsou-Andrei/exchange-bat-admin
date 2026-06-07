@@ -1,10 +1,7 @@
-import {
-  Datagrid,
-  EditButton,
-  List,
-  TextField,
-  TextInput,
-} from "react-admin";
+import { Datagrid, FunctionField, List, TextField, TextInput } from "react-admin";
+
+import { CommonToolbar } from "@/features/commonToolbar";
+import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 const filters = [
   <TextInput source="fromCurrency" label="From currency" key="fromCurrency" />,
@@ -12,18 +9,34 @@ const filters = [
 ];
 
 export const RateList = () => (
-  <List filters={filters} perPage={25}>
-    <Datagrid rowClick="edit">
+  <List
+    filters={filters}
+    perPage={25}
+    actions={<CommonToolbar haveCreate haveFilters />}
+  >
+    <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="id" label="ID" />
       <TextField source="fromCountry" label="From country" />
       <TextField source="fromCurrency" label="From currency" />
       <TextField source="toCountry" label="To country" />
       <TextField source="toCurrency" label="To currency" />
-      <TextField source="fromRate" label="Buy rate" />
-      <TextField source="toRate" label="Sell rate" />
-      <TextField source="minAmount" label="Min amount" />
-      <TextField source="maxAmount" label="Max amount" />
-      <EditButton />
+      <FunctionField
+        label="Ranges"
+        render={(record) =>
+          record.ranges
+            ?.map(
+              (range: {
+                minAmount?: number | null;
+                maxAmount?: number | null;
+                fromRate: string;
+                toRate: string;
+              }) =>
+                `${range.minAmount ?? "any"}-${range.maxAmount ?? "any"}: ${range.fromRate}/${range.toRate}`,
+            )
+            .join("; ")
+        }
+      />
+      <AdminEditButton />
     </Datagrid>
   </List>
 );

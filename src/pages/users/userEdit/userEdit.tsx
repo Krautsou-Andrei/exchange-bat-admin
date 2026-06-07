@@ -3,6 +3,8 @@ import { Edit, NumberInput, SimpleForm, TextInput } from "react-admin";
 
 import { USERS_FIELDS_LABELS } from "../const";
 
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
 interface Props {
   className?: string;
 }
@@ -11,6 +13,7 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      redirect="list"
       transform={(data) => ({
         phone: data.phone,
         accountId: data.accountId,
@@ -21,7 +24,7 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         refLevel2: data.refLevel2,
       })}
     >
-      <SimpleForm>
+      <SimpleForm toolbar={<FormToolbar showDelete />}>
         <NumberInput source="phone" label={USERS_FIELDS_LABELS.PHONE} />
 
         <TextInput

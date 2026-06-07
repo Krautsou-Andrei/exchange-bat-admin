@@ -6,6 +6,5 @@ export const PAYUOT_LABELS = {
   STATUS: "Статус",
 
   USER_ID: "ID Пользователя",
-  PHONE: "Телефон",
-  BANK_ID: "Банк",
+  PHONE: "Телефон",  
 };

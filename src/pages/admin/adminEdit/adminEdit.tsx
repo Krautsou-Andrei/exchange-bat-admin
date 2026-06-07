@@ -9,9 +9,12 @@ import {
 
 import { ADMIN_FIELDS_lABELS, adminRoleChoices } from "../const";
 
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
 export const AdminEdit: FC = () => {
   return (
     <Edit
+      redirect="list"
       transform={(data) => ({
         username: data.username,
         telegramId: data.telegramId,
@@ -19,7 +22,7 @@ export const AdminEdit: FC = () => {
         role: data.role,
       })}
     >
-      <SimpleForm>
+      <SimpleForm toolbar={<FormToolbar showDelete />}>
         <TextInput source="username" label={ADMIN_FIELDS_lABELS.USERNAME} />
         <TextInput source="telegramId" label={ADMIN_FIELDS_lABELS.TELEGRAM_ID} />
         <TextInput source="phone" label={ADMIN_FIELDS_lABELS.PHONE} />

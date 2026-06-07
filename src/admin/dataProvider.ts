@@ -143,6 +143,34 @@ const getResponseTotal = (payload: unknown, fallback: number) => {
   return fallback;
 };
 
+const sanitizeTelegramPayload = (data: Record<string, unknown>) => {
+  const { ...payload } = data;
+
+  return payload;
+};
+
+const sanitizeRatePayload = (data: Record<string, unknown>) => ({
+  fromCountry: data.fromCountry,
+  fromCurrency: data.fromCurrency,
+  toCountry: data.toCountry,
+  toCurrency: data.toCurrency,
+  ranges: Array.isArray(data.ranges)
+    ? data.ranges.map((range) => {
+        const source =
+          range && typeof range === "object"
+            ? (range as Record<string, unknown>)
+            : {};
+
+        return {
+          minAmount: source.minAmount === "" ? undefined : source.minAmount,
+          maxAmount: source.maxAmount === "" ? undefined : source.maxAmount,
+          fromRate: source.fromRate,
+          toRate: source.toRate,
+        };
+      })
+    : [],
+});
+
 export const dataProvider = {
   getList: (resource, params) =>
     withErrorHandler(async () => {
@@ -263,20 +291,29 @@ export const dataProvider = {
         data.accountId = String(data.accountId);
       }
 
+      const payload =
+        resource === "telegram-messages" || resource === "telegram-buttons"
+          ? sanitizeTelegramPayload(data)
+          : resource === "rates"
+            ? sanitizeRatePayload(data)
+            : data;
+
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
-      const response = await apiInstance.put(url, data);
+      const response = await apiInstance.put(url, payload);
 
       return { data: normalizeResourceRecord(resource, response.data) };
     }),
 
   create: (resource, params) =>
     withErrorHandler(async () => {
+      const data =
+        resource === "rates" ? sanitizeRatePayload(params.data) : params.data;
       const url =
         resource === "admin"
           ? "/admin"
           : `/admin/${params.data.url ? params.data.url : resource}`;
-      const response = await apiInstance.post(url, params.data);
+      const response = await apiInstance.post(url, data);
 
       return { data: normalizeResourceRecord(resource, response.data) };
     }),
@@ -317,6 +354,10 @@ export const dataProvider = {
   updateMany: () => Promise.reject("Not implemented"),
   delete: (resource, params) =>
     withErrorHandler(async () => {
+      if (resource === "telegram-messages" || resource === "telegram-buttons") {
+        throw new Error("Удаление запрещено");
+      }
+
       const { id } = params;
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -326,6 +367,10 @@ export const dataProvider = {
     }),
   deleteMany: (resource, params) =>
     withErrorHandler(async () => {
+      if (resource === "telegram-messages" || resource === "telegram-buttons") {
+        throw new Error("Удаление запрещено");
+      }
+
       const { ids } = params; // массив id для удаления
       await apiInstance.delete(`/admin/${resource}`, { data: { ids } });
       return { data: ids }; // возвращаем удалённые id

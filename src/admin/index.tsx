@@ -5,7 +5,6 @@ import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
 import MessageIcon from "@mui/icons-material/Message";
 import PersonIcon from "@mui/icons-material/Person";
 // import SettingsIcon from "@mui/icons-material/Settings";
-import { deepmerge } from "@mui/utils";
 import {
   Admin,
   CustomRoutes,
@@ -22,12 +21,10 @@ import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
 import { RateCreate, RateEdit, RateList } from "@/pages/rates";
 import {
-  TelegramButtonCreate,
   TelegramButtonEdit,
   TelegramButtonList,
 } from "@/pages/telegram-buttons";
 import {
-  TelegramMessageCreate,
   TelegramMessageEdit,
   TelegramMessageList,
 } from "@/pages/telegram-messages";
@@ -38,6 +35,8 @@ import { WithdrawCreate } from "@/pages/withdraw/withdraw-create/withdraw-create
 import { WithdrawList } from "@/pages/withdraw/withdraw-list/withdraw-list";
 import { WithdrawShow } from "@/pages/withdraw/withdraw-show/withdraw-show";
 
+import { MobileAdminTables } from "@/shared/ui/mobile-admin-tables";
+
 import authProvider from "./authProvider";
 import { dataProvider } from "./dataProvider";
 import { i18nProvider } from "./i18nProvider";
@@ -46,27 +45,7 @@ import { useInitAdmin } from "./model/hooks/useInitAdminRole";
 import { useAdminStore } from "@/entities/admin/model/store/admin.store";
 import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
-const theme = deepmerge(defaultDarkTheme, {
-  components: {
-    RaCreateButton: {
-      styleOverrides: {
-        root: {
-          "&.RaCreateButton-floating": {
-            display: "inline-flex",
-            position: "relative",
-            top: "auto",
-            right: "auto",
-            left: "auto",
-            bottom: "auto",
-            width: "22px",
-            height: "22px",
-            "min-height": "auto",
-          },
-        },
-      },
-    },
-  },
-});
+const theme = defaultDarkTheme;
 
 const MyMenu = () => (
   <Menu>
@@ -75,7 +54,10 @@ const MyMenu = () => (
 );
 
 const MyLayout = ({ children }: { children: React.ReactNode }) => (
-  <Layout menu={MyMenu}>{children}</Layout>
+  <Layout menu={MyMenu}>
+    <MobileAdminTables />
+    {children}
+  </Layout>
 );
 
 const App = () => {
@@ -104,6 +86,15 @@ const App = () => {
         icon={PersonIcon}
       />
 
+      <Resource
+        name="rates"
+        list={RateList}
+        edit={RateEdit}
+        create={RateCreate}
+        options={{ label: "Курсы валют" }}
+        icon={CurrencyExchangeIcon}
+      />
+
       {role === ADMIN_ROLES.SUPER_ADMIN && (
         <>
           <Resource
@@ -114,19 +105,11 @@ const App = () => {
             options={{ label: "Админы" }}
             icon={AdminPanelSettingsIcon}
           />
-          <Resource
-            name="rates"
-            list={RateList}
-            edit={RateEdit}
-            create={RateCreate}
-            options={{ label: "Курсы валют" }}
-            icon={CurrencyExchangeIcon}
-          />
+
           <Resource
             name="telegram-messages"
             list={TelegramMessageList}
             edit={TelegramMessageEdit}
-            create={TelegramMessageCreate}
             options={{ label: "Telegram тексты" }}
             icon={MessageIcon}
           />
@@ -134,7 +117,6 @@ const App = () => {
             name="telegram-buttons"
             list={TelegramButtonList}
             edit={TelegramButtonEdit}
-            create={TelegramButtonCreate}
             options={{ label: "Telegram кнопки" }}
             icon={MessageIcon}
           />

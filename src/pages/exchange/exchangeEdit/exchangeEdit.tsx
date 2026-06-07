@@ -13,6 +13,8 @@ import {
   TYPE_EXCHANGE,
 } from "../const";
 
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
 interface Props {
   className?: string;
 }
@@ -21,6 +23,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      redirect="list"
       transform={(data) => ({
         type: data.type,
         fromCurrency: data.fromCurrency,
@@ -34,7 +37,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
         statusPayout: data.payout?.statusPayout,
       })}
     >
-      <SimpleForm>
+      <SimpleForm toolbar={<FormToolbar showDelete />}>
         <SelectInput
           source="type"
           choices={TYPE_EXCHANGE}

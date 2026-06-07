@@ -3,10 +3,13 @@ import { Create, NumberInput, SimpleForm, TextInput } from "react-admin";
 
 import { WITHDRAW_LABELS } from "../const";
 
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
 export const WithdrawCreate: FC = ({ ...props }) => {
   return (
     <Create
       {...props}
+      redirect="list"
       transform={(data) => ({
         id: data.userId,
         userId: data.userId,
@@ -15,7 +18,7 @@ export const WithdrawCreate: FC = ({ ...props }) => {
         url: "create-withdraw-crypto",
       })}
     >
-      <SimpleForm>
+      <SimpleForm toolbar={<FormToolbar />}>
         <TextInput required source="userId" label={WITHDRAW_LABELS.USER_ID} />
 
         <NumberInput required source="amount" label={WITHDRAW_LABELS.AMOUNT} />

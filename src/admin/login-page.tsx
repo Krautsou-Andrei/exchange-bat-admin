@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from "react";
-import { TextField } from "@mui/material";
-import { Button, useLogin, useNotify } from "react-admin";
+import { Button, TextField } from "@mui/material";
+import { type FormEvent, useState } from "react";
+import { useLogin, useNotify } from "react-admin";
+
 import apiInstance from "@/api/axiosInstance";
+
 import { ADMIN_TELEGRAM_AUTH_TOKEN } from "./authProvider";
 
 export const LoginPage = () => {
@@ -85,29 +87,32 @@ export const LoginPage = () => {
             onChange={(event) => setPassword(event.target.value)}
             fullWidth
           />
-          <Button
-            type="submit"
-            label="Login"
-            variant="contained"
-            disabled={isLoading}
-          />
+          <Button type="submit" variant="contained" disabled={isLoading}>
+            Login
+          </Button>
         </form>
 
         <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-5">
-          <Button
-            type="button"
-            label="Authorize via Telegram"
-            variant="outlined"
-            disabled={isLoading}
-            onClick={startTelegramLogin}
-          />
-          <Button
-            type="button"
-            label="Check authorization"
-            variant="contained"
-            disabled={isLoading || !telegramAuthToken}
-            onClick={checkTelegramLogin}
-          />
+          {!telegramAuthToken && (
+            <Button
+              type="button"
+              variant="outlined"
+              disabled={isLoading}
+              onClick={startTelegramLogin}
+            >
+              Authorize via Telegram
+            </Button>
+          )}
+          {telegramAuthToken && (
+            <Button
+              type="button"
+              variant="contained"
+              disabled={isLoading || !telegramAuthToken}
+              onClick={checkTelegramLogin}
+            >
+              Check authorization
+            </Button>
+          )}
         </div>
       </section>
     </main>
