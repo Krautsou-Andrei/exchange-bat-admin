@@ -78,21 +78,21 @@ const App = () => {
       </CustomRoutes>
 
       <Resource
-        name="users"
-        list={UserList}
-        edit={UserEdit}
-        show={UserShow}
-        options={{ label: "Пользователи" }}
-        icon={PersonIcon}
-      />
-
-      <Resource
         name="rates"
         list={RateList}
         edit={RateEdit}
         create={RateCreate}
         options={{ label: "Курсы валют" }}
         icon={CurrencyExchangeIcon}
+      />
+
+      <Resource
+        name="users"
+        list={UserList}
+        edit={UserEdit}
+        show={UserShow}
+        options={{ label: "Пользователи" }}
+        icon={PersonIcon}
       />
 
       {role === ADMIN_ROLES.SUPER_ADMIN && (
