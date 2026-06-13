@@ -28,6 +28,9 @@ import {
   TelegramMessageEdit,
   TelegramMessageList,
 } from "@/pages/telegram-messages";
+import { TransactionEdit } from "@/pages/transactions/transactionEdit/transactionEdit";
+import { TransactionList } from "@/pages/transactions/transactionList/transactionList";
+import { TransactionShow } from "@/pages/transactions/transactionShow/transactionShow";
 import { UserEdit } from "@/pages/users/userEdit/userEdit";
 import { UserList } from "@/pages/users/userList/userList";
 import { UserShow } from "@/pages/users/userShow/userShow";
@@ -93,6 +96,15 @@ const App = () => {
         show={UserShow}
         options={{ label: "Пользователи" }}
         icon={PersonIcon}
+      />
+
+      <Resource
+        name="transactions"
+        list={TransactionList}
+        edit={TransactionEdit}
+        show={TransactionShow}
+        options={{ label: "Переводы" }}
+        icon={CurrencyExchangeIcon}
       />
 
       {role === ADMIN_ROLES.SUPER_ADMIN && (

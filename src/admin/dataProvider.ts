@@ -194,6 +194,16 @@ export const dataProvider = {
             username: params.filter?.username,
           },
         });
+      } else if (resource === "transactions") {
+        response = await apiInstance.get(`admin/${resource}`, {
+          params: {
+            page: Number(page),
+            limit: Number(perPage),
+            id: params.filter?.id,
+            telegramId: params.filter?.telegramId,
+            username: params.filter?.username,
+          },
+        });
       } else if (resource === "exchange") {
         response = await apiInstance.get(`admin/${resource}`, {
           params: {
