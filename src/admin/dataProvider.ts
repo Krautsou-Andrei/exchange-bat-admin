@@ -154,6 +154,8 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   fromCurrency: data.fromCurrency,
   toCountry: data.toCountry,
   toCurrency: data.toCurrency,
+  exchangeMinAmount:
+    data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,
   ranges: Array.isArray(data.ranges)
     ? data.ranges.map((range) => {
         const source =

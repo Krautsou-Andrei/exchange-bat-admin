@@ -20,6 +20,7 @@ export const RateList = () => (
       <TextField source="fromCurrency" label="From currency" />
       <TextField source="toCountry" label="To country" />
       <TextField source="toCurrency" label="To currency" />
+      <TextField source="exchangeMinAmount" label="Min exchange" />
       <FunctionField
         label="Ranges"
         render={(record) =>

@@ -17,6 +17,11 @@ export const RateCreate = () => (
       <TextInput source="fromCurrency" label="From currency" validate={required()} />
       <TextInput source="toCountry" label="To country" validate={required()} />
       <TextInput source="toCurrency" label="To currency" validate={required()} />
+      <NumberInput
+        source="exchangeMinAmount"
+        label="Minimum exchange amount"
+        defaultValue={0}
+      />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />
