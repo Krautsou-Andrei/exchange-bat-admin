@@ -35,7 +35,7 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
       })}
     >
       <SimpleForm toolbar={<FormToolbar showDelete />}>
-        <NumberInput source="amount" label={TRASACTION_FIELDS_LABELS.AMOUNT} />.
+        <NumberInput source="amount" label={TRASACTION_FIELDS_LABELS.AMOUNT} />
         <NumberInput
           source="commission"
           label={TRASACTION_FIELDS_LABELS.COMMISSION}

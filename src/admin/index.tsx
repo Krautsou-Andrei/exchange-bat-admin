@@ -37,7 +37,7 @@ import { TransactionShow } from "@/pages/transactions/transactionShow/transactio
 import { UserEdit } from "@/pages/users/userEdit/userEdit";
 import { UserList } from "@/pages/users/userList/userList";
 import { UserShow } from "@/pages/users/userShow/userShow";
-import { WithdrawCreate } from "@/pages/withdraw/withdraw-create/withdraw-create";
+import { WithdrawEdit } from "@/pages/withdraw/withdraw-edit/withdraw-edit";
 import { WithdrawList } from "@/pages/withdraw/withdraw-list/withdraw-list";
 import { WithdrawShow } from "@/pages/withdraw/withdraw-show/withdraw-show";
 
@@ -147,8 +147,8 @@ const App = () => {
           <Resource
             name="withdraw"
             list={WithdrawList}
+            edit={WithdrawEdit}
             show={WithdrawShow}
-            create={WithdrawCreate}
             options={{ label: "Запросы на вывод" }}
             icon={CreditCardIcon}
           />

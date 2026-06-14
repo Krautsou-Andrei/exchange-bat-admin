@@ -140,6 +140,16 @@ const getResponseTotal = (payload: unknown, fallback: number) => {
     return (payload as { total: number }).total;
   }
 
+  if (
+    payload &&
+    typeof payload === "object" &&
+    "meta" in payload &&
+    (payload as { meta?: unknown }).meta &&
+    typeof (payload as { meta: { total?: unknown } }).meta.total === "number"
+  ) {
+    return (payload as { meta: { total: number } }).meta.total;
+  }
+
   return fallback;
 };
 
@@ -194,6 +204,7 @@ export const dataProvider = {
             id: params.filter?.id,
             telegramId: params.filter?.telegramId,
             username: params.filter?.username,
+            phone: params.filter?.phone,
           },
         });
       } else if (resource === "transactions") {
@@ -202,8 +213,10 @@ export const dataProvider = {
             page: Number(page),
             limit: Number(perPage),
             id: params.filter?.id,
+            userId: params.filter?.userId,
             telegramId: params.filter?.telegramId,
             username: params.filter?.username,
+            type: params.filter?.type,
           },
         });
       } else if (resource === "exchange") {
@@ -213,6 +226,8 @@ export const dataProvider = {
             limit: Number(perPage),
             id: params.filter?.id,
             userId: params.filter?.userId,
+            telegramId: params.filter?.telegramId,
+            username: params.filter?.username,
             phone: params.filter?.phone,
             type: params.filter?.type,
           },
@@ -251,6 +266,7 @@ export const dataProvider = {
           params: {
             page: Number(page),
             limit: Number(perPage),
+            ...params.filter,
           },
         });
       }

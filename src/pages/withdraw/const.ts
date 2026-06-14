@@ -14,4 +14,15 @@ export const WITHDRAW_LABELS = {
   TX_HASH: "txHash",
   STATUS: "Статус",
   USER_ID: "ID Пользователя",
+  CREATED_AT: "Создан",
 };
+
+export const STATUS_WITHDRAW = [
+  { id: "IN_PROGRESS", name: "IN_PROGRESS" },
+  { id: "OK", name: "OK" },
+  { id: "CANCELED", name: "CANCELED" },
+  { id: "ERROR_ANTIFRAUD", name: "ERROR_ANTIFRAUD" },
+  { id: "ERROR_BANK", name: "ERROR_BANK" },
+  { id: "ERROR_INIT", name: "ERROR_INIT" },
+  { id: "TIMEOUT", name: "TIMEOUT" },
+];
