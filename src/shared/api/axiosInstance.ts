@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 
 import { ACCESS_TOKEN, BASE_API_URL } from "@/model/consts/common";
 import {
@@ -11,9 +11,26 @@ const apiInstance = axios.create({
   // withCredentials: true,
 });
 
+type RequestConfigWithLoader = InternalAxiosRequestConfig & {
+  __showGlobalLoader?: boolean;
+};
+
+const shouldShowGlobalLoader = (config?: InternalAxiosRequestConfig) =>
+  config?.method?.toLowerCase() === "post";
+
+const stopRequestLoadingIfNeeded = (config?: InternalAxiosRequestConfig) => {
+  if ((config as RequestConfigWithLoader | undefined)?.__showGlobalLoader) {
+    stopRequestLoading();
+  }
+};
+
 apiInstance.interceptors.request.use(
   (config) => {
-    startRequestLoading();
+    if (shouldShowGlobalLoader(config)) {
+      startRequestLoading();
+      (config as RequestConfigWithLoader).__showGlobalLoader = true;
+    }
+
     const token = localStorage.getItem(ACCESS_TOKEN);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -21,18 +38,18 @@ apiInstance.interceptors.request.use(
     return config;
   },
   (error) => {
-    stopRequestLoading();
+    stopRequestLoadingIfNeeded(error.config);
     return Promise.reject(error);
   },
 );
 
 apiInstance.interceptors.response.use(
   (response) => {
-    stopRequestLoading();
+    stopRequestLoadingIfNeeded(response.config);
     return response;
   },
   (error) => {
-    stopRequestLoading();
+    stopRequestLoadingIfNeeded(error.config);
     return Promise.reject(error);
   },
 );
