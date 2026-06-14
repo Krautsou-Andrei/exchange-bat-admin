@@ -15,6 +15,10 @@ export const TransactionShow: FC = () => {
         />
         <TextField source="amount" label={TRASACTION_FIELDS_LABELS.AMOUNT} />
         <TextField
+          source="commission"
+          label={TRASACTION_FIELDS_LABELS.COMMISSION}
+        />
+        <TextField
           source="currency_from"
           label={TRASACTION_FIELDS_LABELS.CURRENCY_FROM}
         />

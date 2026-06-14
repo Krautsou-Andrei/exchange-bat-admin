@@ -1,10 +1,20 @@
 import { Button, TextField } from "@mui/material";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useLogin, useNotify } from "react-admin";
 
 import apiInstance from "@/api/axiosInstance";
 
 import { ADMIN_TELEGRAM_AUTH_TOKEN } from "./authProvider";
+
+type TelegramWindow = Window & {
+  Telegram?: {
+    WebApp?: {
+      initData?: string;
+      ready?: () => void;
+      expand?: () => void;
+    };
+  };
+};
 
 export const LoginPage = () => {
   const login = useLogin();
@@ -15,6 +25,24 @@ export const LoginPage = () => {
     localStorage.getItem(ADMIN_TELEGRAM_AUTH_TOKEN) || "",
   );
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const webApp = (window as TelegramWindow).Telegram?.WebApp;
+    const initData = webApp?.initData;
+
+    if (!initData) {
+      return;
+    }
+
+    webApp?.ready?.();
+    webApp?.expand?.();
+    setIsLoading(true);
+
+    login({ initData }).catch(() => {
+      notify("Telegram authorization failed", { type: "error" });
+      setIsLoading(false);
+    });
+  }, [login, notify]);
 
   const submitPasswordLogin = async (event: FormEvent) => {
     event.preventDefault();

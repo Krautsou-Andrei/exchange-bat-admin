@@ -1,7 +1,8 @@
 import { Datagrid, List, TextField, TextInput } from "react-admin";
 
-import { CommonToolbar } from "@/features/commonToolbar";
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
+
+import { CommonToolbar } from "@/features/commonToolbar";
 
 const filters = [<TextInput source="key" label="Key" key="key" />];
 
@@ -10,7 +11,8 @@ export const TelegramMessageList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="key" label="Key" />
       <TextField source="label" label="Label" />
-      <TextField source="text" label="Text" />
+      <TextField source="text" label="Text RU" />
+      <TextField source="textEn" label="Text EN" />
       <AdminEditButton />
     </Datagrid>
   </List>

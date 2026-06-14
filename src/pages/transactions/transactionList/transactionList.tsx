@@ -40,6 +40,11 @@ export const TransactionList: React.FC = (props) => {
           disableSort
         />
         <DataTable.Col
+          source="commission"
+          label={TRASACTION_FIELDS_LABELS.COMMISSION}
+          disableSort
+        />
+        <DataTable.Col
           source="currency_from"
           label={TRASACTION_FIELDS_LABELS.CURRENCY_FROM}
           disableSort

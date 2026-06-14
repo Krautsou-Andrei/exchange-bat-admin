@@ -27,6 +27,7 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
         wallet_from: data.wallet_from,
         wallet_to: data.wallet_to,
         amount: data.amount,
+        commission: data.commission,
         address_from: data.address_from,
         address_to: data.address_to,
         tariff: data.tariff,
@@ -34,8 +35,11 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
       })}
     >
       <SimpleForm toolbar={<FormToolbar showDelete />}>
-        <NumberInput source="amount" label={TRASACTION_FIELDS_LABELS.AMOUNT} />
-
+        <NumberInput source="amount" label={TRASACTION_FIELDS_LABELS.AMOUNT} />.
+        <NumberInput
+          source="commission"
+          label={TRASACTION_FIELDS_LABELS.COMMISSION}
+        />
         <TextInput
           source="currency_from"
           label={TRASACTION_FIELDS_LABELS.CURRENCY_FROM}

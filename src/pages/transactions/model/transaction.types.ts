@@ -8,6 +8,7 @@ export interface Transaction {
   walletFrom: string;
   walletTo: string;
   amount: number;
+  commission: number;
   addressFrom: string;
   addressTo: string;
   tariff: string;

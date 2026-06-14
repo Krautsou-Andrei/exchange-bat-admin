@@ -4,6 +4,7 @@ export const TRASACTION_FIELDS_LABELS = {
   FIRSTNAME: "Имя",
 
   AMOUNT: "Сумма",
+  COMMISSION: "Комиссия",
   CURRENCY_FROM: "Валюта отправки",
   CURRENCY_TO: "Валюта получения",
   WALLET_FROM: "Источник отправки ",

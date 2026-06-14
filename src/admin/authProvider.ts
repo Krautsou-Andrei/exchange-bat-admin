@@ -52,12 +52,23 @@ const authProvider = {
     username,
     password,
     authToken,
+    initData,
   }: {
     username?: string;
     password?: string;
     authToken?: string;
+    initData?: string;
   }) => {
     try {
+      if (initData) {
+        const { data } = await apiInstance.post<{ token: string }>(
+          "/auth/login-admin-telegram",
+          { initData },
+        );
+        saveToken(data.token);
+        return Promise.resolve();
+      }
+
       if (authToken) {
         const { data } = await apiInstance.post<{ token: string }>(
           "/auth/admin/telegram/exchange",
