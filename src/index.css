@@ -2,6 +2,33 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+:root {
+  --telegram-mobile-viewport-offset: 100px;
+}
+
+@media (max-width: 700px) {
+  .telegram-mobile-viewport-offset {
+    min-height: calc(100dvh - var(--telegram-mobile-viewport-offset));
+    transform: translateY(var(--telegram-mobile-viewport-offset));
+  }
+
+  body.telegram-mobile-offset-active .MuiDrawer-root .MuiBackdrop-root,
+  body.telegram-mobile-offset-active .MuiModal-root .MuiBackdrop-root {
+    top: var(--telegram-mobile-viewport-offset) !important;
+  }
+
+  body.telegram-mobile-offset-active .MuiDrawer-paper,
+  body.telegram-mobile-offset-active .MuiPopover-paper,
+  body.telegram-mobile-offset-active .MuiMenu-paper {
+    top: var(--telegram-mobile-viewport-offset) !important;
+    max-height: calc(100dvh - var(--telegram-mobile-viewport-offset)) !important;
+  }
+
+  body.telegram-mobile-offset-active .MuiDrawer-paper {
+    height: calc(100dvh - var(--telegram-mobile-viewport-offset)) !important;
+  }
+}
+
 @media (max-width: 700px) {
   .RaLayout-content,
   .RaList-root,

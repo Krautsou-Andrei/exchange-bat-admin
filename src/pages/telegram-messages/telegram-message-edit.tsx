@@ -11,6 +11,8 @@ export const TelegramMessageEdit = () => (
       label: data.label,
       text: data.text,
       textEn: data.textEn,
+      textTh: data.textTh,
+      textZh: data.textZh,
     })}
   >
     <SimpleForm toolbar={<FormToolbar />}>
@@ -26,6 +28,20 @@ export const TelegramMessageEdit = () => (
       <TextInput
         source="textEn"
         label="Text EN"
+        multiline
+        minRows={8}
+        fullWidth
+      />
+      <TextInput
+        source="textTh"
+        label="Text TH"
+        multiline
+        minRows={8}
+        fullWidth
+      />
+      <TextInput
+        source="textZh"
+        label="Text ZH"
         multiline
         minRows={8}
         fullWidth

@@ -13,6 +13,8 @@ export const TelegramButtonList = () => (
       <TextField source="label" label="Label" />
       <TextField source="text" label="Text RU" />
       <TextField source="textEn" label="Text EN" />
+      <TextField source="textTh" label="Text TH" />
+      <TextField source="textZh" label="Text ZH" />
       <TextField source="url" label="URL" />
       <AdminEditButton />
     </Datagrid>

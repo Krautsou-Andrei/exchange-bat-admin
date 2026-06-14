@@ -12,6 +12,8 @@ export const TelegramButtonEdit = () => (
         label: data.label,
         text: data.text,
         textEn: data.textEn,
+        textTh: data.textTh,
+        textZh: data.textZh,
         url: data.url,
       };
     }}
@@ -21,6 +23,8 @@ export const TelegramButtonEdit = () => (
       <TextInput source="label" label="Label" fullWidth />
       <TextInput source="text" label="Text RU" required fullWidth />
       <TextInput source="textEn" label="Text EN" fullWidth />
+      <TextInput source="textTh" label="Text TH" fullWidth />
+      <TextInput source="textZh" label="Text ZH" fullWidth />
       <TextInput source="url" label="URL" required fullWidth />
     </SimpleForm>
   </Edit>

@@ -1,6 +1,10 @@
 import axios from "axios";
 
 import { ACCESS_TOKEN, BASE_API_URL } from "@/model/consts/common";
+import {
+  startRequestLoading,
+  stopRequestLoading,
+} from "@/shared/lib/request-loading";
 
 const apiInstance = axios.create({
   baseURL: `${BASE_API_URL}/api`,
@@ -9,6 +13,7 @@ const apiInstance = axios.create({
 
 apiInstance.interceptors.request.use(
   (config) => {
+    startRequestLoading();
     const token = localStorage.getItem(ACCESS_TOKEN);
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -16,6 +21,18 @@ apiInstance.interceptors.request.use(
     return config;
   },
   (error) => {
+    stopRequestLoading();
+    return Promise.reject(error);
+  },
+);
+
+apiInstance.interceptors.response.use(
+  (response) => {
+    stopRequestLoading();
+    return response;
+  },
+  (error) => {
+    stopRequestLoading();
     return Promise.reject(error);
   },
 );
