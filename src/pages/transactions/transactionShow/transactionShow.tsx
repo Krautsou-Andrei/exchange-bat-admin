@@ -1,13 +1,18 @@
 import type { FC } from "react";
-import { Show, SimpleShowLayout, TextField } from "react-admin";
+import { DateField, ListButton, Show, SimpleShowLayout, TextField, TopToolbar } from "react-admin";
 
 import { TRASACTION_FIELDS_LABELS } from "../const";
 
 export const TransactionShow: FC = () => {
   return (
-    <Show>
+    <Show actions={<ShowActions />}>
       <SimpleShowLayout>
         <TextField source="id" />
+        <DateField
+          source="createdAt"
+          label={TRASACTION_FIELDS_LABELS.CREATED_AT}
+          showTime
+        />
         <TextField source="telegramId" label={TRASACTION_FIELDS_LABELS.TG_ID} />
         <TextField
           source="username"
@@ -47,3 +52,9 @@ export const TransactionShow: FC = () => {
     </Show>
   );
 };
+
+const ShowActions = () => (
+  <TopToolbar>
+    <ListButton label="Назад" />
+  </TopToolbar>
+);

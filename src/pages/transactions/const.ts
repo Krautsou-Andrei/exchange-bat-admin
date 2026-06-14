@@ -12,6 +12,7 @@ export const TRASACTION_FIELDS_LABELS = {
   ADDRESS_FROM: "Адрес отправки",
   ADDRESS_TO: "Адрес получения",
   STATUS: "Статус",
+  CREATED_AT: "Создан",
 };
 
 export const STATUS_TRANSACTIONS = [

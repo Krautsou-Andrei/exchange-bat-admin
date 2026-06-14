@@ -1,13 +1,18 @@
 import type { FC } from "react";
-import { Show, SimpleShowLayout, TextField } from "react-admin";
+import { DateField, ListButton, Show, SimpleShowLayout, TextField, TopToolbar } from "react-admin";
 
 import { EXCHANGE_FIELDS_LABELS } from "../const";
 
 export const ExchangeShow: FC = () => {
   return (
-    <Show>
+    <Show actions={<ShowActions />}>
       <SimpleShowLayout>
         <TextField source="id" />
+        <DateField
+          source="createdAt"
+          label={EXCHANGE_FIELDS_LABELS.CREATED_AT}
+          showTime
+        />
         <TextField source="userId" label={EXCHANGE_FIELDS_LABELS.USER_ID} />
         <TextField
           source="user.username"
@@ -54,3 +59,9 @@ export const ExchangeShow: FC = () => {
     </Show>
   );
 };
+
+const ShowActions = () => (
+  <TopToolbar>
+    <ListButton label="Назад" />
+  </TopToolbar>
+);

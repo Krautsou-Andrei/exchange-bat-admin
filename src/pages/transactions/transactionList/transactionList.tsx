@@ -79,7 +79,27 @@ export const TransactionList: React.FC = (props) => {
           label={TRASACTION_FIELDS_LABELS.STATUS}
           disableSort
         />
+        <DataTable.Col
+          source="createdAt"
+          label={TRASACTION_FIELDS_LABELS.CREATED_AT}
+          render={(record: Transaction) => formatDateTime(String(record.createdAt || ""))}
+          disableSort
+        />
       </DataTable>
     </List>
   );
+};
+
+const formatDateTime = (value?: string) => {
+  if (!value) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
 };
