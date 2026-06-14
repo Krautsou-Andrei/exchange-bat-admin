@@ -11,6 +11,7 @@ export const EXCHANGE_FIELDS_LABELS = {
   FROM_AMOUNT: "С количества",
   TO_AMOUNT: "На количество",
   RATE: "Курс",
+  PAYMENT_METHOD: "Метод оплаты",
   BANK: "Банк",
   BANK_ID: "СБП",
   WALLET: "Кошелек",
@@ -18,7 +19,8 @@ export const EXCHANGE_FIELDS_LABELS = {
   TX_HASH: "Хеш транзакции",
   STATUS_PAYMENT: "Статус оплаты",
   STATUS_PAYOUT: "Статус вывода",
-  STATUS: "Стастус обмена"
+  STATUS: "Статус обмена",
+  CREATED_AT: "Создан"
 };
 
 export const STATUS_EXCHANGE = [

@@ -4,7 +4,11 @@ import {
   NumberInput,
   SelectInput,
   SimpleForm,
+  TextInput,
+  useNotify,
+  useRedirect,
 } from "react-admin";
+import type { RaRecord } from "react-admin";
 
 import {
   CURRENCY,
@@ -14,17 +18,50 @@ import {
 } from "../const";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+import apiInstance from "@/api/axiosInstance";
 
 interface Props {
   className?: string;
 }
 
 export const ExchangeEdit: FC<Props> = ({ ...props }) => {
+  const notify = useNotify();
+  const redirect = useRedirect();
+
+  const handleSuccess = async (data: RaRecord) => {
+    const pendingExchangeId = sessionStorage.getItem("pendingSendQrExchangeId");
+
+    if (pendingExchangeId !== data.id) {
+      notify("Элемент обновлен", { type: "success" });
+      redirect("list", "exchange");
+      return;
+    }
+
+    const shouldSend = window.confirm(
+      "Отправить скорректированные данные обмена в API и отправить QR клиенту? Нажмите «Отмена», чтобы продолжить корректировку.",
+    );
+
+    if (!shouldSend) {
+      notify("Изменения сохранены", { type: "info" });
+      return;
+    }
+
+    try {
+      await apiInstance.post(`/admin/exchange/${data.id}/send-qr`);
+      sessionStorage.removeItem("pendingSendQrExchangeId");
+      notify("QR отправлен клиенту", { type: "success" });
+      redirect("list", "exchange");
+    } catch (error) {
+      notify("Не удалось отправить QR", { type: "error" });
+    }
+  };
+
   return (
     <Edit
       {...props}
       mutationMode="pessimistic"
       redirect="list"
+      mutationOptions={{ onSuccess: handleSuccess }}
       transform={(data) => ({
         type: data.type,
         fromCurrency: data.fromCurrency,
@@ -34,6 +71,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
         rate: data.rate,
         wallet: data.wallet,
         card: data.card,
+        statusExchange: data.statusExchange,
         statusPayment: data.payment?.statusPayment,
         statusPayout: data.payout?.statusPayout,
       })}
@@ -63,11 +101,17 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
           label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
         />
         <NumberInput source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
+        <TextInput source="wallet" label={EXCHANGE_FIELDS_LABELS.WALLET} />
         <NumberInput source="card" label={EXCHANGE_FIELDS_LABELS.CARD} />
         <SelectInput
           source="payment.statusPayment"
           choices={STATUS_EXCHANGE}
           label={EXCHANGE_FIELDS_LABELS.STATUS_PAYMENT}
+        />
+        <SelectInput
+          source="statusExchange"
+          choices={STATUS_EXCHANGE}
+          label={EXCHANGE_FIELDS_LABELS.STATUS}
         />
         {/* <SelectInput
           source="payout.statusPayout"

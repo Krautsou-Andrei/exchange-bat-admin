@@ -19,6 +19,9 @@ import { AdminCreate } from "@/pages/admin/adminCreate/adminCreate";
 import { AdminEdit } from "@/pages/admin/adminEdit/adminEdit";
 import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
+import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
+import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
+import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
 import { RateCreate, RateEdit, RateList } from "@/pages/rates";
 import {
   TelegramButtonEdit,
@@ -104,6 +107,15 @@ const App = () => {
         edit={TransactionEdit}
         show={TransactionShow}
         options={{ label: "Переводы" }}
+        icon={CurrencyExchangeIcon}
+      />
+
+      <Resource
+        name="exchange"
+        list={ExchangeList}
+        edit={ExchangeEdit}
+        show={ExchangeShow}
+        options={{ label: "Обмены" }}
         icon={CurrencyExchangeIcon}
       />
 

@@ -1,14 +1,34 @@
-import type { FC } from "react";
+import type { FC, MouseEvent } from "react";
 import { DataTable, List } from "react-admin";
+import { Button } from "@mui/material";
+import SendIcon from "@mui/icons-material/Send";
+import { useNotify, useRedirect, useRefresh } from "react-admin";
 
 import type { User } from "@/pages/users/model/user.types";
 
 import { CopyableField } from "@/ui/copyable-field";
+import apiInstance from "@/api/axiosInstance";
 
 import { EXCHANGE_FIELDS_LABELS } from "../const";
 
 import { ExchangeFilter } from "./ui/exchange-filter";
 import { CommonToolbar } from "@/features/commonToolbar";
+
+type ExchangeListRecord = {
+  id: string;
+  createdAt?: string;
+  fromCurrency?: string;
+  phone?: string;
+  statusExchange?: string;
+  paymentMethod?: string;
+  payment?: {
+    paymentMethod?: string;
+    statusPayment?: string;
+  };
+  user?: {
+    username?: string;
+  };
+};
 
 export const ExchangeList: FC = ({ ...props }) => {
   return (
@@ -74,11 +94,96 @@ export const ExchangeList: FC = ({ ...props }) => {
           disableSort
         />
         <DataTable.Col
-          source="statusPayment"
-          label={EXCHANGE_FIELDS_LABELS.STATUS_PAYMENT}
+          source="paymentMethod"
+          label={EXCHANGE_FIELDS_LABELS.PAYMENT_METHOD}
+          render={(record: ExchangeListRecord) =>
+            record.payment?.paymentMethod || record.paymentMethod
+          }
+          disableSort
+        />
+        <DataTable.Col
+          source="statusExchange"
+          label={EXCHANGE_FIELDS_LABELS.STATUS}
+          render={(record: ExchangeListRecord) =>
+            record.statusExchange || record.payment?.statusPayment
+          }
+          disableSort
+        />
+        <DataTable.Col
+          label="QR"
+          render={(record: ExchangeListRecord) => <SendQrButton record={record} />}
+          disableSort
+        />
+        <DataTable.Col
+          source="createdAt"
+          label={EXCHANGE_FIELDS_LABELS.CREATED_AT}
+          render={(record: ExchangeListRecord) => formatDateTime(record.createdAt)}
           disableSort
         />
       </DataTable>
     </List>
+  );
+};
+
+const formatDateTime = (value?: string) => {
+  if (!value) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat("ru-RU", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(value));
+};
+
+type SendQrButtonProps = {
+  record: ExchangeListRecord;
+};
+
+const SendQrButton = ({ record }: SendQrButtonProps) => {
+  const notify = useNotify();
+  const redirect = useRedirect();
+  const refresh = useRefresh();
+  const canSendQr =
+    record.fromCurrency === "RUB" && record.statusExchange === "IN_PROGRESS";
+
+  if (!canSendQr) {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    const shouldSend = window.confirm(
+      "Отправить данные обмена в API и отправить QR клиенту? Нажмите «Отмена», чтобы скорректировать обмен.",
+    );
+
+    if (!shouldSend) {
+      sessionStorage.setItem("pendingSendQrExchangeId", record.id);
+      redirect("edit", "exchange", record.id);
+      return;
+    }
+
+    try {
+      await apiInstance.post(`/admin/exchange/${record.id}/send-qr`);
+      notify("QR отправлен клиенту", { type: "success" });
+      refresh();
+    } catch (error) {
+      notify("Не удалось отправить QR", { type: "error" });
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={<SendIcon />}
+      onClick={handleClick}
+    >
+      Отправить QR
+    </Button>
   );
 };
