@@ -3,6 +3,7 @@ import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
 import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
 import MessageIcon from "@mui/icons-material/Message";
+import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
 // import SettingsIcon from "@mui/icons-material/Settings";
 import {
@@ -22,6 +23,11 @@ import { ConfigPage } from "@/pages/config/configPage";
 import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
 import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
 import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
+import {
+  ExchangeMethodCreate,
+  ExchangeMethodEdit,
+  ExchangeMethodList,
+} from "@/pages/exchange-methods";
 import { RateCreate, RateEdit, RateList } from "@/pages/rates";
 import {
   TelegramButtonEdit,
@@ -99,6 +105,15 @@ const App = () => {
         show={UserShow}
         options={{ label: "Пользователи" }}
         icon={PersonIcon}
+      />
+
+      <Resource
+        name="exchange-methods"
+        list={ExchangeMethodList}
+        edit={ExchangeMethodEdit}
+        create={ExchangeMethodCreate}
+        options={{ label: "Способы обмена" }}
+        icon={PaymentIcon}
       />
 
       <Resource

@@ -1,7 +1,9 @@
 import {
   ArrayInput,
+  AutocompleteArrayInput,
   Create,
   NumberInput,
+  ReferenceArrayInput,
   SimpleForm,
   SimpleFormIterator,
   TextInput,
@@ -17,6 +19,21 @@ export const RateCreate = () => (
       <TextInput source="fromCurrency" label="From currency" validate={required()} />
       <TextInput source="toCountry" label="To country" validate={required()} />
       <TextInput source="toCurrency" label="To currency" validate={required()} />
+      <NumberInput source="order" label="Sort order" defaultValue={0} />
+      <ReferenceArrayInput
+        source="paymentMethodIds"
+        reference="exchange-methods"
+        filter={{ type: "PAYMENT" }}
+      >
+        <AutocompleteArrayInput optionText="title" label="Payment methods" />
+      </ReferenceArrayInput>
+      <ReferenceArrayInput
+        source="receiveMethodIds"
+        reference="exchange-methods"
+        filter={{ type: "RECEIVE" }}
+      >
+        <AutocompleteArrayInput optionText="title" label="Receive methods" />
+      </ReferenceArrayInput>
       <NumberInput
         source="exchangeMinAmount"
         label="Minimum exchange amount"
@@ -26,8 +43,16 @@ export const RateCreate = () => (
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />
           <NumberInput source="maxAmount" label="Max amount" />
-          <TextInput source="fromRate" label="Direct rate" validate={required()} />
-          <TextInput source="toRate" label="Reverse rate" validate={required()} />
+          <TextInput
+            source="fromRate"
+            label="First currency amount"
+            validate={required()}
+          />
+          <TextInput
+            source="toRate"
+            label="Second currency amount"
+            validate={required()}
+          />
         </SimpleFormIterator>
       </ArrayInput>
     </SimpleForm>

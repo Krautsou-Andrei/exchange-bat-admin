@@ -27,6 +27,13 @@ export const RateList = () => (
       <TextField source="fromCurrency" label="From currency" />
       <TextField source="toCountry" label="To country" />
       <TextField source="toCurrency" label="To currency" />
+      <TextField source="order" label="Order" />
+      <FunctionField
+        label="Rate"
+        render={(record) =>
+          `${record.rateFromAmount ?? 1} ${record.fromCurrency} = ${record.rateToAmount ?? record.rate} ${record.toCurrency}`
+        }
+      />
       <TextField source="exchangeMinAmount" label="Min exchange" />
       <FunctionField
         label="Ranges"
@@ -36,10 +43,10 @@ export const RateList = () => (
               (range: {
                 minAmount?: number | null;
                 maxAmount?: number | null;
-                fromRate: string;
-                toRate: string;
+                rateFromAmount?: string;
+                rateToAmount?: string;
               }) =>
-                `${range.minAmount ?? "any"}-${range.maxAmount ?? "any"}: ${range.fromRate}/${range.toRate}`,
+                `${range.minAmount ?? "any"}-${range.maxAmount ?? "any"}: ${range.rateFromAmount ?? record.rateFromAmount}/${range.rateToAmount ?? record.rateToAmount}`,
             )
             .join("; ")
         }

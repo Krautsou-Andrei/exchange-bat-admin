@@ -164,6 +164,11 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   fromCurrency: data.fromCurrency,
   toCountry: data.toCountry,
   toCurrency: data.toCurrency,
+  order: data.order === "" ? undefined : data.order,
+  rateFromAmount: data.rateFromAmount,
+  rateToAmount: data.rateToAmount,
+  paymentMethodIds: data.paymentMethodIds ?? [],
+  receiveMethodIds: data.receiveMethodIds ?? [],
   exchangeMinAmount:
     data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,
   ranges: Array.isArray(data.ranges)
@@ -176,11 +181,38 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
         return {
           minAmount: source.minAmount === "" ? undefined : source.minAmount,
           maxAmount: source.maxAmount === "" ? undefined : source.maxAmount,
-          fromRate: source.fromRate,
-          toRate: source.toRate,
+          fromRate:
+            source.fromRate === ""
+              ? undefined
+              : source.fromRate ?? source.rateFromAmount,
+          toRate:
+            source.toRate === "" ? undefined : source.toRate ?? source.rateToAmount,
         };
       })
     : [],
+});
+
+const sanitizeExchangeMethodPayload = (
+  data: Record<string, unknown>,
+  fallbackId?: string | number,
+) => ({
+  id: String(data.id ?? fallbackId ?? ""),
+  type: data.type,
+  title: data.title,
+  titleEn: data.titleEn,
+  titleTh: data.titleTh,
+  titleZh: data.titleZh,
+  description: data.description,
+  descriptionEn: data.descriptionEn,
+  descriptionTh: data.descriptionTh,
+  descriptionZh: data.descriptionZh,
+  time: data.time,
+  timeEn: data.timeEn,
+  timeTh: data.timeTh,
+  timeZh: data.timeZh,
+  icon: data.icon,
+  order: data.order === "" ? undefined : data.order,
+  isActive: data.isActive,
 });
 
 export const dataProvider = {
@@ -324,7 +356,9 @@ export const dataProvider = {
           ? sanitizeTelegramPayload(data)
           : resource === "rates"
             ? sanitizeRatePayload(data)
-            : data;
+            : resource === "exchange-methods"
+              ? sanitizeExchangeMethodPayload(data, id)
+              : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -336,7 +370,11 @@ export const dataProvider = {
   create: (resource, params) =>
     withErrorHandler(async () => {
       const data =
-        resource === "rates" ? sanitizeRatePayload(params.data) : params.data;
+        resource === "rates"
+          ? sanitizeRatePayload(params.data)
+          : resource === "exchange-methods"
+            ? sanitizeExchangeMethodPayload(params.data)
+            : params.data;
       const url =
         resource === "admin"
           ? "/admin"
@@ -349,6 +387,17 @@ export const dataProvider = {
   getMany: (resource, params) =>
     withErrorHandler(async () => {
       const { ids } = params;
+
+      if (resource === "exchange-methods") {
+        const response = await apiInstance.get(`/admin/${resource}`, {
+          params: { limit: 1000 },
+        });
+        const data = getResponseList(response.data)
+          .map((record) => normalizeResourceRecord(resource, record))
+          .filter((record) => ids.includes(record.id));
+
+        return { data };
+      }
 
       const response = await apiInstance.get(`/admin/${resource}/many`, {
         params: { ids },
