@@ -6,9 +6,14 @@ import { useNavigate } from "react-router-dom";
 type FormToolbarProps = {
   showDelete?: boolean;
   canDelete?: boolean;
+  disabled?: boolean;
 };
 
-export const FormToolbar = ({ canDelete = true, showDelete }: FormToolbarProps) => {
+export const FormToolbar = ({
+  canDelete = true,
+  disabled,
+  showDelete,
+}: FormToolbarProps) => {
   const navigate = useNavigate();
   const resource = useResourceContext();
   const handleBack = () => {
@@ -22,9 +27,10 @@ export const FormToolbar = ({ canDelete = true, showDelete }: FormToolbarProps) 
 
   return (
     <Toolbar>
-      <SaveButton />
+      <SaveButton disabled={disabled} />
       <Button
         size="small"
+        disabled={disabled}
         startIcon={<ArrowBackIcon />}
         onClick={handleBack}
         sx={{
@@ -38,7 +44,11 @@ export const FormToolbar = ({ canDelete = true, showDelete }: FormToolbarProps) 
         Назад
       </Button>
       {showDelete && canDelete ? (
-        <DeleteButton mutationMode="pessimistic" redirect="list" />
+        <DeleteButton
+          disabled={disabled}
+          mutationMode="pessimistic"
+          redirect="list"
+        />
       ) : null}
     </Toolbar>
   );

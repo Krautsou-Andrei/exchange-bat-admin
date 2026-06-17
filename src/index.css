@@ -4,28 +4,76 @@
 
 :root {
   --telegram-mobile-viewport-offset: 100px;
+  --telegram-viewport-height: 100dvh;
+  --telegram-keyboard-inset: 0px;
 }
 
 @media (max-width: 700px) {
-  .telegram-mobile-viewport-offset {
-    min-height: calc(100dvh - var(--telegram-mobile-viewport-offset));
-    transform: translateY(var(--telegram-mobile-viewport-offset));
+  body.telegram-mobile-offset-active {
+    height: var(--telegram-viewport-height);
+    overflow: hidden;
+  }
+
+  .telegram-mobile-viewport {
+    display: flex;
+    flex-direction: column;
+    height: var(--telegram-viewport-height);
+    min-height: var(--telegram-viewport-height);
+    overflow: hidden;
+  }
+
+  .telegram-mobile-viewport > * {
+    min-height: 0;
   }
 
   body.telegram-mobile-offset-active .MuiDrawer-root .MuiBackdrop-root,
   body.telegram-mobile-offset-active .MuiModal-root .MuiBackdrop-root {
-    top: var(--telegram-mobile-viewport-offset) !important;
+    top: 0 !important;
   }
 
   body.telegram-mobile-offset-active .MuiDrawer-paper,
   body.telegram-mobile-offset-active .MuiPopover-paper,
   body.telegram-mobile-offset-active .MuiMenu-paper {
-    top: var(--telegram-mobile-viewport-offset) !important;
-    max-height: calc(100dvh - var(--telegram-mobile-viewport-offset)) !important;
+    top: 0 !important;
+    max-height: var(--telegram-viewport-height) !important;
   }
 
   body.telegram-mobile-offset-active .MuiDrawer-paper {
-    height: calc(100dvh - var(--telegram-mobile-viewport-offset)) !important;
+    height: var(--telegram-viewport-height) !important;
+  }
+
+  body.telegram-mobile-offset-active .RaLayout-root,
+  body.telegram-mobile-offset-active .RaLayout-appFrame {
+    height: var(--telegram-viewport-height);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.telegram-mobile-offset-active .RaLayout-contentWithSidebar {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body.telegram-mobile-offset-active .RaLayout-content {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: max(
+      16px,
+      calc(env(safe-area-inset-bottom) + var(--telegram-keyboard-inset))
+    );
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body.telegram-mobile-offset-active .RaLayout-content::-webkit-scrollbar,
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 }
 

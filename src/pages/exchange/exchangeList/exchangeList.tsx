@@ -1,6 +1,7 @@
 import type { FC, MouseEvent } from "react";
+import { useState } from "react";
 import { DataTable, List } from "react-admin";
-import { Button } from "@mui/material";
+import { Button, CircularProgress } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import { useNotify, useRedirect, useRefresh } from "react-admin";
 
@@ -147,6 +148,7 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   const notify = useNotify();
   const redirect = useRedirect();
   const refresh = useRefresh();
+  const [isSending, setIsSending] = useState(false);
   const canSendQr =
     record.fromCurrency === "RUB" && record.statusExchange === "IN_PROGRESS";
 
@@ -168,11 +170,15 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
     }
 
     try {
+      setIsSending(true);
       await apiInstance.post(`/admin/exchange/${record.id}/send-qr`);
       notify("QR отправлен клиенту", { type: "success" });
       refresh();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       notify("Не удалось отправить QR", { type: "error" });
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -180,8 +186,11 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
     <Button
       size="small"
       variant="outlined"
-      startIcon={<SendIcon />}
+      startIcon={
+        isSending ? <CircularProgress color="inherit" size={16} /> : <SendIcon />
+      }
       onClick={handleClick}
+      disabled={isSending}
     >
       Отправить QR
     </Button>

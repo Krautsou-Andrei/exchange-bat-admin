@@ -1,4 +1,5 @@
 import type { FC } from "react";
+import { useState } from "react";
 import {
   Edit,
   NumberInput,
@@ -27,6 +28,7 @@ interface Props {
 export const ExchangeEdit: FC<Props> = ({ ...props }) => {
   const notify = useNotify();
   const redirect = useRedirect();
+  const [isSendingQr, setIsSendingQr] = useState(false);
 
   const handleSuccess = async (data: RaRecord) => {
     const pendingExchangeId = sessionStorage.getItem("pendingSendQrExchangeId");
@@ -47,12 +49,16 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
     }
 
     try {
+      setIsSendingQr(true);
       await apiInstance.post(`/admin/exchange/${data.id}/send-qr`);
       sessionStorage.removeItem("pendingSendQrExchangeId");
       notify("QR отправлен клиенту", { type: "success" });
       redirect("list", "exchange");
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       notify("Не удалось отправить QR", { type: "error" });
+    } finally {
+      setIsSendingQr(false);
     }
   };
 
@@ -76,7 +82,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
         statusPayout: data.payout?.statusPayout,
       })}
     >
-      <SimpleForm toolbar={<FormToolbar showDelete />}>
+      <SimpleForm toolbar={<FormToolbar showDelete disabled={isSendingQr} />}>
         <SelectInput
           source="type"
           choices={TYPE_EXCHANGE}
