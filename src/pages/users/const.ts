@@ -52,22 +52,16 @@ export const ROLE_USER = [
 ];
 
 export const STATUS_VERIFY = [
-  { id: "NOT", name: "NOT" },
-  { id: "BASE", name: "BASE" },
-  { id: "FULL", name: "FULL" },
+  { id: "FULL", name: "Да" },
+  { id: "NOT", name: "Нет" },
 ];
 
 export const START_VERIFY = [
-  { id: "NOT_VERIFY", name: "NOT_VERIFY" },
-  { id: "START", name: "START" },
-  { id: "PROCESSING", name: "PROCESSING" },
-  { id: "SUCCESS", name: "SUCCESS" },
-  { id: "FAILED", name: "FAILED" },
+  { id: "SUCCESS", name: "Да" },
+  { id: "FAILED", name: "Нет" },
 ];
 
 export const STATUS_VERIFY_DOCUMENT = [
-  { id: "NOT_UPLOADED", name: "NOT_UPLOADED" },
-  { id: "PROCESSING", name: "PROCESSING" },
-  { id: "SUCCESS", name: "SUCCESS" },
-  { id: "FAILED", name: "FAILED" },
+  { id: "SUCCESS", name: "Да" },
+  { id: "NOT_UPLOADED", name: "Нет" },
 ];

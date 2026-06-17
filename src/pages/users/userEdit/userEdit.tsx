@@ -1,6 +1,5 @@
 import type { FC } from "react";
 import {
-  BooleanInput,
   Edit,
   NumberInput,
   SelectInput,
@@ -8,16 +7,9 @@ import {
   TextInput,
 } from "react-admin";
 
-import {
-  ROLE_USER,
-  START_VERIFY,
-  STATUS_USER,
-  STATUS_VERIFY,
-  STATUS_VERIFY_DOCUMENT,
-  USERS_FIELDS_LABELS,
-} from "../const";
-
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+
+import { START_VERIFY, STATUS_USER, USERS_FIELDS_LABELS } from "../const";
 
 interface Props {
   className?: string;
@@ -76,69 +68,17 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         <TextInput source="email" label={USERS_FIELDS_LABELS.EMAIL} />
         <TextInput source="firstName" label={USERS_FIELDS_LABELS.FIRSTNAME} />
         <TextInput source="lastName" label={USERS_FIELDS_LABELS.LASTNAME} />
-        <SelectInput
-          source="role"
-          choices={ROLE_USER}
-          label={USERS_FIELDS_LABELS.ROLE}
-        />
         <TextInput source="phone" label={USERS_FIELDS_LABELS.PHONE} />
-        <TextInput
-          source="accountId"
-          label={USERS_FIELDS_LABELS.ACCOUNT_ALTUN}
-        />
-        <TextInput source="address" label={USERS_FIELDS_LABELS.ADDRESS} />
-        <TextInput source="passport" label={USERS_FIELDS_LABELS.PASSPORT} />
-        <TextInput source="wallet" label={USERS_FIELDS_LABELS.WALLET} />
-        <TextInput
-          source="altunWallet"
-          label={USERS_FIELDS_LABELS.ALTUN_WALLET}
-        />
-        <TextInput
-          source="addressPhoto"
-          label={USERS_FIELDS_LABELS.ADDRESS_PHOTO}
-          fullWidth
-        />
-        <TextInput
-          source="selfiePhoto"
-          label={USERS_FIELDS_LABELS.SELFIE_PHOTO}
-          fullWidth
-        />
-        <TextInput
-          source="passportPhoto"
-          label={USERS_FIELDS_LABELS.PASSPORT_PHOTO}
-          fullWidth
-        />
-        <TextInput
-          source="verifyPhonesText"
-          label={USERS_FIELDS_LABELS.VERIFY_PHONES}
-          multiline
-          minRows={2}
-          fullWidth
-        />
+
         <SelectInput
           source="status"
           choices={STATUS_USER}
           label={USERS_FIELDS_LABELS.STATUS}
         />
         <SelectInput
-          source="verify"
-          choices={STATUS_VERIFY}
-          label={USERS_FIELDS_LABELS.VERIFY}
-        />
-        <SelectInput
           source="startVerify"
           choices={START_VERIFY}
           label={USERS_FIELDS_LABELS.START_VERIFY}
-        />
-        <SelectInput
-          source="verifyAddress"
-          choices={STATUS_VERIFY_DOCUMENT}
-          label={USERS_FIELDS_LABELS.VERIFY_ADDRESS}
-        />
-        <SelectInput
-          source="verifyPassport"
-          choices={STATUS_VERIFY_DOCUMENT}
-          label={USERS_FIELDS_LABELS.VERIFY_PASSPORT}
         />
         <TextInput
           source="diditSessionId"
@@ -154,7 +94,6 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
           source="diditStatus"
           label={USERS_FIELDS_LABELS.DIDIT_STATUS}
         />
-        <TextInput source="error" label={USERS_FIELDS_LABELS.ERROR} fullWidth />
         <NumberInput source="balance" label={USERS_FIELDS_LABELS.BALANCE} />
         <NumberInput
           source="refLevel1"
@@ -168,18 +107,6 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         <TextInput
           source="inviterCode"
           label={USERS_FIELDS_LABELS.INVITER_CODE}
-        />
-        <BooleanInput
-          source="isExamplePassport"
-          label={USERS_FIELDS_LABELS.EXAMPLE_PASSPORT}
-        />
-        <BooleanInput
-          source="isExampleRegister"
-          label={USERS_FIELDS_LABELS.EXAMPLE_REGISTER}
-        />
-        <BooleanInput
-          source="isExampleSelfy"
-          label={USERS_FIELDS_LABELS.EXAMPLE_SELFY}
         />
       </SimpleForm>
     </Edit>

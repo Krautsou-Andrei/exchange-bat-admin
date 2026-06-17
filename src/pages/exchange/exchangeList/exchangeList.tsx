@@ -214,9 +214,7 @@ const MarkExchangePaidButton = ({ record }: SendQrButtonProps) => {
   const notify = useNotify();
   const refresh = useRefresh();
   const [isSaving, setIsSaving] = useState(false);
-  const isRubPayment = record.fromCurrency?.toUpperCase() === "RUB";
   const canMarkPaid =
-    !isRubPayment &&
     record.statusExchange !== "OK" &&
     record.payment?.statusPayment !== "OK";
 

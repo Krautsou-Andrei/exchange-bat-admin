@@ -1,7 +1,12 @@
-import React from "react";
-import { DataTable, List } from "react-admin";
+import { CircularProgress, Switch } from "@mui/material";
+import React, { type MouseEvent, useState } from "react";
+import { DataTable, List, useNotify, useRefresh } from "react-admin";
 
 import { CopyableField } from "@/ui/copyable-field";
+
+import apiInstance from "@/api/axiosInstance";
+
+import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 import { USERS_FIELDS_LABELS } from "../const";
 import type { User } from "../model/user.types";
@@ -33,20 +38,71 @@ export const UserList: React.FC = (props) => {
           source="username"
           label={USERS_FIELDS_LABELS.USERNAME}
           disableSort
-        />        
+        />
+        <DataTable.Col
+          source="firstName"
+          label={USERS_FIELDS_LABELS.FIRSTNAME}
+          disableSort
+        />
+        <DataTable.Col
+          source="lastName"
+          label={USERS_FIELDS_LABELS.LASTNAME}
+          disableSort
+        />
+        <DataTable.Col
+          source="email"
+          label={USERS_FIELDS_LABELS.EMAIL}
+          disableSort
+        />
         <DataTable.Col
           source="phone"
           label={USERS_FIELDS_LABELS.PHONE}
           disableSort
         />
         <DataTable.Col
+          source="telegramLanguage"
+          label={USERS_FIELDS_LABELS.LANGUAGE}
+          disableSort
+        />
+        <DataTable.Col
+          source="status"
+          label={USERS_FIELDS_LABELS.STATUS}
+          disableSort
+        />
+        <DataTable.Col
+          label="Верификация"
+          render={(record: User) => <VerificationSwitch record={record} />}
+          disableSort
+        />
+        <DataTable.Col
+          source="startVerify"
+          label={USERS_FIELDS_LABELS.START_VERIFY}
+          disableSort
+        />
+
+        <DataTable.Col
+          source="diditStatus"
+          label={USERS_FIELDS_LABELS.DIDIT_STATUS}
+          disableSort
+        />
+        <DataTable.Col
           source="balance"
           label={USERS_FIELDS_LABELS.BALANCE}
           disableSort
-        />        
+        />
+        <DataTable.Col
+          source="balanceUSDT"
+          label={USERS_FIELDS_LABELS.BALANCE_USDT}
+          disableSort
+        />
         <DataTable.Col
           source="referralCode"
           label={USERS_FIELDS_LABELS.REF_CODE}
+          disableSort
+        />
+        <DataTable.Col
+          source="inviterCode"
+          label={USERS_FIELDS_LABELS.INVITER_CODE}
           disableSort
         />
         <DataTable.Col
@@ -59,7 +115,62 @@ export const UserList: React.FC = (props) => {
           label={USERS_FIELDS_LABELS.REF_LEVL_2}
           disableSort
         />
+        <DataTable.Col
+          render={(record: User) => <AdminEditButton record={record} />}
+          disableSort
+        />
       </DataTable>
     </List>
+  );
+};
+
+type VerificationSwitchProps = {
+  record: User;
+};
+
+const VerificationSwitch = ({ record }: VerificationSwitchProps) => {
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [isSaving, setIsSaving] = useState(false);
+  const isVerified = record.verify === "FULL" || record.verify === "BASE";
+
+  const handleChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+    checked: boolean,
+  ) => {
+    event.stopPropagation();
+
+    try {
+      setIsSaving(true);
+      await apiInstance.put(`/admin/users/${record.id}`, {
+        verify: checked ? "FULL" : "NOT",
+        startVerify: checked ? "SUCCESS" : "FAILED",
+      });
+      notify(checked ? "Верификация включена" : "Верификация выключена", {
+        type: "success",
+      });
+      refresh();
+    } catch {
+      notify("Не удалось изменить статус верификации", { type: "error" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const stopClick = (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+  };
+
+  if (isSaving) {
+    return <CircularProgress color="inherit" size={18} />;
+  }
+
+  return (
+    <Switch
+      size="small"
+      checked={isVerified}
+      onChange={handleChange}
+      onClick={stopClick}
+    />
   );
 };

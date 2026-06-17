@@ -9,9 +9,14 @@ export const UserShow: FC = () => {
       <SimpleShowLayout>
         <TextField source="id" />
         <TextField source="telegramId" label={USERS_FIELDS_LABELS.TG_ID} />
-        <TextField source="username" label={USERS_FIELDS_LABELS.USERNAME} />       
-        <TextField source="phone" label={USERS_FIELDS_LABELS.PHONE} />        
-        <TextField source="balance" label={USERS_FIELDS_LABELS.BALANCE} />        
+        <TextField source="username" label={USERS_FIELDS_LABELS.USERNAME} />
+
+        <TextField source="firstName" label={USERS_FIELDS_LABELS.FIRSTNAME} />
+        <TextField source="lastName" label={USERS_FIELDS_LABELS.LASTNAME} />
+        <TextField source="email" label={USERS_FIELDS_LABELS.EMAIL} />
+
+        <TextField source="phone" label={USERS_FIELDS_LABELS.PHONE} />
+        <TextField source="balance" label={USERS_FIELDS_LABELS.BALANCE} />
         <TextField source="referralCode" label={USERS_FIELDS_LABELS.REF_CODE} />
         <TextField source="refLevel1" label={USERS_FIELDS_LABELS.REF_LEVL_1} />
         <TextField source="refLevel2" label={USERS_FIELDS_LABELS.REF_LEVL_2} />
