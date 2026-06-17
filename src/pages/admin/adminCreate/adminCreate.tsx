@@ -3,16 +3,16 @@ import {
   Create,
   FormDataConsumer,
   PasswordInput,
+  SelectInput,
   SimpleForm,
   TextInput,
   required,
 } from "react-admin";
 import type { FieldValues } from "react-hook-form";
 
-import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
-import { ADMIN_FIELDS_lABELS } from "../const";
+import { ADMIN_FIELDS_lABELS, adminRoleChoices } from "../const";
 
 const validateRepeatPassword = (value: string, allValues: FieldValues) => {
   if (!value) return "Повторите пароль";
@@ -33,7 +33,7 @@ export const AdminCreate: FC = ({ ...props }) => {
         phone: data.phone,
         password: data.password,
         repeatedPassword: data.repeatedPassword,
-        role: ADMIN_ROLES.ADMIN,
+        role: data.role,
       })}
     >
       <SimpleForm toolbar={<FormToolbar />}>
@@ -48,6 +48,13 @@ export const AdminCreate: FC = ({ ...props }) => {
           validate={required()}
         />
         <TextInput source="phone" label={ADMIN_FIELDS_lABELS.PHONE} />
+        <SelectInput
+          source="role"
+          choices={adminRoleChoices}
+          defaultValue="OPERATOR"
+          validate={required()}
+          label={ADMIN_FIELDS_lABELS.ROLE}
+        />
         <PasswordInput
           source="password"
           label={ADMIN_FIELDS_lABELS.PASSWORD}

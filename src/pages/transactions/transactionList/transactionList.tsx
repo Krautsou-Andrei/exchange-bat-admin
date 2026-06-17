@@ -1,7 +1,13 @@
-import React from "react";
-import { DataTable, List } from "react-admin";
+import CheckIcon from "@mui/icons-material/Check";
+import { Button, CircularProgress } from "@mui/material";
+import React, { type MouseEvent, useState } from "react";
+import { DataTable, List, useNotify, useRefresh } from "react-admin";
 
 import { CopyableField } from "@/ui/copyable-field";
+
+import apiInstance from "@/api/axiosInstance";
+
+import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 import { TRASACTION_FIELDS_LABELS } from "../const";
 import type { Transaction } from "../model/transaction.types";
@@ -64,11 +70,7 @@ export const TransactionList: React.FC = (props) => {
           label={TRASACTION_FIELDS_LABELS.WALLET_TO}
           disableSort
         />
-        <DataTable.Col
-          source="address_from"
-          label={TRASACTION_FIELDS_LABELS.ADDRESS_FROM}
-          disableSort
-        />
+
         <DataTable.Col
           source="address_to"
           label={TRASACTION_FIELDS_LABELS.ADDRESS_TO}
@@ -80,11 +82,21 @@ export const TransactionList: React.FC = (props) => {
           disableSort
         />
         <DataTable.Col
-          source="createdAt"
-          label={TRASACTION_FIELDS_LABELS.CREATED_AT}
-          render={(record: Transaction) => formatDateTime(String(record.createdAt || ""))}
+          label="Оплата"
+          render={(record: Transaction) => (
+            <MarkTransactionPaidButton record={record} />
+          )}
           disableSort
         />
+        <DataTable.Col
+          source="createdAt"
+          label={TRASACTION_FIELDS_LABELS.CREATED_AT}
+          render={(record: Transaction) =>
+            formatDateTime(String(record.createdAt || ""))
+          }
+          disableSort
+        />
+        <DataTable.Col render={() => <AdminEditButton />} disableSort />
       </DataTable>
     </List>
   );
@@ -102,4 +114,57 @@ const formatDateTime = (value?: string) => {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(value));
+};
+
+type MarkTransactionPaidButtonProps = {
+  record: Transaction;
+};
+
+const MarkTransactionPaidButton = ({
+  record,
+}: MarkTransactionPaidButtonProps) => {
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [isSaving, setIsSaving] = useState(false);
+
+  if (record.status === "OK") {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    try {
+      setIsSaving(true);
+      await apiInstance.put(`/admin/transactions/${record.id}`, {
+        status: "OK",
+      });
+      notify("Перевод отмечен оплаченным", { type: "success" });
+      refresh();
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (error) {
+      notify("Не удалось изменить статус перевода", { type: "error" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      color="success"
+      startIcon={
+        isSaving ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : (
+          <CheckIcon />
+        )
+      }
+      onClick={handleClick}
+      disabled={isSaving}
+    >
+      Оплачено
+    </Button>
+  );
 };

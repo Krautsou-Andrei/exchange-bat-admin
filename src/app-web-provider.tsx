@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 const isTelegramMiniApp = () => Boolean(window.Telegram?.WebApp?.initData);
 const TELEGRAM_MOBILE_OFFSET_CLASS = "telegram-mobile-offset-active";
 const MOBILE_MEDIA_QUERY = "(max-width: 700px)";
-const TELEGRAM_VIEWPORT_CLASS = "telegram-mobile-viewport";
+const TELEGRAM_VIEWPORT_CLASS = "telegram-mobile-viewport-offset";
 const TELEGRAM_VIEWPORT_HEIGHT_VAR = "--telegram-viewport-height";
 const TELEGRAM_KEYBOARD_INSET_VAR = "--telegram-keyboard-inset";
 

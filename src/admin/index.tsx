@@ -5,7 +5,7 @@ import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
 import MessageIcon from "@mui/icons-material/Message";
 import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
-// import SettingsIcon from "@mui/icons-material/Settings";
+import SettingsIcon from "@mui/icons-material/Settings";
 import {
   Admin,
   CustomRoutes,
@@ -59,11 +59,24 @@ import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
 const theme = defaultDarkTheme;
 
-const MyMenu = () => (
-  <Menu>
-    <Menu.ResourceItems />
-  </Menu>
-);
+const MyMenu = () => {
+  const role = useAdminStore((state) => state.role);
+  const canEditConfig =
+    role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
+
+  return (
+    <Menu>
+      <Menu.ResourceItems />
+      {canEditConfig ? (
+        <Menu.Item
+          to="/config"
+          primaryText="Настройки"
+          leftIcon={<SettingsIcon />}
+        />
+      ) : null}
+    </Menu>
+  );
+};
 
 const MyLayout = ({ children }: { children: React.ReactNode }) => (
   <Layout menu={MyMenu}>
@@ -75,6 +88,8 @@ const MyLayout = ({ children }: { children: React.ReactNode }) => (
 const App = () => {
   useInitAdmin();
   const role = useAdminStore((state) => state.role);
+  const canManageResources =
+    role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
 
   return (
     <Admin
@@ -85,6 +100,8 @@ const App = () => {
       i18nProvider={i18nProvider}
       loginPage={LoginPage}
     >
+      {canManageResources && (
+        <>
       <CustomRoutes>
         <Route path="/config" element={<ConfigPage />} />
       </CustomRoutes>
@@ -115,6 +132,9 @@ const App = () => {
         options={{ label: "Способы обмена" }}
         icon={PaymentIcon}
       />
+
+        </>
+      )}
 
       <Resource
         name="transactions"

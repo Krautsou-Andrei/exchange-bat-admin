@@ -1,14 +1,18 @@
+import CheckIcon from "@mui/icons-material/Check";
+import SendIcon from "@mui/icons-material/Send";
+import { Button, CircularProgress } from "@mui/material";
 import type { FC, MouseEvent } from "react";
 import { useState } from "react";
 import { DataTable, List } from "react-admin";
-import { Button, CircularProgress } from "@mui/material";
-import SendIcon from "@mui/icons-material/Send";
 import { useNotify, useRedirect, useRefresh } from "react-admin";
 
 import type { User } from "@/pages/users/model/user.types";
 
 import { CopyableField } from "@/ui/copyable-field";
+
 import apiInstance from "@/api/axiosInstance";
+
+import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 import { EXCHANGE_FIELDS_LABELS } from "../const";
 
@@ -19,6 +23,7 @@ type ExchangeListRecord = {
   id: string;
   createdAt?: string;
   fromCurrency?: string;
+  toCurrency?: string;
   phone?: string;
   statusExchange?: string;
   paymentMethod?: string;
@@ -65,11 +70,6 @@ export const ExchangeList: FC = ({ ...props }) => {
           disableSort
         />
         <DataTable.Col
-          source="type"
-          label={EXCHANGE_FIELDS_LABELS.TYPE}
-          disableSort
-        />
-        <DataTable.Col
           source="fromCurrency"
           label={EXCHANGE_FIELDS_LABELS.FROM_CURRENCY}
           disableSort
@@ -95,14 +95,6 @@ export const ExchangeList: FC = ({ ...props }) => {
           disableSort
         />
         <DataTable.Col
-          source="paymentMethod"
-          label={EXCHANGE_FIELDS_LABELS.PAYMENT_METHOD}
-          render={(record: ExchangeListRecord) =>
-            record.payment?.paymentMethod || record.paymentMethod
-          }
-          disableSort
-        />
-        <DataTable.Col
           source="statusExchange"
           label={EXCHANGE_FIELDS_LABELS.STATUS}
           render={(record: ExchangeListRecord) =>
@@ -112,13 +104,30 @@ export const ExchangeList: FC = ({ ...props }) => {
         />
         <DataTable.Col
           label="QR"
-          render={(record: ExchangeListRecord) => <SendQrButton record={record} />}
+          render={(record: ExchangeListRecord) => (
+            <SendQrButton record={record} />
+          )}
+          disableSort
+        />
+        <DataTable.Col
+          label="Оплата"
+          render={(record: ExchangeListRecord) => (
+            <MarkExchangePaidButton record={record} />
+          )}
           disableSort
         />
         <DataTable.Col
           source="createdAt"
           label={EXCHANGE_FIELDS_LABELS.CREATED_AT}
-          render={(record: ExchangeListRecord) => formatDateTime(record.createdAt)}
+          render={(record: ExchangeListRecord) =>
+            formatDateTime(record.createdAt)
+          }
+          disableSort
+        />
+        <DataTable.Col
+          render={(record: ExchangeListRecord) => (
+            <AdminEditButton record={record} />
+          )}
           disableSort
         />
       </DataTable>
@@ -174,7 +183,7 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
       await apiInstance.post(`/admin/exchange/${record.id}/send-qr`);
       notify("QR отправлен клиенту", { type: "success" });
       refresh();
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       notify("Не удалось отправить QR", { type: "error" });
     } finally {
@@ -187,12 +196,69 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
       size="small"
       variant="outlined"
       startIcon={
-        isSending ? <CircularProgress color="inherit" size={16} /> : <SendIcon />
+        isSending ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : (
+          <SendIcon />
+        )
       }
       onClick={handleClick}
       disabled={isSending}
     >
       Отправить QR
+    </Button>
+  );
+};
+
+const MarkExchangePaidButton = ({ record }: SendQrButtonProps) => {
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [isSaving, setIsSaving] = useState(false);
+  const isRubPayment = record.fromCurrency?.toUpperCase() === "RUB";
+  const canMarkPaid =
+    !isRubPayment &&
+    record.statusExchange !== "OK" &&
+    record.payment?.statusPayment !== "OK";
+
+  if (!canMarkPaid) {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    try {
+      setIsSaving(true);
+      await apiInstance.put(`/admin/exchange/${record.id}`, {
+        statusExchange: "OK",
+        statusPayment: "OK",
+      });
+      notify("Обмен отмечен оплаченным", { type: "success" });
+      refresh();
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (error) {
+      notify("Не удалось изменить статус обмена", { type: "error" });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      color="success"
+      startIcon={
+        isSaving ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : (
+          <CheckIcon />
+        )
+      }
+      onClick={handleClick}
+      disabled={isSaving}
+    >
+      Оплачено
     </Button>
   );
 };

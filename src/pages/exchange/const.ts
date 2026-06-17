@@ -20,7 +20,7 @@ export const EXCHANGE_FIELDS_LABELS = {
   STATUS_PAYMENT: "Статус оплаты",
   STATUS_PAYOUT: "Статус вывода",
   STATUS: "Статус обмена",
-  CREATED_AT: "Создан"
+  CREATED_AT: "Создан",
 };
 
 export const STATUS_EXCHANGE = [
@@ -44,5 +44,6 @@ export const TYPE_EXCHANGE = [
 
 export const CURRENCY = [
   { id: "RUB", name: "RUB" },
-  { id: "USDT", name: "USDT" },
+  { id: "USD ONLINE", name: "USD ONLINE" },
+  { id: "THB", name: "THB" },
 ];

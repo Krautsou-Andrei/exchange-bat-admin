@@ -1,4 +1,5 @@
 export enum ADMIN_ROLES {
   ADMIN = "ADMIN",
+  OPERATOR = "OPERATOR",
   SUPER_ADMIN = "SUPER_ADMIN",
 }

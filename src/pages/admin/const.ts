@@ -2,6 +2,7 @@ import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
 export const adminRoleChoices = [
   { id: ADMIN_ROLES.ADMIN, name: "Админ" },
+  { id: ADMIN_ROLES.OPERATOR, name: "Оператор" },
   { id: ADMIN_ROLES.SUPER_ADMIN, name: "Супер-админ" },
 ];
 

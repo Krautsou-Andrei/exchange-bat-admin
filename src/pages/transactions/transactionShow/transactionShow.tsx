@@ -1,5 +1,12 @@
 import type { FC } from "react";
-import { DateField, ListButton, Show, SimpleShowLayout, TextField, TopToolbar } from "react-admin";
+import {
+  DateField,
+  ListButton,
+  Show,
+  SimpleShowLayout,
+  TextField,
+  TopToolbar,
+} from "react-admin";
 
 import { TRASACTION_FIELDS_LABELS } from "../const";
 
@@ -38,10 +45,6 @@ export const TransactionShow: FC = () => {
         <TextField
           source="wallet_to"
           label={TRASACTION_FIELDS_LABELS.WALLET_TO}
-        />
-        <TextField
-          source="address_from"
-          label={TRASACTION_FIELDS_LABELS.ADDRESS_FROM}
         />
         <TextField
           source="address_to"

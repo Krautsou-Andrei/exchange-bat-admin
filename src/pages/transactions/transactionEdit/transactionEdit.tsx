@@ -1,10 +1,12 @@
 import type { FC } from "react";
 import {
   Edit,
+  ListButton,
   NumberInput,
   SelectInput,
   SimpleForm,
   TextInput,
+  TopToolbar,
 } from "react-admin";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
@@ -19,6 +21,7 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      actions={<EditActions />}
       mutationMode="pessimistic"
       redirect="list"
       transform={(data) => ({
@@ -56,10 +59,7 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
           source="wallet_to"
           label={TRASACTION_FIELDS_LABELS.WALLET_TO}
         />
-        <TextInput
-          source="address_from"
-          label={TRASACTION_FIELDS_LABELS.ADDRESS_FROM}
-        />
+
         <TextInput
           source="address_to"
           label={TRASACTION_FIELDS_LABELS.ADDRESS_TO}
@@ -73,3 +73,9 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
     </Edit>
   );
 };
+
+const EditActions = () => (
+  <TopToolbar>
+    <ListButton label="Назад" />
+  </TopToolbar>
+);

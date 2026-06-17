@@ -26,9 +26,18 @@ function withErrorHandler<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 function normalizeRecord(record: unknown): RaRecord {
+  const maybeWrappedRecord =
+    record &&
+    typeof record === "object" &&
+    "data" in record &&
+    (record as { data?: unknown }).data &&
+    typeof (record as { data?: unknown }).data === "object" &&
+    !Array.isArray((record as { data?: unknown }).data)
+      ? (record as { data: unknown }).data
+      : record;
   const source =
-    record && typeof record === "object"
-      ? (record as { key?: string; id?: string })
+    maybeWrappedRecord && typeof maybeWrappedRecord === "object"
+      ? (maybeWrappedRecord as { key?: string; id?: string })
       : {};
 
   return {
@@ -58,20 +67,47 @@ function normalizeResourceRecord(resource: string, record: unknown) {
   if (resource === "users") {
     return {
       telegramId: "",
+      telegramLanguage: "ru",
       username: "",
+      email: "",
+      firstName: "",
+      lastName: "",
+      role: "",
       accountId: "",
       phone: "",
       address: "",
+      passport: "",
+      addressPhoto: "",
+      selfiePhoto: "",
+      passportPhoto: "",
+      verifyPhones: [],
+      altunWallet: "",
       wallet: "",
+      diditSessionId: "",
+      diditSessionUrl: "",
+      diditStatus: "",
+      error: "",
+      status: "",
+      verify: "",
+      startVerify: "",
+      verifyAddress: "",
+      verifyPassport: "",
+      isExamplePassport: false,
+      isExampleRegister: false,
+      isExampleSelfy: false,
       balance: 0,
       balanceUSDT: 0,
       balanceRUB: 0,
       referralCode: "",
+      inviterCode: "",
       refLevel1: "",
       refLevel2: "",
       createdAt: "",
       updatedAt: "",
       ...normalized,
+      verifyPhonesText: Array.isArray(normalized.verifyPhones)
+        ? normalized.verifyPhones.join("\n")
+        : "",
     };
   }
 
@@ -94,13 +130,16 @@ function normalizeResourceRecord(resource: string, record: unknown) {
   ) {
     return {
       payment: {},
-      payout: {},
       amount: 0,
       amountFrom: 0,
       amountTo: 0,
       status: "",
       currency: "",
       ...normalized,
+      payout:
+        Array.isArray(normalized.payouts) && normalized.payouts[0]
+          ? normalized.payouts[0]
+          : {},
       user: {
         ...emptyUser,
         ...((normalized.user && typeof normalized.user === "object"
@@ -184,9 +223,11 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
           fromRate:
             source.fromRate === ""
               ? undefined
-              : source.fromRate ?? source.rateFromAmount,
+              : (source.fromRate ?? source.rateFromAmount),
           toRate:
-            source.toRate === "" ? undefined : source.toRate ?? source.rateToAmount,
+            source.toRate === ""
+              ? undefined
+              : (source.toRate ?? source.rateToAmount),
         };
       })
     : [],
@@ -334,14 +375,6 @@ export const dataProvider = {
   update: (resource, params) =>
     withErrorHandler(async () => {
       const { id, data } = params;
-
-      if (resource !== "rates" && data.rate) {
-        data.rate = Number(data.rate);
-      }
-
-      if (data.card) {
-        data.card = Number(data.card);
-      }
 
       if (data.phone) {
         data.phone = String(data.phone);

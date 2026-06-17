@@ -2,14 +2,20 @@ import type { FC } from "react";
 import { useState } from "react";
 import {
   Edit,
+  ListButton,
   NumberInput,
   SelectInput,
   SimpleForm,
   TextInput,
+  TopToolbar,
   useNotify,
   useRedirect,
 } from "react-admin";
 import type { RaRecord } from "react-admin";
+
+import apiInstance from "@/api/axiosInstance";
+
+import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 import {
   CURRENCY,
@@ -17,9 +23,6 @@ import {
   STATUS_EXCHANGE,
   TYPE_EXCHANGE,
 } from "../const";
-
-import { FormToolbar } from "@/shared/ui/form-toolbar";
-import apiInstance from "@/api/axiosInstance";
 
 interface Props {
   className?: string;
@@ -54,7 +57,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
       sessionStorage.removeItem("pendingSendQrExchangeId");
       notify("QR отправлен клиенту", { type: "success" });
       redirect("list", "exchange");
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       notify("Не удалось отправить QR", { type: "error" });
     } finally {
@@ -65,6 +68,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
   return (
     <Edit
       {...props}
+      actions={<EditActions />}
       mutationMode="pessimistic"
       redirect="list"
       mutationOptions={{ onSuccess: handleSuccess }}
@@ -75,11 +79,7 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
         fromAmount: data.fromAmount,
         toAmount: data.toAmount,
         rate: data.rate,
-        wallet: data.wallet,
-        card: data.card,
         statusExchange: data.statusExchange,
-        statusPayment: data.payment?.statusPayment,
-        statusPayout: data.payout?.statusPayout,
       })}
     >
       <SimpleForm toolbar={<FormToolbar showDelete disabled={isSendingQr} />}>
@@ -106,25 +106,19 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
           source="toAmount"
           label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
         />
-        <NumberInput source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
-        <TextInput source="wallet" label={EXCHANGE_FIELDS_LABELS.WALLET} />
-        <NumberInput source="card" label={EXCHANGE_FIELDS_LABELS.CARD} />
-        <SelectInput
-          source="payment.statusPayment"
-          choices={STATUS_EXCHANGE}
-          label={EXCHANGE_FIELDS_LABELS.STATUS_PAYMENT}
-        />
+        <TextInput source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
         <SelectInput
           source="statusExchange"
           choices={STATUS_EXCHANGE}
           label={EXCHANGE_FIELDS_LABELS.STATUS}
         />
-        {/* <SelectInput
-          source="payout.statusPayout"
-          choices={STATUS_EXCHANGE}
-          label={EXCHANGE_FIELDS_LABELS.STATUS_PAYOUT}
-        /> */}
       </SimpleForm>
     </Edit>
   );
 };
+
+const EditActions = () => (
+  <TopToolbar>
+    <ListButton label="Назад" />
+  </TopToolbar>
+);

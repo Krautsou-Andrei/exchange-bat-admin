@@ -1,42 +1,44 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { FC } from "react";
-import { NumberInput, ResourceContextProvider, SimpleForm } from "react-admin";
+import { PasswordInput, ResourceContextProvider, SimpleForm, TextInput } from "react-admin";
 
 import { useGetProjectConfig } from "@/api/entities/projectConfig";
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
+import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();
   const { mutate: updateProjectConfig } = useUpdateProjectConfig();
 
-  const onHandleSubmit = (values: any) => {
-    console.log(values);
-    updateProjectConfig(values);
-  };
-
   if (!projectConfig) return null;
 
+  const handleSubmit = (values: {
+    apiKey?: string | null;
+    webhookSecret?: string | null;
+    workflowId?: string | null;
+  }) => {
+    updateProjectConfig(values);
+
+    return values;
+  };
+
   return (
-    <ResourceContextProvider value="projectConfig">
+    <ResourceContextProvider value="config">
       <SimpleForm
-        onSubmit={onHandleSubmit}
+        toolbar={<FormToolbar />}
+        onSubmit={handleSubmit}
         defaultValues={{
-          houseEdge: projectConfig.houseEdge,
-          minWithdrawAmount: projectConfig.minWithdrawAmount,
-          referralPercentBonus: projectConfig.referralPercentBonus,
-          minGoldDepositAmount: projectConfig.minGoldDepositAmount,
+          apiKey: projectConfig.apiKey || "",
+          webhookSecret: projectConfig.webhookSecret || "",
+          workflowId: projectConfig.workflowId || "",
         }}
       >
-        <NumberInput
-          source="percent"
-          label="Процент комиссии %"
-          parse={(value) => (value != null ? value / 100 : null)}
-          format={(value) => (value != null ? value * 100 : null)}
+        <PasswordInput source="apiKey" label="Didit API key" fullWidth />
+        <PasswordInput
+          source="webhookSecret"
+          label="Didit webhook secret"
+          fullWidth
         />
-        <NumberInput
-          source="minWithdrawAmount"
-          label="Минимальная сумма вывода"
-        />
+        <TextInput source="workflowId" label="Didit workflow ID" fullWidth />
       </SimpleForm>
     </ResourceContextProvider>
   );
