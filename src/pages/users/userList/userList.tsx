@@ -116,6 +116,11 @@ export const UserList: React.FC = (props) => {
           disableSort
         />
         <DataTable.Col
+          source="refTransaction"
+          label={USERS_FIELDS_LABELS.REF_TRANSACTION}
+          disableSort
+        />
+        <DataTable.Col
           render={(record: User) => <AdminEditButton record={record} />}
           disableSort
         />

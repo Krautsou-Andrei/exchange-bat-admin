@@ -7,5 +7,6 @@ export interface User {
   referralCode: string;
   refLevel1: string;
   refLevel2: string;
+  refTransaction: string;
   [key: string]: string | number;
 }

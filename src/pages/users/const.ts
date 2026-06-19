@@ -37,6 +37,7 @@ export const USERS_FIELDS_LABELS = {
 
   REF_LEVL_1: "Процент первого реферала",
   REF_LEVL_2: "Процент второго реферала",
+  REF_TRANSACTION: "Процент реферала по переводам",
 
   ACCOUNT_ALTUN: "Аккаунт Алтын",
 };

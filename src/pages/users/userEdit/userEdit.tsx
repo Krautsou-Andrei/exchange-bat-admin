@@ -48,6 +48,7 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         balance: data.balance,
         refLevel1: data.refLevel1,
         refLevel2: data.refLevel2,
+        refTransaction: data.refTransaction,
         isExamplePassport: data.isExamplePassport,
         isExampleRegister: data.isExampleRegister,
         isExampleSelfy: data.isExampleSelfy,
@@ -102,6 +103,10 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         <NumberInput
           source="refLevel2"
           label={USERS_FIELDS_LABELS.REF_LEVL_2}
+        />
+        <NumberInput
+          source="refTransaction"
+          label={USERS_FIELDS_LABELS.REF_TRANSACTION}
         />
         <TextInput source="referralCode" label={USERS_FIELDS_LABELS.REF_CODE} />
         <TextInput

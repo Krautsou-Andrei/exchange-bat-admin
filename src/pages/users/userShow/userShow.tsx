@@ -20,6 +20,10 @@ export const UserShow: FC = () => {
         <TextField source="referralCode" label={USERS_FIELDS_LABELS.REF_CODE} />
         <TextField source="refLevel1" label={USERS_FIELDS_LABELS.REF_LEVL_1} />
         <TextField source="refLevel2" label={USERS_FIELDS_LABELS.REF_LEVL_2} />
+        <TextField
+          source="refTransaction"
+          label={USERS_FIELDS_LABELS.REF_TRANSACTION}
+        />
       </SimpleShowLayout>
     </Show>
   );

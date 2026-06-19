@@ -62,6 +62,7 @@ function normalizeResourceRecord(resource: string, record: unknown) {
     referralCode: "",
     refLevel1: "",
     refLevel2: "",
+    refTransaction: 20,
   };
 
   if (resource === "users") {
@@ -102,6 +103,7 @@ function normalizeResourceRecord(resource: string, record: unknown) {
       inviterCode: "",
       refLevel1: "",
       refLevel2: "",
+      refTransaction: 20,
       createdAt: "",
       updatedAt: "",
       ...normalized,
