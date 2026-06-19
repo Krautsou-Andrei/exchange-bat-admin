@@ -1,6 +1,7 @@
 import {
   ArrayInput,
   AutocompleteArrayInput,
+  BooleanInput,
   Create,
   NumberInput,
   ReferenceArrayInput,
@@ -14,7 +15,10 @@ import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 export const RateCreate = () => (
   <Create redirect="list">
-    <SimpleForm toolbar={<FormToolbar />} defaultValues={{ ranges: [{}] }}>
+    <SimpleForm
+      toolbar={<FormToolbar />}
+      defaultValues={{ ranges: [{}], rounded: false, roundingStep: 100 }}
+    >
       <TextInput source="fromCountry" label="From country" validate={required()} />
       <TextInput source="fromCurrency" label="From currency" validate={required()} />
       <TextInput source="toCountry" label="To country" validate={required()} />
@@ -38,6 +42,13 @@ export const RateCreate = () => (
         source="exchangeMinAmount"
         label="Minimum exchange amount"
         defaultValue={0}
+      />
+      <BooleanInput source="rounded" label="Round receiving amount down" />
+      <NumberInput
+        source="roundingStep"
+        label="Rounding step"
+        defaultValue={100}
+        min={1}
       />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>

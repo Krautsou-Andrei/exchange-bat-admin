@@ -1,6 +1,7 @@
 import {
   ArrayInput,
   AutocompleteArrayInput,
+  BooleanInput,
   Edit,
   NumberInput,
   ReferenceArrayInput,
@@ -38,6 +39,8 @@ export const RateEdit = () => (
         source="exchangeMinAmount"
         label="Minimum exchange amount"
       />
+      <BooleanInput source="rounded" label="Round receiving amount down" />
+      <NumberInput source="roundingStep" label="Rounding step" min={1} />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />
