@@ -8,7 +8,7 @@
   --telegram-keyboard-inset: 0px;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   body.telegram-mobile-offset-active {
     height: var(--telegram-viewport-height);
     overflow: hidden;
@@ -88,19 +88,31 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .RaLayout-content,
+  .RaLayout-contentWithSidebar,
   .RaList-root,
   .RaList-main,
-  .RaDatagrid-root,
-  .RaDataTable-root {
-    min-width: 0 !important;
-    max-width: 100%;
-  }
-
   .RaList-content,
   .RaDatagrid-root,
-  .RaDataTable-root {
+  .RaDataTable-root,
+  .RaDatagrid-tableWrapper,
+  .RaDataTable-tableWrapper,
+  .MuiTableContainer-root,
+  .MuiPaper-root {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .RaLayout-content,
+  .RaList-content,
+  .RaDatagrid-root,
+  .RaDataTable-root,
+  .RaDatagrid-tableWrapper,
+  .RaDataTable-tableWrapper,
+  .MuiTableContainer-root,
+  .MuiPaper-root {
     overflow-x: visible !important;
   }
 

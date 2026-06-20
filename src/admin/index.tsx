@@ -20,6 +20,7 @@ import { AdminCreate } from "@/pages/admin/adminCreate/adminCreate";
 import { AdminEdit } from "@/pages/admin/adminEdit/adminEdit";
 import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
+import { ExchangeCreate } from "@/pages/exchange/exchangeCreate/exchangeCreate";
 import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
 import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
 import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
@@ -37,9 +38,11 @@ import {
   TelegramMessageEdit,
   TelegramMessageList,
 } from "@/pages/telegram-messages";
+import { TransactionCreate } from "@/pages/transactions/transactionCreate/transactionCreate";
 import { TransactionEdit } from "@/pages/transactions/transactionEdit/transactionEdit";
 import { TransactionList } from "@/pages/transactions/transactionList/transactionList";
 import { TransactionShow } from "@/pages/transactions/transactionShow/transactionShow";
+import { UserCreate } from "@/pages/users/userCreate/userCreate";
 import { UserEdit } from "@/pages/users/userEdit/userEdit";
 import { UserList } from "@/pages/users/userList/userList";
 import { UserShow } from "@/pages/users/userShow/userShow";
@@ -90,6 +93,8 @@ const App = () => {
   const role = useAdminStore((state) => state.role);
   const canManageResources =
     role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
+  const canManageUsers =
+    role === ADMIN_ROLES.OPERATOR || canManageResources;
 
   return (
     <Admin
@@ -102,38 +107,40 @@ const App = () => {
     >
       {canManageResources && (
         <>
-      <CustomRoutes>
-        <Route path="/config" element={<ConfigPage />} />
-      </CustomRoutes>
+          <CustomRoutes>
+            <Route path="/config" element={<ConfigPage />} />
+          </CustomRoutes>
 
-      <Resource
-        name="rates"
-        list={RateList}
-        edit={RateEdit}
-        create={RateCreate}
-        options={{ label: "Курсы валют" }}
-        icon={CurrencyExchangeIcon}
-      />
+          <Resource
+            name="rates"
+            list={RateList}
+            edit={RateEdit}
+            create={RateCreate}
+            options={{ label: "Курсы валют" }}
+            icon={CurrencyExchangeIcon}
+          />
 
-      <Resource
-        name="users"
-        list={UserList}
-        edit={UserEdit}
-        show={UserShow}
-        options={{ label: "Пользователи" }}
-        icon={PersonIcon}
-      />
-
-      <Resource
-        name="exchange-methods"
-        list={ExchangeMethodList}
-        edit={ExchangeMethodEdit}
-        create={ExchangeMethodCreate}
-        options={{ label: "Способы обмена" }}
-        icon={PaymentIcon}
-      />
-
+          <Resource
+            name="exchange-methods"
+            list={ExchangeMethodList}
+            edit={ExchangeMethodEdit}
+            create={ExchangeMethodCreate}
+            options={{ label: "Способы обмена" }}
+            icon={PaymentIcon}
+          />
         </>
+      )}
+
+      {canManageUsers && (
+        <Resource
+          name="users"
+          list={UserList}
+          edit={canManageResources ? UserEdit : undefined}
+          show={UserShow}
+          create={UserCreate}
+          options={{ label: "Пользователи" }}
+          icon={PersonIcon}
+        />
       )}
 
       <Resource
@@ -141,6 +148,7 @@ const App = () => {
         list={TransactionList}
         edit={TransactionEdit}
         show={TransactionShow}
+        create={TransactionCreate}
         options={{ label: "Переводы" }}
         icon={CurrencyExchangeIcon}
       />
@@ -150,6 +158,7 @@ const App = () => {
         list={ExchangeList}
         edit={ExchangeEdit}
         show={ExchangeShow}
+        create={ExchangeCreate}
         options={{ label: "Обмены" }}
         icon={CurrencyExchangeIcon}
       />

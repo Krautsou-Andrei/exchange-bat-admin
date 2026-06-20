@@ -23,19 +23,26 @@ export const EXCHANGE_FIELDS_LABELS = {
   CREATED_AT: "Создан",
 };
 
-export const STATUS_EXCHANGE = [
-  { id: "IN_PROGRESS", name: "IN_PROGRESS" },
-  { id: "WAIT_BANK", name: "WAIT_BANK" },
-  { id: "OK", name: "OK" },
-  { id: "HOLD", name: "HOLD" },
-  { id: "CANCELED", name: "CANCELED" },
-  { id: "ERROR_ANTIFRAUD", name: "ERROR_ANTIFRAUD" },
-  { id: "ERROR_BANK", name: "ERROR_BANK" },
-  { id: "REFUND_REQUESTED", name: "REFUND_REQUESTED" },
-  { id: "REFUNDED", name: "REFUNDED" },
-  { id: "ERROR_INIT", name: "ERROR_INIT" },
-  { id: "TIMEOUT", name: "TIMEOUT" },
-];
+export const STATUS_EXCHANGE_LABELS: Record<string, string> = {
+  IN_PROGRESS: "Обмен создан",
+  WAIT_BANK: "Ожидаем платеж",
+  OK: "Деньги получены",
+  HOLD: "Ожидаем квитанцию",
+  CANCELED: "Отменен",
+  ERROR_ANTIFRAUD: "Ошибка антифрод",
+  ERROR_BANK: "Ошибка банка",
+  REFUND_REQUESTED: "Запрошен возврат",
+  REFUNDED: "Возвращен",
+  ERROR_INIT: "Ошибка инициализации",
+  TIMEOUT: "Таймаут",
+};
+
+export const formatExchangeStatus = (status?: string) =>
+  status ? (STATUS_EXCHANGE_LABELS[status] ?? status) : "";
+
+export const STATUS_EXCHANGE = Object.entries(STATUS_EXCHANGE_LABELS).map(
+  ([id, name]) => ({ id, name }),
+);
 
 export const TYPE_EXCHANGE = [
   { id: "BUY", name: "BUY" },

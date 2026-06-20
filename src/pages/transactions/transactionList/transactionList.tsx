@@ -1,4 +1,3 @@
-import CheckIcon from "@mui/icons-material/Check";
 import { Button, CircularProgress } from "@mui/material";
 import React, { type MouseEvent, useState } from "react";
 import { DataTable, List, useNotify, useRefresh } from "react-admin";
@@ -9,7 +8,7 @@ import apiInstance from "@/api/axiosInstance";
 
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
-import { TRASACTION_FIELDS_LABELS } from "../const";
+import { TRASACTION_FIELDS_LABELS, formatTransactionStatus } from "../const";
 import type { Transaction } from "../model/transaction.types";
 
 import { TransactionFilter } from "./ui/transactionFilter/transactionFilter";
@@ -20,7 +19,7 @@ export const TransactionList: React.FC = (props) => {
     <List
       {...props}
       filters={TransactionFilter}
-      actions={<CommonToolbar haveFilters />}
+      actions={<CommonToolbar haveCreate haveFilters />}
     >
       <DataTable bulkActionButtons={false}>
         <DataTable.Col
@@ -79,12 +78,15 @@ export const TransactionList: React.FC = (props) => {
         <DataTable.Col
           source="status"
           label={TRASACTION_FIELDS_LABELS.STATUS}
+          render={(record: Transaction) =>
+            formatTransactionStatus(String(record.status || ""))
+          }
           disableSort
         />
         <DataTable.Col
-          label="Оплата"
+          label="Действия"
           render={(record: Transaction) => (
-            <MarkTransactionPaidButton record={record} />
+            <TransactionQuickReplyButtons record={record} />
           )}
           disableSort
         />
@@ -116,55 +118,75 @@ const formatDateTime = (value?: string) => {
   }).format(new Date(value));
 };
 
-type MarkTransactionPaidButtonProps = {
+type TransactionQuickReplyButtonProps = {
   record: Transaction;
 };
 
-const MarkTransactionPaidButton = ({
+type TransactionQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS";
+
+const TRANSACTION_QUICK_REPLY_BUTTONS: Array<{
+  action: TransactionQuickReplyAction;
+  label: string;
+  color?: "primary" | "success";
+}> = [
+  { action: "HELLO", label: "Оператор в процессе" },
+  { action: "WAIT_RECEIPT", label: "Ожидаем квитанцию" },
+  { action: "THANKS", label: "Спасибо за перевод", color: "success" },
+];
+
+const TransactionQuickReplyButtons = ({
   record,
-}: MarkTransactionPaidButtonProps) => {
+}: TransactionQuickReplyButtonProps) => {
   const notify = useNotify();
   const refresh = useRefresh();
-  const [isSaving, setIsSaving] = useState(false);
+  const [sendingAction, setSendingAction] =
+    useState<TransactionQuickReplyAction | null>(null);
 
-  if (record.status === "OK") {
-    return null;
-  }
-
-  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = async (
+    event: MouseEvent<HTMLButtonElement>,
+    action: TransactionQuickReplyAction,
+  ) => {
     event.stopPropagation();
 
     try {
-      setIsSaving(true);
-      await apiInstance.put(`/admin/transactions/${record.id}`, {
-        status: "OK",
+      setSendingAction(action);
+      await apiInstance.post(`/admin/transactions/${record.id}/quick-reply`, {
+        action,
       });
-      notify("Перевод отмечен оплаченным", { type: "success" });
+      notify(
+        action === "THANKS"
+          ? "Перевод завершен"
+          : "Сообщение по переводу отправлено",
+        { type: "success" },
+      );
       refresh();
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      notify("Не удалось изменить статус перевода", { type: "error" });
+      notify("Не удалось выполнить действие по переводу", { type: "error" });
     } finally {
-      setIsSaving(false);
+      setSendingAction(null);
     }
   };
 
   return (
-    <Button
-      size="small"
-      variant="outlined"
-      color="success"
-      startIcon={
-        isSaving ? (
-          <CircularProgress color="inherit" size={16} />
-        ) : (
-          <CheckIcon />
-        )
-      }
-      onClick={handleClick}
-      disabled={isSaving}
-    >
-      Оплачено
-    </Button>
+    <div className="flex flex-col gap-1">
+      {TRANSACTION_QUICK_REPLY_BUTTONS.map((button) => (
+        <Button
+          key={button.action}
+          size="small"
+          variant="outlined"
+          color={button.color}
+          startIcon={
+            sendingAction === button.action ? (
+              <CircularProgress color="inherit" size={16} />
+            ) : undefined
+          }
+          onClick={(event) => handleClick(event, button.action)}
+          disabled={sendingAction !== null}
+        >
+          {button.label}
+        </Button>
+      ))}
+    </div>
   );
 };

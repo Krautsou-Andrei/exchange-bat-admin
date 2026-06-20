@@ -15,16 +15,23 @@ export const TRASACTION_FIELDS_LABELS = {
   CREATED_AT: "Создан",
 };
 
-export const STATUS_TRANSACTIONS = [
-  { id: "IN_PROGRESS", name: "IN_PROGRESS" },
-  { id: "WAIT_BANK", name: "WAIT_BANK" },
-  { id: "OK", name: "OK" },
-  { id: "HOLD", name: "HOLD" },
-  { id: "CANCELED", name: "CANCELED" },
-  { id: "ERROR_ANTIFRAUD", name: "ERROR_ANTIFRAUD" },
-  { id: "ERROR_BANK", name: "ERROR_BANK" },
-  { id: "REFUND_REQUESTED", name: "REFUND_REQUESTED" },
-  { id: "REFUNDED", name: "REFUNDED" },
-  { id: "ERROR_INIT", name: "ERROR_INIT" },
-  { id: "TIMEOUT", name: "TIMEOUT" },
-];
+export const STATUS_TRANSACTION_LABELS: Record<string, string> = {
+  IN_PROGRESS: "Перевод создан",
+  WAIT_BANK: "Ожидаем платеж",
+  OK: "Деньги получены",
+  HOLD: "Ожидаем квитанцию",
+  CANCELED: "Отменен",
+  ERROR_ANTIFRAUD: "Ошибка антифрод",
+  ERROR_BANK: "Ошибка банка",
+  REFUND_REQUESTED: "Запрошен возврат",
+  REFUNDED: "Возвращен",
+  ERROR_INIT: "Ошибка инициализации",
+  TIMEOUT: "Таймаут",
+};
+
+export const formatTransactionStatus = (status?: string) =>
+  status ? (STATUS_TRANSACTION_LABELS[status] ?? status) : "";
+
+export const STATUS_TRANSACTIONS = Object.entries(STATUS_TRANSACTION_LABELS).map(
+  ([id, name]) => ({ id, name }),
+);

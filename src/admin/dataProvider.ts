@@ -441,6 +441,17 @@ export const dataProvider = {
     withErrorHandler(async () => {
       const { ids } = params;
 
+      if (resource === "users") {
+        const responses = await Promise.all(
+          ids.map((id) => apiInstance.get(`/admin/users/by-id/${id}`)),
+        );
+        const data = responses.map((response) =>
+          normalizeResourceRecord(resource, response.data),
+        );
+
+        return { data };
+      }
+
       if (resource === "exchange-methods") {
         const response = await apiInstance.get(`/admin/${resource}`, {
           params: { limit: 1000 },

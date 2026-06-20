@@ -1,4 +1,3 @@
-import CheckIcon from "@mui/icons-material/Check";
 import SendIcon from "@mui/icons-material/Send";
 import { Button, CircularProgress } from "@mui/material";
 import type { FC, MouseEvent } from "react";
@@ -14,7 +13,7 @@ import apiInstance from "@/api/axiosInstance";
 
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
-import { EXCHANGE_FIELDS_LABELS } from "../const";
+import { EXCHANGE_FIELDS_LABELS, formatExchangeStatus } from "../const";
 
 import { ExchangeFilter } from "./ui/exchange-filter";
 import { CommonToolbar } from "@/features/commonToolbar";
@@ -29,6 +28,8 @@ type ExchangeListRecord = {
   paymentMethod?: string;
   payment?: {
     paymentMethod?: string;
+    paymentUrl?: string | null;
+    qrUrl?: string | null;
     statusPayment?: string;
   };
   user?: {
@@ -41,7 +42,7 @@ export const ExchangeList: FC = ({ ...props }) => {
     <List
       {...props}
       filters={ExchangeFilter}
-      actions={<CommonToolbar haveFilters />}
+      actions={<CommonToolbar haveCreate haveFilters />}
     >
       <DataTable bulkActionButtons={false}>
         <DataTable.Col source="id" disableSort />
@@ -98,7 +99,9 @@ export const ExchangeList: FC = ({ ...props }) => {
           source="statusExchange"
           label={EXCHANGE_FIELDS_LABELS.STATUS}
           render={(record: ExchangeListRecord) =>
-            record.statusExchange || record.payment?.statusPayment
+            formatExchangeStatus(
+              record.statusExchange || record.payment?.statusPayment,
+            )
           }
           disableSort
         />
@@ -110,9 +113,9 @@ export const ExchangeList: FC = ({ ...props }) => {
           disableSort
         />
         <DataTable.Col
-          label="Оплата"
+          label="Действия"
           render={(record: ExchangeListRecord) => (
-            <MarkExchangePaidButton record={record} />
+            <ExchangeQuickReplyButtons record={record} />
           )}
           disableSort
         />
@@ -159,7 +162,10 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   const refresh = useRefresh();
   const [isSending, setIsSending] = useState(false);
   const canSendQr =
-    record.fromCurrency === "RUB" && record.statusExchange === "IN_PROGRESS";
+    record.fromCurrency === "RUB" &&
+    !record.payment?.paymentUrl &&
+    !record.payment?.qrUrl &&
+    ["IN_PROGRESS", "ERROR_INIT"].includes(record.statusExchange ?? "");
 
   if (!canSendQr) {
     return null;
@@ -210,26 +216,33 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   );
 };
 
-const MarkExchangePaidButton = ({ record }: SendQrButtonProps) => {
+type ExchangeQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS";
+
+const QUICK_REPLY_BUTTONS: Array<{
+  action: ExchangeQuickReplyAction;
+  label: string;
+  color?: "primary" | "success";
+}> = [
+  { action: "HELLO", label: "Оператор в процессе" },
+  { action: "WAIT_RECEIPT", label: "Ожидаем квитанцию" },
+  { action: "THANKS", label: "Спасибо за обмен", color: "success" },
+];
+
+const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
   const notify = useNotify();
   const refresh = useRefresh();
-  const [isSaving, setIsSaving] = useState(false);
-  const canMarkPaid =
-    record.statusExchange !== "OK" &&
-    record.payment?.statusPayment !== "OK";
-
-  if (!canMarkPaid) {
-    return null;
-  }
-
-  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+  const [sendingAction, setSendingAction] =
+    useState<ExchangeQuickReplyAction | null>(null);
+  const handleClick = async (
+    event: MouseEvent<HTMLButtonElement>,
+    action: ExchangeQuickReplyAction = "THANKS",
+  ) => {
     event.stopPropagation();
 
     try {
-      setIsSaving(true);
-      await apiInstance.put(`/admin/exchange/${record.id}`, {
-        statusExchange: "OK",
-        statusPayment: "OK",
+      setSendingAction(action);
+      await apiInstance.post(`/admin/exchange/${record.id}/quick-reply`, {
+        action,
       });
       notify("Обмен отмечен оплаченным", { type: "success" });
       refresh();
@@ -237,26 +250,29 @@ const MarkExchangePaidButton = ({ record }: SendQrButtonProps) => {
     } catch (error) {
       notify("Не удалось изменить статус обмена", { type: "error" });
     } finally {
-      setIsSaving(false);
+      setSendingAction(null);
     }
   };
 
   return (
-    <Button
-      size="small"
-      variant="outlined"
-      color="success"
-      startIcon={
-        isSaving ? (
-          <CircularProgress color="inherit" size={16} />
-        ) : (
-          <CheckIcon />
-        )
-      }
-      onClick={handleClick}
-      disabled={isSaving}
-    >
-      Оплачено
-    </Button>
+    <div className="flex flex-col gap-1">
+      {QUICK_REPLY_BUTTONS.map((button) => (
+        <Button
+          key={button.action}
+          size="small"
+          variant="outlined"
+          color={button.color}
+          startIcon={
+            sendingAction === button.action ? (
+              <CircularProgress color="inherit" size={16} />
+            ) : undefined
+          }
+          onClick={(event) => handleClick(event, button.action)}
+          disabled={sendingAction !== null}
+        >
+          {button.label}
+        </Button>
+      ))}
+    </div>
   );
 };

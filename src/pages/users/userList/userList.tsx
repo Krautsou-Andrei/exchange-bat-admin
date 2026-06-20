@@ -8,6 +8,9 @@ import apiInstance from "@/api/axiosInstance";
 
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
+import { useAdminStore } from "@/entities/admin/model/store/admin.store";
+import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
+
 import { USERS_FIELDS_LABELS } from "../const";
 import type { User } from "../model/user.types";
 
@@ -15,11 +18,15 @@ import { UserFilter } from "./ui/userFilter/userFilter";
 import { CommonToolbar } from "@/features/commonToolbar";
 
 export const UserList: React.FC = (props) => {
+  const role = useAdminStore((state) => state.role);
+  const canEditUsers =
+    role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
+
   return (
     <List
       {...props}
       filters={UserFilter}
-      actions={<CommonToolbar haveFilters />}
+      actions={<CommonToolbar haveCreate haveFilters />}
     >
       <DataTable bulkActionButtons={false}>
         <DataTable.Col
@@ -120,10 +127,12 @@ export const UserList: React.FC = (props) => {
           label={USERS_FIELDS_LABELS.REF_TRANSACTION}
           disableSort
         />
-        <DataTable.Col
-          render={(record: User) => <AdminEditButton record={record} />}
-          disableSort
-        />
+        {canEditUsers && (
+          <DataTable.Col
+            render={(record: User) => <AdminEditButton record={record} />}
+            disableSort
+          />
+        )}
       </DataTable>
     </List>
   );
