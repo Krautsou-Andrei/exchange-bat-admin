@@ -165,7 +165,7 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
     record.fromCurrency === "RUB" &&
     !record.payment?.paymentUrl &&
     !record.payment?.qrUrl &&
-    ["IN_PROGRESS", "ERROR_INIT"].includes(record.statusExchange ?? "");
+    ["IN_PROGRESS", "ERROR_INIT", "HOLD"].includes(record.statusExchange ?? "");
 
   if (!canSendQr) {
     return null;
@@ -233,6 +233,13 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
   const refresh = useRefresh();
   const [sendingAction, setSendingAction] =
     useState<ExchangeQuickReplyAction | null>(null);
+  const isCompleted =
+    record.statusExchange === "OK" || record.payment?.statusPayment === "OK";
+
+  if (isCompleted) {
+    return null;
+  }
+
   const handleClick = async (
     event: MouseEvent<HTMLButtonElement>,
     action: ExchangeQuickReplyAction = "THANKS",
