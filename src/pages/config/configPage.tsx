@@ -2,6 +2,7 @@ import type { FC } from "react";
 import {
   NumberInput,
   PasswordInput,
+  SelectInput,
   ResourceContextProvider,
   SimpleForm,
   TextInput,
@@ -13,6 +14,15 @@ import {
 } from "@/api/entities/projectConfig";
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+
+const UTC_OFFSET_CHOICES = Array.from({ length: 27 }, (_, index) => {
+  const offset = index - 12;
+  const sign = offset >= 0 ? "+" : "";
+  const value = `UTC${sign}${offset}`;
+  const name = offset === 0 ? "UTC" : `${sign}${offset}`;
+
+  return { id: value, name };
+});
 
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();
@@ -38,6 +48,10 @@ export const ConfigPage: FC = () => {
           transactionMinCommission:
             projectConfig.transactionMinCommission || 0,
           amlCheckCost: projectConfig.amlCheckCost || 0,
+          exchangeWorkStartTime: projectConfig.exchangeWorkStartTime || "10:00",
+          exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
+          exchangeWorkTimeZone:
+            projectConfig.exchangeWorkTimeZone || "UTC+7",
         }}
       >
         <PasswordInput source="apiKey" label="Didit API key" fullWidth />
@@ -63,6 +77,24 @@ export const ConfigPage: FC = () => {
           label="AML wallet check cost"
           fullWidth
           min={0}
+        />
+        <TextInput
+          source="exchangeWorkStartTime"
+          label="Начало приема обменов"
+          fullWidth
+          type="time"
+        />
+        <TextInput
+          source="exchangeWorkEndTime"
+          label="Конец приема обменов"
+          fullWidth
+          type="time"
+        />
+        <SelectInput
+          source="exchangeWorkTimeZone"
+          label="Часовой пояс рабочего времени"
+          fullWidth
+          choices={UTC_OFFSET_CHOICES}
         />
       </SimpleForm>
     </ResourceContextProvider>

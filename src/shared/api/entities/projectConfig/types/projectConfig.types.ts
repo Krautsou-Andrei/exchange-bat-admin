@@ -5,6 +5,9 @@ export type GetConfigResponse = {
   telegramChannelUrl?: string | null;
   transactionMinCommission?: number | null;
   amlCheckCost?: number | null;
+  exchangeWorkStartTime?: string | null;
+  exchangeWorkEndTime?: string | null;
+  exchangeWorkTimeZone?: string | null;
 };
 export type UpdateConfigRequest = {
   apiKey?: string | null;
@@ -13,4 +16,7 @@ export type UpdateConfigRequest = {
   telegramChannelUrl?: string | null;
   transactionMinCommission?: number | string | null;
   amlCheckCost?: number | string | null;
+  exchangeWorkStartTime?: string | null;
+  exchangeWorkEndTime?: string | null;
+  exchangeWorkTimeZone?: string | null;
 };

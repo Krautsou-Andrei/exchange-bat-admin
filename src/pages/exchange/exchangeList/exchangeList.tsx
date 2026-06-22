@@ -163,9 +163,8 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   const [isSending, setIsSending] = useState(false);
   const canSendQr =
     record.fromCurrency === "RUB" &&
-    !record.payment?.paymentUrl &&
-    !record.payment?.qrUrl &&
-    ["IN_PROGRESS", "ERROR_INIT", "HOLD"].includes(record.statusExchange ?? "");
+    !["OK", "CANCELED"].includes(record.statusExchange ?? "") &&
+    !["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
 
   if (!canSendQr) {
     return null;
@@ -216,7 +215,7 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   );
 };
 
-type ExchangeQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS";
+type ExchangeQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS" | "KYC";
 
 const QUICK_REPLY_BUTTONS: Array<{
   action: ExchangeQuickReplyAction;
@@ -224,6 +223,7 @@ const QUICK_REPLY_BUTTONS: Array<{
   color?: "primary" | "success";
 }> = [
   { action: "HELLO", label: "Оператор в процессе" },
+  { action: "KYC", label: "Отправить ссылку на KYC" },
   { action: "WAIT_RECEIPT", label: "Ожидаем квитанцию" },
   { action: "THANKS", label: "Спасибо за обмен", color: "success" },
 ];
@@ -234,7 +234,8 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
   const [sendingAction, setSendingAction] =
     useState<ExchangeQuickReplyAction | null>(null);
   const isCompleted =
-    record.statusExchange === "OK" || record.payment?.statusPayment === "OK";
+    ["OK", "CANCELED"].includes(record.statusExchange ?? "") ||
+    ["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
 
   if (isCompleted) {
     return null;
