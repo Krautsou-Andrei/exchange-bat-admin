@@ -1,3 +1,4 @@
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import SendIcon from "@mui/icons-material/Send";
 import { Button, CircularProgress } from "@mui/material";
 import type { FC, MouseEvent } from "react";
@@ -129,7 +130,10 @@ export const ExchangeList: FC = ({ ...props }) => {
         />
         <DataTable.Col
           render={(record: ExchangeListRecord) => (
-            <AdminEditButton record={record} />
+            <div className="flex flex-col gap-1">
+              <AdminEditButton record={record} />
+              <CopyExchangeButton record={record} />
+            </div>
           )}
           disableSort
         />
@@ -154,6 +158,49 @@ const formatDateTime = (value?: string) => {
 
 type SendQrButtonProps = {
   record: ExchangeListRecord;
+};
+
+const CopyExchangeButton = ({ record }: SendQrButtonProps) => {
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [isCopying, setIsCopying] = useState(false);
+
+  if (record.statusExchange !== "OK") {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    try {
+      setIsCopying(true);
+      await apiInstance.post(`/admin/exchange/${record.id}/copy`);
+      notify("Новый обмен создан", { type: "success" });
+      refresh();
+    } catch {
+      notify("Не удалось скопировать обмен", { type: "error" });
+    } finally {
+      setIsCopying(false);
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={
+        isCopying ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : (
+          <ContentCopyIcon />
+        )
+      }
+      onClick={handleClick}
+      disabled={isCopying}
+    >
+      Копировать
+    </Button>
+  );
 };
 
 const SendQrButton = ({ record }: SendQrButtonProps) => {

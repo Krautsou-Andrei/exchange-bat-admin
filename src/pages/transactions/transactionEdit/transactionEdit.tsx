@@ -7,6 +7,7 @@ import {
   SimpleForm,
   TextInput,
   TopToolbar,
+  useRecordContext,
 } from "react-admin";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
@@ -64,13 +65,22 @@ export const TransactionEdit: FC<Props> = ({ ...props }) => {
           source="address_to"
           label={TRASACTION_FIELDS_LABELS.ADDRESS_TO}
         />
-        <SelectInput
-          source="status"
-          choices={STATUS_TRANSACTIONS}
-          label={TRASACTION_FIELDS_LABELS.STATUS}
-        />
+        <TransactionStatusInput />
       </SimpleForm>
     </Edit>
+  );
+};
+
+const TransactionStatusInput = () => {
+  const record = useRecordContext();
+
+  return (
+    <SelectInput
+      source="status"
+      choices={STATUS_TRANSACTIONS}
+      disabled={record?.status === "OK"}
+      label={TRASACTION_FIELDS_LABELS.STATUS}
+    />
   );
 };
 

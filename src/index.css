@@ -4,6 +4,7 @@
 
 :root {
   --telegram-mobile-viewport-offset: 100px;
+  --telegram-mobile-bottom-offset: var(--telegram-mobile-viewport-offset);
   --telegram-viewport-height: 100dvh;
   --telegram-keyboard-inset: 0px;
 }
@@ -15,8 +16,9 @@
   }
 
   .telegram-mobile-viewport-offset {
-    min-height: calc(100dvh - var(--telegram-mobile-viewport-offset));
     transform: translateY(var(--telegram-mobile-viewport-offset));
+    height: calc(100dvh - var(--telegram-mobile-viewport-offset));
+    margin-bottom: 120px;
   }
 
   .telegram-mobile-viewport {
@@ -70,11 +72,45 @@
     overscroll-behavior: contain;
     padding-top: 12px;
     padding-bottom: max(
-      16px,
-      calc(env(safe-area-inset-bottom) + var(--telegram-keyboard-inset))
+      var(--telegram-mobile-bottom-offset),
+      calc(
+        env(safe-area-inset-bottom) + var(--telegram-keyboard-inset) +
+          var(--telegram-mobile-bottom-offset)
+      )
     );
     scrollbar-width: none;
     -ms-overflow-style: none;
+  }
+
+  body.telegram-mobile-offset-active .RaCreate-root,
+  body.telegram-mobile-offset-active .RaEdit-root,
+  body.telegram-mobile-offset-active .RaShow-root,
+  body.telegram-mobile-offset-active .RaCreate-main,
+  body.telegram-mobile-offset-active .RaEdit-main,
+  body.telegram-mobile-offset-active .RaShow-main {
+    min-height: 0;
+  }
+
+  body.telegram-mobile-offset-active .RaSimpleForm-root {
+    padding-bottom: max(
+      120px,
+      calc(
+        120px + env(safe-area-inset-bottom) + var(--telegram-keyboard-inset) +
+          var(--telegram-mobile-bottom-offset)
+      )
+    );
+  }
+
+  body.telegram-mobile-offset-active .RaToolbar-root {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: max(
+      8px,
+      calc(env(safe-area-inset-bottom) + var(--telegram-mobile-bottom-offset))
+    );
   }
 
   body.telegram-mobile-offset-active .RaLayout-content::-webkit-scrollbar,

@@ -1,3 +1,4 @@
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { Button, CircularProgress } from "@mui/material";
 import React, { type MouseEvent, useState } from "react";
 import { DataTable, List, useNotify, useRefresh } from "react-admin";
@@ -98,7 +99,15 @@ export const TransactionList: React.FC = (props) => {
           }
           disableSort
         />
-        <DataTable.Col render={() => <AdminEditButton />} disableSort />
+        <DataTable.Col
+          render={(record: Transaction) => (
+            <div className="flex flex-col gap-1">
+              <AdminEditButton record={record} />
+              <CopyTransactionButton record={record} />
+            </div>
+          )}
+          disableSort
+        />
       </DataTable>
     </List>
   );
@@ -120,6 +129,51 @@ const formatDateTime = (value?: string) => {
 
 type TransactionQuickReplyButtonProps = {
   record: Transaction;
+};
+
+const CopyTransactionButton = ({
+  record,
+}: TransactionQuickReplyButtonProps) => {
+  const notify = useNotify();
+  const refresh = useRefresh();
+  const [isCopying, setIsCopying] = useState(false);
+
+  if (record.status !== "OK") {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    try {
+      setIsCopying(true);
+      await apiInstance.post(`/admin/transactions/${record.id}/copy`);
+      notify("Новый перевод создан", { type: "success" });
+      refresh();
+    } catch {
+      notify("Не удалось скопировать перевод", { type: "error" });
+    } finally {
+      setIsCopying(false);
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={
+        isCopying ? (
+          <CircularProgress color="inherit" size={16} />
+        ) : (
+          <ContentCopyIcon />
+        )
+      }
+      onClick={handleClick}
+      disabled={isCopying}
+    >
+      Копировать
+    </Button>
+  );
 };
 
 type TransactionQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS";

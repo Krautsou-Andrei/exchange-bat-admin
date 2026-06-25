@@ -8,6 +8,7 @@ import {
   SimpleForm,
   TextInput,
   TopToolbar,
+  useRecordContext,
   useNotify,
   useRedirect,
 } from "react-admin";
@@ -107,13 +108,22 @@ export const ExchangeEdit: FC<Props> = ({ ...props }) => {
           label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
         />
         <TextInput source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
-        <SelectInput
-          source="statusExchange"
-          choices={STATUS_EXCHANGE}
-          label={EXCHANGE_FIELDS_LABELS.STATUS}
-        />
+        <ExchangeStatusInput />
       </SimpleForm>
     </Edit>
+  );
+};
+
+const ExchangeStatusInput = () => {
+  const record = useRecordContext();
+
+  return (
+    <SelectInput
+      source="statusExchange"
+      choices={STATUS_EXCHANGE}
+      disabled={record?.statusExchange === "OK"}
+      label={EXCHANGE_FIELDS_LABELS.STATUS}
+    />
   );
 };
 

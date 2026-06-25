@@ -28,8 +28,7 @@ const formatUserOption = (user?: UserChoice) => {
     return "";
   }
 
-  const name = user.username || user.phone || user.telegramId || user.id || "";
-  return `${name}${user.id ? ` (${user.id})` : ""}`;
+  return user.telegramId || user.id || "";
 };
 
 export const TransactionCreate: FC<Props> = ({ ...props }) => {
@@ -52,7 +51,7 @@ export const TransactionCreate: FC<Props> = ({ ...props }) => {
         <ReferenceInput source="userId" reference="users" label="Пользователь">
           <AutocompleteInput
             optionText={formatUserOption}
-            filterToQuery={(searchText) => ({ username: searchText })}
+            filterToQuery={(searchText) => ({ telegramId: searchText })}
             label="Пользователь"
             fullWidth
           />

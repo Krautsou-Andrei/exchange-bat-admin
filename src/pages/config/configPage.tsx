@@ -2,18 +2,23 @@ import type { FC } from "react";
 import {
   NumberInput,
   PasswordInput,
-  SelectInput,
   ResourceContextProvider,
+  SelectInput,
   SimpleForm,
   TextInput,
 } from "react-admin";
 
 import {
-  useGetProjectConfig,
   type UpdateConfigRequest,
+  useGetProjectConfig,
 } from "@/api/entities/projectConfig";
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
+
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+
+const DEFAULT_TELEGRAM_CHANNEL_URL = "https://t.me/ex88ru";
+const DEFAULT_SUPPORT_CONTACT_USERNAME = "@usdbkk";
+const DEFAULT_ABOUT_LABEL = "О нас";
 
 const UTC_OFFSET_CHOICES = Array.from({ length: 27 }, (_, index) => {
   const offset = index - 12;
@@ -44,14 +49,17 @@ export const ConfigPage: FC = () => {
           webhookSecret: projectConfig.webhookSecret || "",
           workflowId: projectConfig.workflowId || "",
           telegramChannelUrl:
-            projectConfig.telegramChannelUrl || "https://t.me/ex88ru",
-          transactionMinCommission:
-            projectConfig.transactionMinCommission || 0,
+            projectConfig.telegramChannelUrl || DEFAULT_TELEGRAM_CHANNEL_URL,
+          supportContactUsername:
+            projectConfig.supportContactUsername ||
+            DEFAULT_SUPPORT_CONTACT_USERNAME,
+          aboutUrl: projectConfig.aboutUrl || DEFAULT_TELEGRAM_CHANNEL_URL,
+          aboutLabel: projectConfig.aboutLabel || DEFAULT_ABOUT_LABEL,
+          transactionMinCommission: projectConfig.transactionMinCommission || 0,
           amlCheckCost: projectConfig.amlCheckCost || 0,
           exchangeWorkStartTime: projectConfig.exchangeWorkStartTime || "10:00",
           exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
-          exchangeWorkTimeZone:
-            projectConfig.exchangeWorkTimeZone || "UTC+7",
+          exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
         }}
       >
         <PasswordInput source="apiKey" label="Didit API key" fullWidth />
@@ -64,6 +72,17 @@ export const ConfigPage: FC = () => {
         <TextInput
           source="telegramChannelUrl"
           label="Канал Telegram"
+          fullWidth
+        />
+        <TextInput
+          source="supportContactUsername"
+          label="Контакт поддержки"
+          fullWidth
+        />
+        <TextInput source="aboutUrl" label="Ссылка О нас" fullWidth />
+        <TextInput
+          source="aboutLabel"
+          label="Название ссылки О нас"
           fullWidth
         />
         <NumberInput
