@@ -9,9 +9,9 @@ import {
   SimpleForm,
   TextInput,
 } from "react-admin";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
-import { useFormContext, useWatch } from "react-hook-form";
 
 import { CURRENCY, EXCHANGE_FIELDS_LABELS } from "../const";
 
@@ -41,7 +41,9 @@ const emptyToUndefined = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
 
 const normalizeDecimalString = (value: unknown) =>
-  String(value ?? "").trim().replace(",", ".");
+  String(value ?? "")
+    .trim()
+    .replace(",", ".");
 
 const normalizeNumber = (value: unknown) => {
   const normalized = Number(normalizeDecimalString(value));
@@ -53,11 +55,18 @@ const roundWhole = (value: number) => Math.round(value);
 
 const roundRate = (value: number) => Math.round(value * 1000000) / 1000000;
 
+const positiveNumberValidate = (value: unknown) => {
+  const str = String(value ?? "").trim();
+  if (!str) return "Обязательное поле";
+  const num = Number(str.replace(",", "."));
+  if (isNaN(num) || num <= 0) return "Должно быть положительным числом";
+  return undefined;
+};
+
 type ExchangeAmountField = "fromAmount" | "toAmount" | "rate";
 
 const getRateValue = (fromAmount: number, toAmount: number) =>
   roundRate(toAmount / fromAmount);
-
 const ExchangeAmountInputs = () => {
   const { setValue } = useFormContext();
   const [editedFields, setEditedFields] = useState<ExchangeAmountField[]>([]);
@@ -157,12 +166,16 @@ const ExchangeAmountInputs = () => {
           source="fromAmount"
           label={EXCHANGE_FIELDS_LABELS.FROM_AMOUNT}
           onEdited={() => markEdited("fromAmount")}
+          required
+          validate={positiveNumberValidate}
         />
         <div>
           <TrackedTextInput
             source="rate"
             label={EXCHANGE_FIELDS_LABELS.RATE}
             onEdited={() => markEdited("rate")}
+            required
+            validate={positiveNumberValidate}
             endAdornment={
               <Button
                 size="small"
@@ -184,10 +197,13 @@ const ExchangeAmountInputs = () => {
             </div>
           ) : null}
         </div>
+
         <TrackedTextInput
           source="toAmount"
           label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
           onEdited={() => markEdited("toAmount")}
+          required
+          validate={positiveNumberValidate}
         />
       </div>
       <div className="mt-3 flex justify-end border-t border-sky-100 pt-3">
@@ -204,11 +220,15 @@ const TrackedTextInput = ({
   label,
   onEdited,
   endAdornment,
+  required,
+  validate,
 }: {
   source: ExchangeAmountField;
   label: string;
   onEdited: () => void;
   endAdornment?: ReactNode;
+  required?: boolean;
+  validate?: (value: unknown) => string | undefined;
 }) => (
   <TextInput
     source={source}
@@ -216,6 +236,8 @@ const TrackedTextInput = ({
     onChange={() => {
       onEdited();
     }}
+    required={required}
+    validate={validate}
     InputProps={
       endAdornment
         ? {
