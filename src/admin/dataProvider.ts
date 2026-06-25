@@ -200,14 +200,17 @@ const sanitizeTelegramPayload = (data: Record<string, unknown>) => {
   return payload;
 };
 
+const normalizeDecimalInput = (value: unknown) =>
+  typeof value === "string" ? value.trim().replace(",", ".") : value;
+
 const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   fromCountry: data.fromCountry,
   fromCurrency: data.fromCurrency,
   toCountry: data.toCountry,
   toCurrency: data.toCurrency,
   order: data.order === "" ? undefined : data.order,
-  rateFromAmount: data.rateFromAmount,
-  rateToAmount: data.rateToAmount,
+  rateFromAmount: normalizeDecimalInput(data.rateFromAmount),
+  rateToAmount: normalizeDecimalInput(data.rateToAmount),
   paymentMethodIds: data.paymentMethodIds ?? [],
   receiveMethodIds: data.receiveMethodIds ?? [],
   rounded: Boolean(data.rounded),
@@ -227,11 +230,11 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
           fromRate:
             source.fromRate === ""
               ? undefined
-              : (source.fromRate ?? source.rateFromAmount),
+              : normalizeDecimalInput(source.fromRate ?? source.rateFromAmount),
           toRate:
             source.toRate === ""
               ? undefined
-              : (source.toRate ?? source.rateToAmount),
+              : normalizeDecimalInput(source.toRate ?? source.rateToAmount),
         };
       })
     : [],
@@ -298,6 +301,7 @@ export const dataProvider = {
             startVerify: params.filter?.startVerify,
             verifyAddress: params.filter?.verifyAddress,
             verifyPassport: params.filter?.verifyPassport,
+            search: params.filter?.search,
           },
         });
       } else if (resource === "transactions") {

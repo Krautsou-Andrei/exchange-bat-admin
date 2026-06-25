@@ -131,8 +131,11 @@ export const ExchangeList: FC = ({ ...props }) => {
         <DataTable.Col
           render={(record: ExchangeListRecord) => (
             <div className="flex flex-col gap-1">
-              <AdminEditButton record={record} />
-              <CopyExchangeButton record={record} />
+              {record.statusExchange === "OK" ? (
+                <CopyExchangeButton record={record} />
+              ) : (
+                <AdminEditButton record={record} />
+              )}
             </div>
           )}
           disableSort
@@ -264,6 +267,22 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
 
 type ExchangeQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS" | "KYC";
 
+const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
+  if (action === "HELLO") return "Сообщение оператора отправлено";
+  if (action === "KYC") return "Ссылка на KYC отправлена";
+  if (action === "WAIT_RECEIPT") return "Сообщение о квитанции отправлено";
+
+  return "Обмен отмечен завершенным";
+};
+
+const getQuickReplyErrorMessage = (action: ExchangeQuickReplyAction) => {
+  if (action === "HELLO") return "Не удалось отправить сообщение оператора";
+  if (action === "KYC") return "Не удалось отправить ссылку на KYC";
+  if (action === "WAIT_RECEIPT") return "Не удалось отправить сообщение о квитанции";
+
+  return "Не удалось завершить обмен";
+};
+
 const QUICK_REPLY_BUTTONS: Array<{
   action: ExchangeQuickReplyAction;
   label: string;
@@ -299,11 +318,11 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
       await apiInstance.post(`/admin/exchange/${record.id}/quick-reply`, {
         action,
       });
-      notify("Обмен отмечен оплаченным", { type: "success" });
+      notify(getQuickReplySuccessMessage(action), { type: "success" });
       refresh();
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
-      notify("Не удалось изменить статус обмена", { type: "error" });
+      notify(getQuickReplyErrorMessage(action), { type: "error" });
     } finally {
       setSendingAction(null);
     }

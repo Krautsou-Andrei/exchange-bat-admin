@@ -1,8 +1,9 @@
-import type { FC } from "react";
+import { Button, InputAdornment } from "@mui/material";
+import type { FC, ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AutocompleteInput,
   Create,
-  NumberInput,
   ReferenceInput,
   SelectInput,
   SimpleForm,
@@ -10,6 +11,7 @@ import {
 } from "react-admin";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+import { useFormContext, useWatch } from "react-hook-form";
 
 import { CURRENCY, EXCHANGE_FIELDS_LABELS } from "../const";
 
@@ -29,11 +31,202 @@ const formatUserOption = (user?: UserChoice) => {
     return "";
   }
 
-  return user.telegramId || user.id || "";
+  const telegramId = user.telegramId || user.id || "";
+  const username = user.username ? "@" + user.username : "";
+
+  return [telegramId, username].filter(Boolean).join(" · ");
 };
 
 const emptyToUndefined = (value: unknown) =>
   typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const normalizeDecimalString = (value: unknown) =>
+  String(value ?? "").trim().replace(",", ".");
+
+const normalizeNumber = (value: unknown) => {
+  const normalized = Number(normalizeDecimalString(value));
+
+  return Number.isFinite(normalized) ? normalized : undefined;
+};
+
+const roundWhole = (value: number) => Math.round(value);
+
+const roundRate = (value: number) => Math.round(value * 1000000) / 1000000;
+
+type ExchangeAmountField = "fromAmount" | "toAmount" | "rate";
+
+const getRateValue = (fromAmount: number, toAmount: number) =>
+  roundRate(toAmount / fromAmount);
+
+const ExchangeAmountInputs = () => {
+  const { setValue } = useFormContext();
+  const [editedFields, setEditedFields] = useState<ExchangeAmountField[]>([]);
+  const [isInverseRate, setIsInverseRate] = useState(false);
+  const values = useWatch({ name: ["fromAmount", "toAmount", "rate"] });
+  const [fromAmount, toAmount, rate] = useMemo(
+    () => [
+      normalizeNumber(values?.[0]),
+      normalizeNumber(values?.[1]),
+      normalizeNumber(values?.[2]),
+    ],
+    [values],
+  );
+  const rawRate = values?.[2];
+  const inverseRate = rate ? roundRate(1 / rate) : undefined;
+  const effectiveRate = isInverseRate ? inverseRate : rate;
+  const targetField = useMemo<ExchangeAmountField | null>(() => {
+    const filledFields = [
+      fromAmount ? "fromAmount" : null,
+      toAmount ? "toAmount" : null,
+      effectiveRate ? "rate" : null,
+    ].filter(Boolean) as ExchangeAmountField[];
+
+    if (filledFields.length === 2) {
+      return (
+        (["fromAmount", "toAmount", "rate"] as ExchangeAmountField[]).find(
+          (field) => !filledFields.includes(field),
+        ) || null
+      );
+    }
+
+    if (filledFields.length === 3 && editedFields.length >= 2) {
+      return (
+        (["fromAmount", "toAmount", "rate"] as ExchangeAmountField[]).find(
+          (field) => !editedFields.includes(field),
+        ) || null
+      );
+    }
+
+    return null;
+  }, [editedFields, effectiveRate, fromAmount, toAmount]);
+
+  const markEdited = useCallback((field: ExchangeAmountField) => {
+    setEditedFields((current) =>
+      [...current.filter((item) => item !== field), field].slice(-2),
+    );
+  }, []);
+
+  const resetAmounts = useCallback(() => {
+    (["fromAmount", "toAmount", "rate"] as ExchangeAmountField[]).forEach(
+      (field) => {
+        setValue(field, "", { shouldDirty: true, shouldValidate: true });
+      },
+    );
+    setIsInverseRate(false);
+    setEditedFields([]);
+  }, [setValue]);
+
+  useEffect(() => {
+    if (!targetField) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (targetField === "fromAmount" && toAmount && effectiveRate) {
+        const nextValue = roundWhole(toAmount / effectiveRate);
+
+        if (nextValue !== fromAmount) {
+          setValue("fromAmount", nextValue, { shouldDirty: true });
+        }
+      }
+
+      if (targetField === "toAmount" && fromAmount && effectiveRate) {
+        const nextValue = roundWhole(fromAmount * effectiveRate);
+
+        if (nextValue !== toAmount) {
+          setValue("toAmount", nextValue, { shouldDirty: true });
+        }
+      }
+
+      if (targetField === "rate" && fromAmount && toAmount) {
+        const nextValue = String(getRateValue(fromAmount, toAmount));
+
+        if (nextValue !== normalizeDecimalString(rawRate)) {
+          setValue("rate", nextValue, { shouldDirty: true });
+        }
+      }
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [effectiveRate, fromAmount, rawRate, setValue, targetField, toAmount]);
+
+  return (
+    <div className="my-3 w-full max-w-3xl rounded-lg border border-sky-300 bg-gray-900 p-4 shadow-sm">
+      <div className="grid gap-3 md:grid-cols-3">
+        <TrackedTextInput
+          source="fromAmount"
+          label={EXCHANGE_FIELDS_LABELS.FROM_AMOUNT}
+          onEdited={() => markEdited("fromAmount")}
+        />
+        <div>
+          <TrackedTextInput
+            source="rate"
+            label={EXCHANGE_FIELDS_LABELS.RATE}
+            onEdited={() => markEdited("rate")}
+            endAdornment={
+              <Button
+                size="small"
+                variant={isInverseRate ? "contained" : "outlined"}
+                disabled={!rate}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => {
+                  markEdited("rate");
+                  setIsInverseRate((value) => !value);
+                }}
+              >
+                1/x
+              </Button>
+            }
+          />
+          {isInverseRate && inverseRate ? (
+            <div className="mt-1 rounded-md bg-sky-950/60 px-3 py-2 text-sm text-sky-100">
+              Применен обратный курс: {inverseRate}
+            </div>
+          ) : null}
+        </div>
+        <TrackedTextInput
+          source="toAmount"
+          label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
+          onEdited={() => markEdited("toAmount")}
+        />
+      </div>
+      <div className="mt-3 flex justify-end border-t border-sky-100 pt-3">
+        <Button size="small" variant="outlined" onClick={resetAmounts}>
+          Сбросить
+        </Button>
+      </div>
+    </div>
+  );
+};
+
+const TrackedTextInput = ({
+  source,
+  label,
+  onEdited,
+  endAdornment,
+}: {
+  source: ExchangeAmountField;
+  label: string;
+  onEdited: () => void;
+  endAdornment?: ReactNode;
+}) => (
+  <TextInput
+    source={source}
+    label={label}
+    onChange={() => {
+      onEdited();
+    }}
+    InputProps={
+      endAdornment
+        ? {
+            endAdornment: (
+              <InputAdornment position="end">{endAdornment}</InputAdornment>
+            ),
+          }
+        : undefined
+    }
+  />
+);
 
 export const ExchangeCreate: FC<Props> = ({ ...props }) => {
   return (
@@ -44,9 +237,9 @@ export const ExchangeCreate: FC<Props> = ({ ...props }) => {
         userId: data.userId,
         fromCurrency: data.fromCurrency,
         toCurrency: data.toCurrency,
-        fromAmount: data.fromAmount,
-        toAmount: data.toAmount,
-        rate: String(data.rate ?? ""),
+        fromAmount: normalizeNumber(data.fromAmount),
+        toAmount: normalizeNumber(data.toAmount),
+        rate: normalizeDecimalString(data.rate),
         paymentMethod: data.paymentMethod,
         phone: emptyToUndefined(data.phone),
       })}
@@ -55,7 +248,7 @@ export const ExchangeCreate: FC<Props> = ({ ...props }) => {
         <ReferenceInput source="userId" reference="users" label="Пользователь">
           <AutocompleteInput
             optionText={formatUserOption}
-            filterToQuery={(searchText) => ({ telegramId: searchText })}
+            filterToQuery={(searchText) => ({ search: searchText })}
             label="Пользователь"
             fullWidth
           />
@@ -70,15 +263,7 @@ export const ExchangeCreate: FC<Props> = ({ ...props }) => {
           choices={CURRENCY}
           label={EXCHANGE_FIELDS_LABELS.TO_CURRENCY}
         />
-        <NumberInput
-          source="fromAmount"
-          label={EXCHANGE_FIELDS_LABELS.FROM_AMOUNT}
-        />
-        <NumberInput
-          source="toAmount"
-          label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT}
-        />
-        <TextInput source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
+        <ExchangeAmountInputs />
         <ReferenceInput
           source="paymentMethod"
           reference="exchange-methods"
