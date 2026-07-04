@@ -15,19 +15,11 @@ import {
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+import { UTC_OFFSET_CHOICES } from "@/shared/constants/time-zones";
 
 const DEFAULT_TELEGRAM_CHANNEL_URL = "https://t.me/ex88ru";
 const DEFAULT_SUPPORT_CONTACT_USERNAME = "@usdbkk";
 const DEFAULT_ABOUT_LABEL = "О нас";
-
-const UTC_OFFSET_CHOICES = Array.from({ length: 27 }, (_, index) => {
-  const offset = index - 12;
-  const sign = offset >= 0 ? "+" : "";
-  const value = `UTC${sign}${offset}`;
-  const name = offset === 0 ? "UTC" : `${sign}${offset}`;
-
-  return { id: value, name };
-});
 
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();

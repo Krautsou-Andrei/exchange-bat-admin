@@ -3,12 +3,14 @@ import {
   ImageField,
   ImageInput,
   NumberInput,
+  SelectInput,
   SimpleForm,
   TextInput,
   required,
 } from "react-admin";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+import { UTC_OFFSET_CHOICES } from "@/shared/constants/time-zones";
 
 type OfficeFormProps = {
   edit?: boolean;
@@ -34,12 +36,13 @@ export const OfficeForm = ({ edit = false }: OfficeFormProps) => (
     <TextInput source="addressEn" label="Адрес EN" fullWidth multiline />
     <NumberInput source="latitude" label="Широта" validate={required()} fullWidth />
     <NumberInput source="longitude" label="Долгота" validate={required()} fullWidth />
-    <TextInput source="workStartTime" label="Начало работы (HH:mm)" />
-    <TextInput source="workEndTime" label="Конец работы (HH:mm)" />
-    <TextInput
+    <TextInput source="workStartTime" label="Начало работы" type="time" />
+    <TextInput source="workEndTime" label="Конец работы" type="time" />
+    <SelectInput
       source="workTimeZone"
       label="Часовой пояс"
-      helperText="Например UTC+7. Оставьте расписание пустым, чтобы использовать общие настройки."
+      choices={UTC_OFFSET_CHOICES}
+      helperText="Оставьте расписание пустым, чтобы использовать общие настройки."
     />
     <BooleanInput source="isOpen" label="Офис доступен" />
     <NumberInput source="order" label="Порядок отображения" />
