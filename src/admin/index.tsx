@@ -6,6 +6,7 @@ import MessageIcon from "@mui/icons-material/Message";
 import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
 import SettingsIcon from "@mui/icons-material/Settings";
+import StorefrontIcon from "@mui/icons-material/Storefront";
 import {
   Admin,
   CustomRoutes,
@@ -30,6 +31,7 @@ import {
   ExchangeMethodList,
 } from "@/pages/exchange-methods";
 import { RateCreate, RateEdit, RateList } from "@/pages/rates";
+import { OfficeCreate, OfficeEdit, OfficeList } from "@/pages/offices";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -118,6 +120,15 @@ const App = () => {
             create={RateCreate}
             options={{ label: "Курсы валют" }}
             icon={CurrencyExchangeIcon}
+          />
+
+          <Resource
+            name="offices"
+            list={OfficeList}
+            edit={OfficeEdit}
+            create={OfficeCreate}
+            options={{ label: "Офисы" }}
+            icon={StorefrontIcon}
           />
 
           <Resource

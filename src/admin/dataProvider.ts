@@ -2,6 +2,7 @@ import type { AxiosError } from "axios";
 import type { DataProvider, RaRecord } from "react-admin";
 
 import { CURRENCIES } from "@/model/types/exchange.type";
+import { BASE_API_URL } from "@/model/consts/common";
 
 import apiInstance from "@/api/axiosInstance";
 
@@ -110,6 +111,16 @@ function normalizeResourceRecord(resource: string, record: unknown) {
       verifyPhonesText: Array.isArray(normalized.verifyPhones)
         ? normalized.verifyPhones.join("\n")
         : "",
+    };
+  }
+
+  if (resource === "offices") {
+    const imagePath = normalized.imagePath as string | undefined;
+    return {
+      ...normalized,
+      image: imagePath
+        ? { src: `${BASE_API_URL}/api${imagePath}`, title: normalized.title }
+        : null,
     };
   }
 
@@ -263,6 +274,17 @@ const sanitizeExchangeMethodPayload = (
   isActive: data.isActive,
 });
 
+const createOfficeFormData = (data: Record<string, unknown>) => {
+  const formData = new FormData();
+  const image = data.image as { rawFile?: File } | undefined;
+  if (image?.rawFile) formData.append("image", image.rawFile);
+  ["title", "titleEn", "address", "addressEn", "latitude", "longitude", "workStartTime", "workEndTime", "workTimeZone", "isOpen", "order"].forEach((key) => {
+    const value = data[key];
+    if (value !== undefined && value !== null) formData.append(key, String(value));
+  });
+  return formData;
+};
+
 export const dataProvider = {
   getList: (resource, params) =>
     withErrorHandler(async () => {
@@ -415,7 +437,9 @@ export const dataProvider = {
             ? sanitizeRatePayload(data)
             : resource === "exchange-methods"
               ? sanitizeExchangeMethodPayload(data, id)
-              : data;
+              : resource === "offices"
+                ? createOfficeFormData(data)
+                : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -431,7 +455,9 @@ export const dataProvider = {
           ? sanitizeRatePayload(params.data)
           : resource === "exchange-methods"
             ? sanitizeExchangeMethodPayload(params.data)
-            : params.data;
+            : resource === "offices"
+              ? createOfficeFormData(params.data)
+              : params.data;
       const url =
         resource === "admin"
           ? "/admin"
