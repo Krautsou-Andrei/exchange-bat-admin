@@ -39,7 +39,10 @@ export const LoginPage = () => {
     setIsLoading(true);
 
     login({ initData }).catch(() => {
-      notify("Telegram authorization failed", { type: "error" });
+      notify("Telegram authorization failed", {
+        type: "error",
+        messageArgs: { _: "Не удалось авторизоваться через Telegram" },
+      });
       setIsLoading(false);
     });
   }, [login, notify]);
@@ -51,7 +54,10 @@ export const LoginPage = () => {
     try {
       await login({ username, password });
     } catch {
-      notify("Invalid admin credentials", { type: "error" });
+      notify("Invalid admin credentials", {
+        type: "error",
+        messageArgs: { _: "Неверный логин или пароль" },
+      });
     } finally {
       setIsLoading(false);
     }
@@ -59,6 +65,7 @@ export const LoginPage = () => {
 
   const startTelegramLogin = async () => {
     setIsLoading(true);
+    const telegramWindow = window.open("about:blank", "_blank");
 
     try {
       const { data } = await apiInstance.post<{
@@ -68,9 +75,17 @@ export const LoginPage = () => {
 
       localStorage.setItem(ADMIN_TELEGRAM_AUTH_TOKEN, data.authToken);
       setTelegramAuthToken(data.authToken);
-      window.open(data.botUrl, "_blank");
+      if (telegramWindow) {
+        telegramWindow.location.href = data.botUrl;
+      } else {
+        window.location.assign(data.botUrl);
+      }
     } catch {
-      notify("Telegram login start failed", { type: "error" });
+      telegramWindow?.close();
+      notify("Telegram login start failed", {
+        type: "error",
+        messageArgs: { _: "Не удалось начать авторизацию через Telegram" },
+      });
     } finally {
       setIsLoading(false);
     }
@@ -81,7 +96,10 @@ export const LoginPage = () => {
       telegramAuthToken || localStorage.getItem(ADMIN_TELEGRAM_AUTH_TOKEN);
 
     if (!authToken) {
-      notify("Start Telegram login first", { type: "warning" });
+      notify("Start Telegram login first", {
+        type: "warning",
+        messageArgs: { _: "Сначала начните авторизацию через Telegram" },
+      });
 
       return;
     }
@@ -93,7 +111,10 @@ export const LoginPage = () => {
     } catch {
       localStorage.removeItem(ADMIN_TELEGRAM_AUTH_TOKEN);
       setTelegramAuthToken("");
-      notify("Telegram authorization is not confirmed", { type: "error" });
+      notify("Telegram authorization is not confirmed", {
+        type: "error",
+        messageArgs: { _: "Авторизация в Telegram ещё не подтверждена" },
+      });
     } finally {
       setIsLoading(false);
     }

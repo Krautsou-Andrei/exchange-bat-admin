@@ -17,31 +17,36 @@ export const TelegramMessageEdit = () => (
   >
     <SimpleForm toolbar={<FormToolbar />}>
       <TextInput source="key" label="Key" fullWidth readOnly />
-      <TextInput source="label" label="Label" fullWidth />
+      <TextInput
+        source="label"
+        label="Название кнопки или назначение"
+        helperText="Для прощальных шаблонов это название быстрой кнопки"
+        fullWidth
+      />
       <TextInput
         source="text"
-        label="Text RU"
+        label="Текст RU"
         multiline
         minRows={8}
         fullWidth
       />
       <TextInput
         source="textEn"
-        label="Text EN"
+        label="Текст EN"
         multiline
         minRows={8}
         fullWidth
       />
       <TextInput
         source="textTh"
-        label="Text TH"
+        label="Текст TH"
         multiline
         minRows={8}
         fullWidth
       />
       <TextInput
         source="textZh"
-        label="Text ZH"
+        label="Текст ZH"
         multiline
         minRows={8}
         fullWidth

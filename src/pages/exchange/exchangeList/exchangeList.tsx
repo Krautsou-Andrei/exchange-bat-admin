@@ -265,12 +265,22 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   );
 };
 
-type ExchangeQuickReplyAction = "HELLO" | "WAIT_RECEIPT" | "THANKS" | "KYC";
+type ExchangeQuickReplyAction =
+  | "HELLO"
+  | "WAIT_RECEIPT"
+  | "THANKS"
+  | "KYC"
+  | "CANCEL"
+  | "FAREWELL_1"
+  | "FAREWELL_2"
+  | "FAREWELL_3";
 
 const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "HELLO") return "Сообщение оператора отправлено";
   if (action === "KYC") return "Ссылка на KYC отправлена";
   if (action === "WAIT_RECEIPT") return "Сообщение о квитанции отправлено";
+  if (action === "CANCEL") return "Обмен отменён, пользователь уведомлён";
+  if (action.startsWith("FAREWELL_")) return "Прощальное сообщение отправлено";
 
   return "Обмен отмечен завершенным";
 };
@@ -279,6 +289,8 @@ const getQuickReplyErrorMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "HELLO") return "Не удалось отправить сообщение оператора";
   if (action === "KYC") return "Не удалось отправить ссылку на KYC";
   if (action === "WAIT_RECEIPT") return "Не удалось отправить сообщение о квитанции";
+  if (action === "CANCEL") return "Не удалось отменить обмен";
+  if (action.startsWith("FAREWELL_")) return "Не удалось отправить прощальное сообщение";
 
   return "Не удалось завершить обмен";
 };
@@ -286,12 +298,16 @@ const getQuickReplyErrorMessage = (action: ExchangeQuickReplyAction) => {
 const QUICK_REPLY_BUTTONS: Array<{
   action: ExchangeQuickReplyAction;
   label: string;
-  color?: "primary" | "success";
+  color?: "primary" | "success" | "error";
 }> = [
   { action: "HELLO", label: "Оператор в процессе" },
   { action: "KYC", label: "Отправить ссылку на KYC" },
   { action: "WAIT_RECEIPT", label: "Ожидаем квитанцию" },
   { action: "THANKS", label: "Спасибо за обмен", color: "success" },
+  { action: "FAREWELL_1", label: "Прощание 1" },
+  { action: "FAREWELL_2", label: "Прощание 2" },
+  { action: "FAREWELL_3", label: "Прощание 3" },
+  { action: "CANCEL", label: "Отменить обмен", color: "error" },
 ];
 
 const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
@@ -312,6 +328,13 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
     action: ExchangeQuickReplyAction = "THANKS",
   ) => {
     event.stopPropagation();
+
+    if (
+      action === "CANCEL" &&
+      !window.confirm("Отменить обмен и уведомить пользователя?")
+    ) {
+      return;
+    }
 
     try {
       setSendingAction(action);

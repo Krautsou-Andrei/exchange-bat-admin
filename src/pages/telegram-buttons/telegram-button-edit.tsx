@@ -20,12 +20,17 @@ export const TelegramButtonEdit = () => (
   >
     <SimpleForm toolbar={<FormToolbar />}>
       <TextInput source="key" label="Key" fullWidth readOnly />
-      <TextInput source="label" label="Label" fullWidth />
-      <TextInput source="text" label="Text RU" required fullWidth />
-      <TextInput source="textEn" label="Text EN" fullWidth />
-      <TextInput source="textTh" label="Text TH" fullWidth />
-      <TextInput source="textZh" label="Text ZH" fullWidth />
-      <TextInput source="url" label="URL" required fullWidth />
+      <TextInput source="label" label="Назначение" fullWidth />
+      <TextInput source="text" label="Название RU" required fullWidth />
+      <TextInput source="textEn" label="Название EN" fullWidth />
+      <TextInput source="textTh" label="Название TH" fullWidth />
+      <TextInput source="textZh" label="Название ZH" fullWidth />
+      <TextInput
+        source="url"
+        label="Ссылка"
+        helperText="Для callback-кнопок оставьте поле пустым"
+        fullWidth
+      />
     </SimpleForm>
   </Edit>
 );
