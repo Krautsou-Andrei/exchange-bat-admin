@@ -11,9 +11,14 @@ import {
 } from "react-admin";
 import { useFormContext, useWatch } from "react-hook-form";
 
+import apiInstance from "@/api/axiosInstance";
+
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 import { CURRENCY, EXCHANGE_FIELDS_LABELS } from "../const";
+
+import { useAdminStore } from "@/entities/admin/model/store/admin.store";
+import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
 type UserChoice = {
   id?: string;
@@ -54,6 +59,8 @@ const normalizeNumber = (value: unknown) => {
 const roundWhole = (value: number) => Math.round(value);
 
 const roundRate = (value: number) => Math.round(value * 1000000) / 1000000;
+const formatRateValue = (value: number) =>
+  new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 6 }).format(value);
 
 const positiveNumberValidate = (value: unknown) => {
   const str = String(value ?? "").trim();
@@ -67,11 +74,32 @@ type ExchangeAmountField = "fromAmount" | "toAmount" | "rate";
 
 const getRateValue = (fromAmount: number, toAmount: number) =>
   roundRate(toAmount / fromAmount);
+
+type RatePair = {
+  selectedRange?: {
+    rateFromAmount: string;
+    rateToAmount: string;
+  };
+};
+
 const ExchangeAmountInputs = () => {
   const { setValue } = useFormContext();
+  const role = useAdminStore((state) => state.role);
   const [editedFields, setEditedFields] = useState<ExchangeAmountField[]>([]);
   const [isInverseRate, setIsInverseRate] = useState(false);
+  const [rateLimits, setRateLimits] = useState<{
+    system: number;
+    min: number;
+    max: number;
+    rateCurrency: string;
+    unitCurrency: string;
+    configuredRateIsInverse: boolean;
+  } | null>(null);
+  const [rateLimitsError, setRateLimitsError] = useState("");
   const values = useWatch({ name: ["fromAmount", "toAmount", "rate"] });
+  const [fromCurrency, toCurrency] = useWatch({
+    name: ["fromCurrency", "toCurrency"],
+  });
   const [fromAmount, toAmount, rate] = useMemo(
     () => [
       normalizeNumber(values?.[0]),
@@ -81,8 +109,94 @@ const ExchangeAmountInputs = () => {
     [values],
   );
   const rawRate = values?.[2];
-  const inverseRate = rate ? roundRate(1 / rate) : undefined;
-  const effectiveRate = isInverseRate ? inverseRate : rate;
+  const configuredRateIsInverse = rateLimits?.configuredRateIsInverse ?? false;
+  const effectiveRate = rate
+    ? configuredRateIsInverse !== isInverseRate
+      ? roundRate(1 / rate)
+      : rate
+    : undefined;
+  const displayedRateLimits = useMemo(() => {
+    if (!rateLimits) return null;
+
+    return isInverseRate
+      ? {
+          system: 1 / rateLimits.system,
+          min: 1 / rateLimits.max,
+          max: 1 / rateLimits.min,
+          rateCurrency: rateLimits.unitCurrency,
+          unitCurrency: rateLimits.rateCurrency,
+        }
+      : rateLimits;
+  }, [isInverseRate, rateLimits]);
+
+  useEffect(() => {
+    setIsInverseRate(false);
+  }, [fromCurrency, toCurrency]);
+
+  useEffect(() => {
+    if (
+      role !== ADMIN_ROLES.OPERATOR ||
+      !fromCurrency ||
+      !toCurrency ||
+      !fromAmount
+    ) {
+      setRateLimits(null);
+      setRateLimitsError("");
+      return;
+    }
+
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      try {
+        const { data } = await apiInstance.get<RatePair[]>("/rates", {
+          params: { fromCurrency, toCurrency, amount: fromAmount },
+        });
+        const range = data[0]?.selectedRange;
+        const systemFrom = Number(range?.rateFromAmount);
+        const systemTo = Number(range?.rateToAmount);
+        const calculationRate = systemTo / systemFrom;
+
+        if (
+          !range ||
+          !Number.isFinite(calculationRate) ||
+          calculationRate <= 0
+        ) {
+          throw new Error("Для выбранной суммы не найден системный курс");
+        }
+
+        if (active) {
+          const configuredRateIsInverse = systemFrom > systemTo;
+          const displayedSystemRate = configuredRateIsInverse
+            ? systemFrom / systemTo
+            : systemTo / systemFrom;
+
+          setRateLimits({
+            system: displayedSystemRate,
+            min: displayedSystemRate * 0.98,
+            max: displayedSystemRate * 1.02,
+            rateCurrency: configuredRateIsInverse ? fromCurrency : toCurrency,
+            unitCurrency: configuredRateIsInverse ? toCurrency : fromCurrency,
+            configuredRateIsInverse,
+          });
+          setRateLimitsError("");
+        }
+      } catch (error) {
+        if (active) {
+          setRateLimits(null);
+          setRateLimitsError(
+            error instanceof Error
+              ? error.message
+              : "Не удалось получить допустимый курс",
+          );
+        }
+      }
+    }, 250);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [fromAmount, fromCurrency, role, toCurrency]);
   const targetField = useMemo<ExchangeAmountField | null>(() => {
     const filledFields = [
       fromAmount ? "fromAmount" : null,
@@ -126,7 +240,7 @@ const ExchangeAmountInputs = () => {
   }, [setValue]);
 
   useEffect(() => {
-    if (!targetField) {
+    if (!targetField || (role === ADMIN_ROLES.OPERATOR && !rateLimits)) {
       return;
     }
 
@@ -148,7 +262,12 @@ const ExchangeAmountInputs = () => {
       }
 
       if (targetField === "rate" && fromAmount && toAmount) {
-        const nextValue = String(getRateValue(fromAmount, toAmount));
+        const calculationRate = getRateValue(fromAmount, toAmount);
+        const nextValue = String(
+          configuredRateIsInverse !== isInverseRate
+            ? roundRate(1 / calculationRate)
+            : calculationRate,
+        );
 
         if (nextValue !== normalizeDecimalString(rawRate)) {
           setValue("rate", nextValue, { shouldDirty: true });
@@ -157,7 +276,18 @@ const ExchangeAmountInputs = () => {
     }, 300);
 
     return () => window.clearTimeout(timer);
-  }, [effectiveRate, fromAmount, rawRate, setValue, targetField, toAmount]);
+  }, [
+    configuredRateIsInverse,
+    effectiveRate,
+    fromAmount,
+    isInverseRate,
+    rawRate,
+    rateLimits,
+    role,
+    setValue,
+    targetField,
+    toAmount,
+  ]);
 
   return (
     <div className="my-3 w-full max-w-3xl rounded-lg border border-sky-300 bg-gray-900 p-4 shadow-sm">
@@ -184,6 +314,12 @@ const ExchangeAmountInputs = () => {
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => {
                   markEdited("rate");
+                  if (rate) {
+                    setValue("rate", String(roundRate(1 / rate)), {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                  }
                   setIsInverseRate((value) => !value);
                 }}
               >
@@ -191,11 +327,6 @@ const ExchangeAmountInputs = () => {
               </Button>
             }
           />
-          {isInverseRate && inverseRate ? (
-            <div className="mt-1 rounded-md bg-sky-950/60 px-3 py-2 text-sm text-sky-100">
-              Применен обратный курс: {inverseRate}
-            </div>
-          ) : null}
         </div>
 
         <TrackedTextInput
@@ -207,6 +338,31 @@ const ExchangeAmountInputs = () => {
         />
       </div>
       <div className="mt-3 flex justify-end border-t border-sky-100 pt-3">
+        {role === ADMIN_ROLES.OPERATOR && displayedRateLimits ? (
+          <div className="mr-auto text-sm text-sky-100">
+            <div>
+              Системный курс:{" "}
+              <strong>{formatRateValue(displayedRateLimits.system)}</strong>{" "}
+              {displayedRateLimits.rateCurrency} за 1{" "}
+              {displayedRateLimits.unitCurrency}
+            </div>
+            <div>
+              Допустимо: от{" "}
+              <strong>{formatRateValue(displayedRateLimits.min)}</strong> до{" "}
+              <strong>{formatRateValue(displayedRateLimits.max)}</strong>{" "}
+              {displayedRateLimits.rateCurrency} за 1{" "}
+              {displayedRateLimits.unitCurrency}
+            </div>
+            {isInverseRate ? (
+              <div className="mt-1 text-sky-300">
+                Включён обратный курс 1/x.
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {role === ADMIN_ROLES.OPERATOR && rateLimitsError ? (
+          <div className="mr-auto text-sm text-red-300">{rateLimitsError}</div>
+        ) : null}
         <Button size="small" variant="outlined" onClick={resetAmounts}>
           Сбросить
         </Button>
