@@ -1,8 +1,8 @@
 import type { AxiosError } from "axios";
 import type { DataProvider, RaRecord } from "react-admin";
 
-import { CURRENCIES } from "@/model/types/exchange.type";
 import { BASE_API_URL } from "@/model/consts/common";
+import { CURRENCIES } from "@/model/types/exchange.type";
 
 import apiInstance from "@/api/axiosInstance";
 
@@ -211,6 +211,20 @@ const sanitizeTelegramPayload = (data: Record<string, unknown>) => {
   return payload;
 };
 
+const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
+  title: data.title,
+  functionality: data.functionality,
+  allowedAdminIds: Array.isArray(data.allowedAdminIds)
+    ? data.allowedAdminIds
+    : [],
+  ...(data.botToken ? { botToken: data.botToken } : {}),
+  botUsername: data.botUsername,
+  adminChatId: data.adminChatId || undefined,
+  appUrl: data.appUrl,
+  telegramChannelApp: data.telegramChannelApp || undefined,
+  isActive: Boolean(data.isActive),
+});
+
 const normalizeDecimalInput = (value: unknown) =>
   typeof value === "string" ? value.trim().replace(",", ".") : value;
 
@@ -278,9 +292,22 @@ const createOfficeFormData = (data: Record<string, unknown>) => {
   const formData = new FormData();
   const image = data.image as { rawFile?: File } | undefined;
   if (image?.rawFile) formData.append("image", image.rawFile);
-  ["title", "titleEn", "address", "addressEn", "latitude", "longitude", "workStartTime", "workEndTime", "workTimeZone", "isOpen", "order"].forEach((key) => {
+  [
+    "title",
+    "titleEn",
+    "address",
+    "addressEn",
+    "latitude",
+    "longitude",
+    "workStartTime",
+    "workEndTime",
+    "workTimeZone",
+    "isOpen",
+    "order",
+  ].forEach((key) => {
     const value = data[key];
-    if (value !== undefined && value !== null) formData.append(key, String(value));
+    if (value !== undefined && value !== null)
+      formData.append(key, String(value));
   });
   return formData;
 };
@@ -291,7 +318,7 @@ export const dataProvider = {
       const { page = 1, perPage = 10 } = params.pagination || {};
 
       let response;
-      if (resource === "admin") {
+      if (resource === "admin" || resource === "bot-access-admins") {
         response = await apiInstance.get("admin", {
           params: {
             page: Number(page),
@@ -394,9 +421,17 @@ export const dataProvider = {
         normalizeResourceRecord(resource, record),
       );
 
+      const filteredData =
+        resource === "bot-access-admins"
+          ? data.filter(
+              (record) =>
+                record.role === "ADMIN" || record.role === "OPERATOR",
+            )
+          : data;
+
       return {
-        data,
-        total: getResponseTotal(response.data, data.length),
+        data: filteredData,
+        total: filteredData.length,
       };
     }),
 
@@ -439,7 +474,9 @@ export const dataProvider = {
               ? sanitizeExchangeMethodPayload(data, id)
               : resource === "offices"
                 ? createOfficeFormData(data)
-                : data;
+                : resource === "telegram-bots"
+                  ? sanitizeTelegramBotPayload(data)
+                  : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -457,7 +494,9 @@ export const dataProvider = {
             ? sanitizeExchangeMethodPayload(params.data)
             : resource === "offices"
               ? createOfficeFormData(params.data)
-              : params.data;
+              : resource === "telegram-bots"
+                ? sanitizeTelegramBotPayload(params.data)
+                : params.data;
       const url =
         resource === "admin"
           ? "/admin"
@@ -479,6 +518,18 @@ export const dataProvider = {
           normalizeResourceRecord(resource, response.data),
         );
 
+        return { data };
+      }
+
+      if (resource === "bot-access-admins") {
+        const response = await apiInstance.get("/admin");
+        const data = getResponseList(response.data)
+          .map((record) => normalizeResourceRecord(resource, record))
+          .filter(
+            (record) =>
+              ids.includes(record.id) &&
+              (record.role === "ADMIN" || record.role === "OPERATOR"),
+          );
         return { data };
       }
 

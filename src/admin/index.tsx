@@ -6,6 +6,7 @@ import MessageIcon from "@mui/icons-material/Message";
 import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
 import SettingsIcon from "@mui/icons-material/Settings";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import {
   Admin,
@@ -21,17 +22,22 @@ import { AdminCreate } from "@/pages/admin/adminCreate/adminCreate";
 import { AdminEdit } from "@/pages/admin/adminEdit/adminEdit";
 import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
-import { ExchangeCreate } from "@/pages/exchange/exchangeCreate/exchangeCreate";
-import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
-import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
-import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
 import {
   ExchangeMethodCreate,
   ExchangeMethodEdit,
   ExchangeMethodList,
 } from "@/pages/exchange-methods";
-import { RateCreate, RateEdit, RateList } from "@/pages/rates";
+import { ExchangeCreate } from "@/pages/exchange/exchangeCreate/exchangeCreate";
+import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
+import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
+import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
 import { OfficeCreate, OfficeEdit, OfficeList } from "@/pages/offices";
+import { RateCreate, RateEdit, RateList } from "@/pages/rates";
+import {
+  TelegramBotCreate,
+  TelegramBotEdit,
+  TelegramBotList,
+} from "@/pages/telegram-bots";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -95,8 +101,7 @@ const App = () => {
   const role = useAdminStore((state) => state.role);
   const canManageResources =
     role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
-  const canManageUsers =
-    role === ADMIN_ROLES.OPERATOR || canManageResources;
+  const canManageUsers = role === ADMIN_ROLES.OPERATOR || canManageResources;
 
   return (
     <Admin
@@ -191,6 +196,14 @@ const App = () => {
             edit={TelegramMessageEdit}
             options={{ label: "Telegram тексты" }}
             icon={MessageIcon}
+          />
+          <Resource
+            name="telegram-bots"
+            list={TelegramBotList}
+            edit={TelegramBotEdit}
+            create={TelegramBotCreate}
+            options={{ label: "Telegram боты" }}
+            icon={SmartToyIcon}
           />
           <Resource
             name="telegram-buttons"
