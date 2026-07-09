@@ -217,6 +217,7 @@ const sanitizeExchangeApiAccountPayload = (data: Record<string, unknown>) => ({
   apiBaseUrl: data.apiBaseUrl,
   apiKey: data.apiKey,
   ...(data.apiSecret ? { apiSecret: data.apiSecret } : {}),
+  ...(data.apiPassphrase ? { apiPassphrase: data.apiPassphrase } : {}),
   isActive: Boolean(data.isActive),
 });
 
@@ -433,8 +434,7 @@ export const dataProvider = {
       const filteredData =
         resource === "bot-access-admins"
           ? data.filter(
-              (record) =>
-                record.role === "ADMIN" || record.role === "OPERATOR",
+              (record) => record.role === "ADMIN" || record.role === "OPERATOR",
             )
           : data;
 
