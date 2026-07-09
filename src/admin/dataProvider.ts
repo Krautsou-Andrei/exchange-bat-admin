@@ -211,6 +211,15 @@ const sanitizeTelegramPayload = (data: Record<string, unknown>) => {
   return payload;
 };
 
+const sanitizeExchangeApiAccountPayload = (data: Record<string, unknown>) => ({
+  title: data.title,
+  exchangeId: data.exchangeId,
+  apiBaseUrl: data.apiBaseUrl,
+  apiKey: data.apiKey,
+  ...(data.apiSecret ? { apiSecret: data.apiSecret } : {}),
+  isActive: Boolean(data.isActive),
+});
+
 const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   title: data.title,
   functionality: data.functionality,
@@ -476,7 +485,9 @@ export const dataProvider = {
                 ? createOfficeFormData(data)
                 : resource === "telegram-bots"
                   ? sanitizeTelegramBotPayload(data)
-                  : data;
+                  : resource === "exchange-api-accounts"
+                    ? sanitizeExchangeApiAccountPayload(data)
+                    : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -496,7 +507,9 @@ export const dataProvider = {
               ? createOfficeFormData(params.data)
               : resource === "telegram-bots"
                 ? sanitizeTelegramBotPayload(params.data)
-                : params.data;
+                : resource === "exchange-api-accounts"
+                  ? sanitizeExchangeApiAccountPayload(params.data)
+                  : params.data;
       const url =
         resource === "admin"
           ? "/admin"

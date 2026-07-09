@@ -1,0 +1,13 @@
+import { BooleanInput, SelectInput, SimpleForm, TextInput, required } from "react-admin";
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
+export const ExchangeApiAccountForm = ({ edit = false }: { edit?: boolean }) => (
+  <SimpleForm toolbar={<FormToolbar showDelete={edit} />} defaultValues={{ exchangeId: "BYBIT", apiBaseUrl: "https://api.bybit.com", isActive: true }}>
+    <TextInput source="title" label="Название" validate={required()} fullWidth />
+    <SelectInput source="exchangeId" label="Идентификатор биржи" choices={[{ id: "BYBIT", name: "Bybit" }]} validate={required()} fullWidth />
+    <TextInput source="apiBaseUrl" label="API endpoint" validate={required()} fullWidth />
+    <TextInput source="apiKey" label="Публичный ключ API" validate={required()} fullWidth />
+    <TextInput source="apiSecret" label="Секретный ключ API" type="password" validate={edit ? undefined : required()} helperText={edit ? "Оставьте пустым, чтобы сохранить текущий секрет" : undefined} fullWidth />
+    <BooleanInput source="isActive" label="Активна" />
+  </SimpleForm>
+);

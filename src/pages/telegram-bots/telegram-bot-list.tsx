@@ -17,7 +17,11 @@ export const TelegramBotList = () => (
       <FunctionField
         source="functionality"
         label="Функционал"
-        render={() => "Создание QR для обмена"}
+        render={(record) =>
+          record.functionality === "EXCHANGE_BALANCES"
+            ? "Проверка балансов бирж"
+            : "Создание QR для обмена"
+        }
       />
       <TextField source="botUsername" label="Username" />
       <TextField source="appUrl" label="Приложение" />

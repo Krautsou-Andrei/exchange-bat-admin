@@ -7,6 +7,7 @@ import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
 import SettingsIcon from "@mui/icons-material/Settings";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import {
   Admin,
@@ -38,6 +39,11 @@ import {
   TelegramBotEdit,
   TelegramBotList,
 } from "@/pages/telegram-bots";
+import {
+  ExchangeApiAccountCreate,
+  ExchangeApiAccountEdit,
+  ExchangeApiAccountList,
+} from "@/pages/exchange-api-accounts";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -204,6 +210,14 @@ const App = () => {
             create={TelegramBotCreate}
             options={{ label: "Telegram боты" }}
             icon={SmartToyIcon}
+          />
+          <Resource
+            name="exchange-api-accounts"
+            list={ExchangeApiAccountList}
+            edit={ExchangeApiAccountEdit}
+            create={ExchangeApiAccountCreate}
+            options={{ label: "API бирж" }}
+            icon={AccountBalanceWalletIcon}
           />
           <Resource
             name="telegram-buttons"

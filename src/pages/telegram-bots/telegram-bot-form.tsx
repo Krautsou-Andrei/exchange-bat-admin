@@ -20,6 +20,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       label="Функционал бота"
       choices={[
         { id: "EXCHANGE_QR", name: "Создание QR для обмена" },
+        { id: "EXCHANGE_BALANCES", name: "Проверка балансов бирж" },
       ]}
       validate={required()}
       fullWidth
@@ -64,7 +65,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
     <TextInput
       source="appUrl"
       label="APP_URL"
-      validate={required()}
+      helperText="Не требуется для бота проверки балансов."
       fullWidth
     />
     <TextInput
