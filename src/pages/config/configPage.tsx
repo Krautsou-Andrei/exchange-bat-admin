@@ -14,12 +14,8 @@ import {
 } from "@/api/entities/projectConfig";
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
 
-import { FormToolbar } from "@/shared/ui/form-toolbar";
 import { UTC_OFFSET_CHOICES } from "@/shared/constants/time-zones";
-
-const DEFAULT_TELEGRAM_CHANNEL_URL = "https://t.me/ex88ru";
-const DEFAULT_SUPPORT_CONTACT_USERNAME = "@usdbkk";
-const DEFAULT_ABOUT_LABEL = "О нас";
+import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();
@@ -40,18 +36,17 @@ export const ConfigPage: FC = () => {
           apiKey: projectConfig.apiKey || "",
           webhookSecret: projectConfig.webhookSecret || "",
           workflowId: projectConfig.workflowId || "",
-          telegramChannelUrl:
-            projectConfig.telegramChannelUrl || DEFAULT_TELEGRAM_CHANNEL_URL,
-          supportContactUsername:
-            projectConfig.supportContactUsername ||
-            DEFAULT_SUPPORT_CONTACT_USERNAME,
-          aboutUrl: projectConfig.aboutUrl || DEFAULT_TELEGRAM_CHANNEL_URL,
-          aboutLabel: projectConfig.aboutLabel || DEFAULT_ABOUT_LABEL,
+          telegramChannelUrl: projectConfig.telegramChannelUrl || "",
+          supportContactUsername: projectConfig.supportContactUsername || "",
+          aboutUrl: projectConfig.aboutUrl || "",
+          aboutLabel: projectConfig.aboutLabel || "",
           transactionMinCommission: projectConfig.transactionMinCommission || 0,
           amlCheckCost: projectConfig.amlCheckCost || 0,
           exchangeWorkStartTime: projectConfig.exchangeWorkStartTime || "10:00",
           exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
+          supportAutoReplyIntervalMinutes:
+            projectConfig.supportAutoReplyIntervalMinutes || 15,
         }}
       >
         <PasswordInput source="apiKey" label="Didit API key" fullWidth />
@@ -106,6 +101,13 @@ export const ConfigPage: FC = () => {
           label="Часовой пояс рабочего времени"
           fullWidth
           choices={UTC_OFFSET_CHOICES}
+        />
+        <NumberInput
+          source="supportAutoReplyIntervalMinutes"
+          label="Интервал автоответа поддержки, минут"
+          helperText="Автоответ отправляется, если с прошлого сообщения пользователя прошло не меньше этого времени."
+          fullWidth
+          min={1}
         />
       </SimpleForm>
     </ResourceContextProvider>

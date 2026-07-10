@@ -440,7 +440,10 @@ export const dataProvider = {
 
       return {
         data: filteredData,
-        total: filteredData.length,
+        total:
+          resource === "bot-access-admins"
+            ? filteredData.length
+            : getResponseTotal(response.data, filteredData.length),
       };
     }),
 
