@@ -1,6 +1,6 @@
 import {
-  BooleanInput,
   AutocompleteArrayInput,
+  BooleanInput,
   ReferenceArrayInput,
   SelectInput,
   SimpleForm,
@@ -21,6 +21,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       choices={[
         { id: "EXCHANGE_QR", name: "Создание QR для обмена" },
         { id: "EXCHANGE_BALANCES", name: "Проверка балансов бирж" },
+        { id: "THAI_NAMES", name: "Генератор тайских имён" },
       ]}
       validate={required()}
       fullWidth

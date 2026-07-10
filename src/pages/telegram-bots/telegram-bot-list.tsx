@@ -17,11 +17,15 @@ export const TelegramBotList = () => (
       <FunctionField
         source="functionality"
         label="Функционал"
-        render={(record) =>
-          record.functionality === "EXCHANGE_BALANCES"
-            ? "Проверка балансов бирж"
-            : "Создание QR для обмена"
-        }
+        render={(record) => {
+          if (record.functionality === "EXCHANGE_BALANCES") {
+            return "Проверка балансов бирж";
+          }
+          if (record.functionality === "THAI_NAMES") {
+            return "Генератор тайских имён";
+          }
+          return "Создание QR для обмена";
+        }}
       />
       <TextField source="botUsername" label="Username" />
       <TextField source="appUrl" label="Приложение" />
