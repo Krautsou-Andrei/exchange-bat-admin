@@ -34,6 +34,7 @@ export default defineConfig({
       "*",
       "affably-striving-suricate.cloudpub.ru",
       "seriously-calm-rockfish.cloudpub.ru",
+      "timidly-nimble-garfish.cloudpub.ru",
       "doubly-upbeat-gobbler.cloudpub.ru",
       "functionally-showy-lion.cloudpub.ru",
       "localhost:5001",

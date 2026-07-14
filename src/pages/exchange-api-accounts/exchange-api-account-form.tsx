@@ -37,6 +37,7 @@ export const ExchangeApiAccountForm = ({
         { id: "OKX", name: "OKX" },
         { id: "MEXC", name: "MEXC" },
         { id: "HTX", name: "HTX" },
+        { id: "BITGET", name: "Bitget" },
       ]}
       validate={required()}
       fullWidth
@@ -65,9 +66,9 @@ export const ExchangeApiAccountForm = ({
     />
     <TextInput
       source="apiPassphrase"
-      label="API passphrase (OKX)"
+      label="API passphrase (OKX / Bitget)"
       type="password"
-      helperText="Нужно только для OKX. Оставьте пустым, чтобы сохранить текущий passphrase."
+      helperText="Нужно для OKX и Bitget. Оставьте пустым, чтобы сохранить текущий passphrase."
       fullWidth
     />
     <BooleanInput source="isActive" label="Активна" />
