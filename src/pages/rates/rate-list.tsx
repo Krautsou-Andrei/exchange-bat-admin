@@ -1,4 +1,5 @@
 import {
+  BooleanField,
   Datagrid,
   FunctionField,
   List,
@@ -35,6 +36,7 @@ export const RateList = () => (
         }
       />
       <TextField source="exchangeMinAmount" label="Min exchange" />
+      <BooleanField source="showInQrBot" label="QR bot" />
       <FunctionField
         label="Ranges"
         render={(record) =>

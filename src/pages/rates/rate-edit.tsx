@@ -16,11 +16,23 @@ import { FormToolbar } from "@/shared/ui/form-toolbar";
 export const RateEdit = () => (
   <Edit mutationMode="pessimistic" redirect="list">
     <SimpleForm toolbar={<FormToolbar showDelete />}>
-      <TextInput source="fromCountry" label="From country" validate={required()} />
-      <TextInput source="fromCurrency" label="From currency" validate={required()} />
+      <TextInput
+        source="fromCountry"
+        label="From country"
+        validate={required()}
+      />
+      <TextInput
+        source="fromCurrency"
+        label="From currency"
+        validate={required()}
+      />
       <TextInput source="toCountry" label="To country" validate={required()} />
-      <TextInput source="toCurrency" label="To currency" validate={required()} />
-      <NumberInput source="order" label="Sort order" />    
+      <TextInput
+        source="toCurrency"
+        label="To currency"
+        validate={required()}
+      />
+      <NumberInput source="order" label="Sort order" />
       <ReferenceArrayInput
         source="paymentMethodIds"
         reference="exchange-methods"
@@ -35,11 +47,12 @@ export const RateEdit = () => (
       >
         <AutocompleteArrayInput optionText="title" label="Receive methods" />
       </ReferenceArrayInput>
-      <NumberInput
-        source="exchangeMinAmount"
-        label="Minimum exchange amount"
-      />
+      <NumberInput source="exchangeMinAmount" label="Minimum exchange amount" />
       <BooleanInput source="rounded" label="Round receiving amount down" />
+      <BooleanInput
+        source="showInQrBot"
+        label="Show this direction in QR bot"
+      />
       <NumberInput source="roundingStep" label="Rounding step" min={1} />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>

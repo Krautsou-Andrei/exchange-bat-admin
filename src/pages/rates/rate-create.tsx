@@ -17,12 +17,29 @@ export const RateCreate = () => (
   <Create redirect="list">
     <SimpleForm
       toolbar={<FormToolbar />}
-      defaultValues={{ ranges: [{}], rounded: false, roundingStep: 100 }}
+      defaultValues={{
+        ranges: [{}],
+        rounded: false,
+        showInQrBot: false,
+        roundingStep: 100,
+      }}
     >
-      <TextInput source="fromCountry" label="From country" validate={required()} />
-      <TextInput source="fromCurrency" label="From currency" validate={required()} />
+      <TextInput
+        source="fromCountry"
+        label="From country"
+        validate={required()}
+      />
+      <TextInput
+        source="fromCurrency"
+        label="From currency"
+        validate={required()}
+      />
       <TextInput source="toCountry" label="To country" validate={required()} />
-      <TextInput source="toCurrency" label="To currency" validate={required()} />
+      <TextInput
+        source="toCurrency"
+        label="To currency"
+        validate={required()}
+      />
       <NumberInput source="order" label="Sort order" defaultValue={0} />
       <ReferenceArrayInput
         source="paymentMethodIds"
@@ -44,6 +61,10 @@ export const RateCreate = () => (
         defaultValue={0}
       />
       <BooleanInput source="rounded" label="Round receiving amount down" />
+      <BooleanInput
+        source="showInQrBot"
+        label="Show this direction in QR bot"
+      />
       <NumberInput
         source="roundingStep"
         label="Rounding step"
