@@ -47,8 +47,9 @@ export const RateList = () => (
                 maxAmount?: number | null;
                 rateFromAmount?: string;
                 rateToAmount?: string;
+                receiveMethodId?: string | null;
               }) =>
-                `${range.minAmount ?? "any"}-${range.maxAmount ?? "any"}: ${range.rateFromAmount ?? record.rateFromAmount}/${range.rateToAmount ?? record.rateToAmount}`,
+                `${range.minAmount ?? "any"}-${range.maxAmount ?? "any"}: ${range.rateFromAmount ?? record.rateFromAmount}/${range.rateToAmount ?? record.rateToAmount}${range.receiveMethodId ? ` (${range.receiveMethodId})` : ""}`,
             )
             .join("; ")
         }

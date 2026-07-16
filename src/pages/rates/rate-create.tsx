@@ -5,6 +5,8 @@ import {
   Create,
   NumberInput,
   ReferenceArrayInput,
+  ReferenceInput,
+  SelectInput,
   SimpleForm,
   SimpleFormIterator,
   TextInput,
@@ -85,6 +87,17 @@ export const RateCreate = () => (
             label="Second currency amount"
             validate={required()}
           />
+          <ReferenceInput
+            source="receiveMethodId"
+            reference="exchange-methods"
+            filter={{ type: "RECEIVE" }}
+          >
+            <SelectInput
+              optionText="title"
+              label="Receive method for this rate"
+              emptyText="All receive methods"
+            />
+          </ReferenceInput>
         </SimpleFormIterator>
       </ArrayInput>
     </SimpleForm>

@@ -271,6 +271,7 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
             source.toRate === ""
               ? undefined
               : normalizeDecimalInput(source.toRate ?? source.rateToAmount),
+          receiveMethodId: source.receiveMethodId || undefined,
         };
       })
     : [],
