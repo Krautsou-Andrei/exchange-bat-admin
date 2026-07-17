@@ -24,6 +24,9 @@ export const TelegramBotList = () => (
           if (record.functionality === "THAI_NAMES") {
             return "Генератор тайских имён";
           }
+          if (record.functionality === "CHANNEL_POSTING") {
+            return "Постинг в каналы";
+          }
           return "Создание QR для обмена";
         }}
       />

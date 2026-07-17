@@ -136,6 +136,30 @@ function normalizeResourceRecord(resource: string, record: unknown) {
     };
   }
 
+  if (resource === "telegram-posts") {
+    const imagePath = normalized.imagePath as string | undefined;
+    return {
+      title: "",
+      text: "",
+      botId: "",
+      channelChatId: "",
+      scheduleType: "NONE",
+      weekdays: [],
+      dates: [],
+      datesItems: Array.isArray(normalized.dates)
+        ? normalized.dates.map((date) => ({ date }))
+        : [],
+      timeOfDay: "",
+      intervalHours: undefined,
+      timeZone: "UTC+7",
+      isActive: true,
+      ...normalized,
+      image: imagePath
+        ? { src: `${BASE_API_URL}/api${imagePath}`, title: normalized.title }
+        : null,
+    };
+  }
+
   if (
     resource === "exchange" ||
     resource === "payout" ||
@@ -227,6 +251,20 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   allowedAdminIds: Array.isArray(data.allowedAdminIds)
     ? data.allowedAdminIds
     : [],
+  channelConfigs: Array.isArray(data.channelConfigs)
+    ? data.channelConfigs
+        .map((channel) => {
+          const source =
+            channel && typeof channel === "object"
+              ? (channel as Record<string, unknown>)
+              : {};
+          return {
+            title: String(source.title || "").trim(),
+            chatId: String(source.chatId || "").trim(),
+          };
+        })
+        .filter((channel) => channel.title && channel.chatId)
+    : [],
   ...(data.botToken ? { botToken: data.botToken } : {}),
   botUsername: data.botUsername,
   adminChatId: data.adminChatId || undefined,
@@ -234,6 +272,52 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   telegramChannelApp: data.telegramChannelApp || undefined,
   isActive: Boolean(data.isActive),
 });
+
+const sanitizeTelegramPostPayload = (data: Record<string, unknown>) => ({
+  title: data.title,
+  text: data.text,
+  botId: data.botId,
+  channelChatId: data.channelChatId,
+  scheduleType: data.scheduleType || "NONE",
+  weekdays: Array.isArray(data.weekdays) ? data.weekdays.map(Number) : [],
+  dates: Array.isArray(data.datesItems)
+    ? data.datesItems
+        .map((item) =>
+          item && typeof item === "object"
+            ? String((item as Record<string, unknown>).date || "").slice(0, 10)
+            : "",
+        )
+        .filter(Boolean)
+    : Array.isArray(data.dates)
+      ? data.dates.map((item) => String(item).slice(0, 10)).filter(Boolean)
+      : [],
+  timeOfDay: data.timeOfDay || undefined,
+  intervalHours:
+    data.intervalHours === "" || data.intervalHours === undefined
+      ? undefined
+      : Number(data.intervalHours),
+  timeZone: data.timeZone || "UTC+7",
+  isActive: Boolean(data.isActive),
+});
+
+const createTelegramPostFormData = (data: Record<string, unknown>) => {
+  const payload = sanitizeTelegramPostPayload(data);
+  const formData = new FormData();
+  Object.entries(payload).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    formData.append(
+      key,
+      Array.isArray(value) ? JSON.stringify(value) : String(value),
+    );
+  });
+
+  const image = data.image as { rawFile?: File } | undefined;
+  if (image?.rawFile) {
+    formData.append("image", image.rawFile);
+  }
+
+  return formData;
+};
 
 const normalizeDecimalInput = (value: unknown) =>
   typeof value === "string" ? value.trim().replace(",", ".") : value;
@@ -490,9 +574,11 @@ export const dataProvider = {
                 ? createOfficeFormData(data)
                 : resource === "telegram-bots"
                   ? sanitizeTelegramBotPayload(data)
-                  : resource === "exchange-api-accounts"
-                    ? sanitizeExchangeApiAccountPayload(data)
-                    : data;
+                  : resource === "telegram-posts"
+                    ? createTelegramPostFormData(data)
+                    : resource === "exchange-api-accounts"
+                      ? sanitizeExchangeApiAccountPayload(data)
+                      : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -512,9 +598,11 @@ export const dataProvider = {
               ? createOfficeFormData(params.data)
               : resource === "telegram-bots"
                 ? sanitizeTelegramBotPayload(params.data)
-                : resource === "exchange-api-accounts"
-                  ? sanitizeExchangeApiAccountPayload(params.data)
-                  : params.data;
+                : resource === "telegram-posts"
+                  ? createTelegramPostFormData(params.data)
+                  : resource === "exchange-api-accounts"
+                    ? sanitizeExchangeApiAccountPayload(params.data)
+                    : params.data;
       const url =
         resource === "admin"
           ? "/admin"

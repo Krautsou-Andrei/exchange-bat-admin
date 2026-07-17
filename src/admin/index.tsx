@@ -52,6 +52,11 @@ import {
   TelegramMessageEdit,
   TelegramMessageList,
 } from "@/pages/telegram-messages";
+import {
+  TelegramPostCreate,
+  TelegramPostEdit,
+  TelegramPostList,
+} from "@/pages/telegram-posts";
 import { TransactionCreate } from "@/pages/transactions/transactionCreate/transactionCreate";
 import { TransactionEdit } from "@/pages/transactions/transactionEdit/transactionEdit";
 import { TransactionList } from "@/pages/transactions/transactionList/transactionList";
@@ -210,6 +215,14 @@ const App = () => {
             create={TelegramBotCreate}
             options={{ label: "Telegram боты" }}
             icon={SmartToyIcon}
+          />
+          <Resource
+            name="telegram-posts"
+            list={TelegramPostList}
+            edit={TelegramPostEdit}
+            create={TelegramPostCreate}
+            options={{ label: "Посты в каналы" }}
+            icon={MessageIcon}
           />
           <Resource
             name="exchange-api-accounts"

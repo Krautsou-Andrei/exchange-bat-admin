@@ -1,9 +1,11 @@
 import {
   AutocompleteArrayInput,
+  ArrayInput,
   BooleanInput,
   ReferenceArrayInput,
   SelectInput,
   SimpleForm,
+  SimpleFormIterator,
   TextInput,
   required,
 } from "react-admin";
@@ -22,6 +24,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
         { id: "EXCHANGE_QR", name: "Создание QR для обмена" },
         { id: "EXCHANGE_BALANCES", name: "Проверка балансов бирж" },
         { id: "THAI_NAMES", name: "Генератор тайских имён" },
+        { id: "CHANNEL_POSTING", name: "Постинг в каналы" },
       ]}
       validate={required()}
       fullWidth
@@ -74,6 +77,26 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       label="TELEGRAM_CHANEL_APP"
       fullWidth
     />
+    <ArrayInput
+      source="channelConfigs"
+      label="Каналы для постинга"
+      helperText="Добавьте каналы, где этот бот является администратором. Название нужно только для удобного выбора в постах."
+    >
+      <SimpleFormIterator inline>
+        <TextInput
+          source="title"
+          label="Название канала"
+          helperText={false}
+          validate={required()}
+        />
+        <TextInput
+          source="chatId"
+          label="Chat ID, @username или ссылка"
+          helperText="Например: 3778325017, -1003778325017, @poster_ex или t.me/poster_ex"
+          validate={required()}
+        />
+      </SimpleFormIterator>
+    </ArrayInput>
     <BooleanInput source="isActive" label="Бот активен" />
   </SimpleForm>
 );
