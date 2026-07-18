@@ -1,5 +1,6 @@
 import {
   BooleanInput,
+  NumberInput,
   SelectInput,
   SimpleForm,
   TextInput,
@@ -18,6 +19,7 @@ export const ExchangeApiAccountForm = ({
     defaultValues={{
       exchangeId: "BYBIT",
       apiBaseUrl: "https://api.bybit.com",
+      balanceHoldUsd: 0,
       isActive: true,
     }}
   >
@@ -69,6 +71,13 @@ export const ExchangeApiAccountForm = ({
       label="API passphrase (OKX / Bitget)"
       type="password"
       helperText="Нужно для OKX и Bitget. Оставьте пустым, чтобы сохранить текущий passphrase."
+      fullWidth
+    />
+    <NumberInput
+      source="balanceHoldUsd"
+      label="Холд баланса, USD"
+      helperText="Эта сумма будет вычитаться из общего баланса биржи в боте."
+      min={0}
       fullWidth
     />
     <BooleanInput source="isActive" label="Активна" />

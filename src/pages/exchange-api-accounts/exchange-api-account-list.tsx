@@ -1,4 +1,10 @@
-import { BooleanField, Datagrid, List, TextField } from "react-admin";
+import {
+  BooleanField,
+  Datagrid,
+  List,
+  NumberField,
+  TextField,
+} from "react-admin";
 import { CommonToolbar } from "@/features/commonToolbar";
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
@@ -8,6 +14,7 @@ export const ExchangeApiAccountList = () => (
       <TextField source="title" label="Название" />
       <TextField source="exchangeId" label="Биржа" />
       <TextField source="apiBaseUrl" label="Endpoint" />
+      <NumberField source="balanceHoldUsd" label="Холд, USD" />
       <BooleanField source="isActive" label="Активна" />
       <AdminEditButton />
     </Datagrid>
