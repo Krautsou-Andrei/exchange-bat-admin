@@ -9,7 +9,7 @@ import {
 
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
-import { CommonToolbar } from "@/features/commonToolbar";
+import { RatesExcelToolbar } from "./rates-excel-toolbar";
 
 const filters = [
   <TextInput source="fromCurrency" label="From currency" key="fromCurrency" />,
@@ -20,7 +20,7 @@ export const RateList = () => (
   <List
     filters={filters}
     perPage={25}
-    actions={<CommonToolbar haveCreate haveFilters />}
+    actions={<RatesExcelToolbar />}
   >
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="id" label="ID" />

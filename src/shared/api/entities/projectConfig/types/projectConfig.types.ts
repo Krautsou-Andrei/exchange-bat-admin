@@ -12,6 +12,16 @@ export type GetConfigResponse = {
   exchangeWorkEndTime?: string | null;
   exchangeWorkTimeZone?: string | null;
   supportAutoReplyIntervalMinutes?: number | null;
+  bitazzaRateUpdateTimes?: string[] | null;
+  cbrRateUpdateTimes?: string[] | null;
+  rateAutoUpdateEnabled?: boolean | null;
+  cbrCostMarkupPercent?: number | null;
+  cbrMarginPercent?: number | null;
+  binanceCostMarkupPercent?: number | null;
+  binanceMarginPercent?: number | null;
+  reverseDiscountPercent?: number | null;
+  rubThbMethodDelta?: number | null;
+  usdThbMethodDelta?: number | null;
 };
 export type UpdateConfigRequest = {
   apiKey?: string | null;
@@ -27,4 +37,14 @@ export type UpdateConfigRequest = {
   exchangeWorkEndTime?: string | null;
   exchangeWorkTimeZone?: string | null;
   supportAutoReplyIntervalMinutes?: number | string | null;
+  bitazzaRateUpdateTimes?: string[] | null;
+  cbrRateUpdateTimes?: string[] | null;
+  rateAutoUpdateEnabled?: boolean | string | null;
+  cbrCostMarkupPercent?: number | string | null;
+  cbrMarginPercent?: number | string | null;
+  binanceCostMarkupPercent?: number | string | null;
+  binanceMarginPercent?: number | string | null;
+  reverseDiscountPercent?: number | string | null;
+  rubThbMethodDelta?: number | string | null;
+  usdThbMethodDelta?: number | string | null;
 };

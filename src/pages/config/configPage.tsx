@@ -1,13 +1,20 @@
+import SyncIcon from "@mui/icons-material/Sync";
+import { Box, Button as MuiButton } from "@mui/material";
 import type { FC } from "react";
 import {
+  ArrayInput,
+  BooleanInput,
   NumberInput,
   PasswordInput,
   ResourceContextProvider,
   SelectInput,
   SimpleForm,
+  SimpleFormIterator,
   TextInput,
+  useNotify,
 } from "react-admin";
 
+import apiInstance from "@/api/axiosInstance";
 import {
   type UpdateConfigRequest,
   useGetProjectConfig,
@@ -20,15 +27,74 @@ import { FormToolbar } from "@/shared/ui/form-toolbar";
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();
   const { mutateAsync: updateProjectConfig } = useUpdateProjectConfig();
+  const notify = useNotify();
 
   if (!projectConfig) return null;
 
-  const handleSubmit = async (values: UpdateConfigRequest) => {
-    await updateProjectConfig(values);
+  const handleSubmit = async (
+    values: UpdateConfigRequest & {
+      bitazzaRateUpdateTimesItems?: Array<{ time?: string }>;
+      cbrRateUpdateTimesItems?: Array<{ time?: string }>;
+    },
+  ) => {
+    await updateProjectConfig({
+      ...values,
+      bitazzaRateUpdateTimes: (values.bitazzaRateUpdateTimesItems || [])
+        .map((item) => item.time)
+        .filter(Boolean) as string[],
+      cbrRateUpdateTimes: (values.cbrRateUpdateTimesItems || [])
+        .map((item) => item.time)
+        .filter(Boolean) as string[],
+    });
+  };
+
+  const handleSyncRates = async () => {
+    try {
+      const { data } = await apiInstance.post<{
+        data: Array<{ source: string; success: boolean; error?: string }>;
+      }>("/admin/rates/sync");
+      const rows = data.data || [];
+      const failed = rows.filter((row) => !row.success);
+      if (failed.length) {
+        notify(
+          `Синхронизация частично выполнена. Ошибки: ${failed
+            .map((row) => `${row.source}: ${row.error}`)
+            .join("; ")}`,
+          { type: "warning" },
+        );
+        return;
+      }
+      notify("Курсы синхронизированы", { type: "success" });
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Не удалось синхронизировать курсы",
+        { type: "error" },
+      );
+    }
   };
 
   return (
     <ResourceContextProvider value="config">
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "flex-start",
+          px: { xs: 2, sm: 3 },
+          pt: { xs: 2, sm: 3 },
+          pb: 1,
+        }}
+      >
+        <MuiButton
+          variant="contained"
+          startIcon={<SyncIcon />}
+          onClick={handleSyncRates}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
+          обновить курсы
+        </MuiButton>
+      </Box>
       <SimpleForm
         toolbar={<FormToolbar />}
         onSubmit={handleSubmit}
@@ -47,6 +113,21 @@ export const ConfigPage: FC = () => {
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
           supportAutoReplyIntervalMinutes:
             projectConfig.supportAutoReplyIntervalMinutes || 15,
+          cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
+          cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
+          binanceCostMarkupPercent:
+            projectConfig.binanceCostMarkupPercent ?? 0.25,
+          binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
+          reverseDiscountPercent: projectConfig.reverseDiscountPercent ?? 15,
+          rubThbMethodDelta: projectConfig.rubThbMethodDelta ?? 0.03,
+          usdThbMethodDelta: projectConfig.usdThbMethodDelta ?? -0.3,
+          bitazzaRateUpdateTimesItems: (
+            projectConfig.bitazzaRateUpdateTimes || ["08:00", "15:00", "19:00"]
+          ).map((time) => ({ time })),
+          cbrRateUpdateTimesItems: (
+            projectConfig.cbrRateUpdateTimes || ["06:00", "10:00"]
+          ).map((time) => ({ time })),
+          rateAutoUpdateEnabled: projectConfig.rateAutoUpdateEnabled ?? true,
         }}
       >
         <PasswordInput source="apiKey" label="Didit API key" fullWidth />
@@ -108,6 +189,70 @@ export const ConfigPage: FC = () => {
           helperText="Автоответ отправляется, если с прошлого сообщения пользователя прошло не меньше этого времени."
           fullWidth
           min={1}
+        />
+        <BooleanInput
+          source="rateAutoUpdateEnabled"
+          label="Включить автоматическую синхронизацию курсов по расписанию"
+          helperText="Если выключено, курсы можно обновлять только вручную кнопкой синхронизации или через бота."
+          fullWidth
+        />
+        <ArrayInput
+          source="bitazzaRateUpdateTimesItems"
+          label="Время проверки Binance TH USDT/THB (Бангкок, UTC+7)"
+        >
+          <SimpleFormIterator inline>
+            <TextInput source="time" label="Время" type="time" />
+          </SimpleFormIterator>
+        </ArrayInput>
+        <ArrayInput
+          source="cbrRateUpdateTimesItems"
+          label="Время проверки CBR USD/RUB (Москва, UTC+3)"
+        >
+          <SimpleFormIterator inline>
+            <TextInput source="time" label="Время" type="time" />
+          </SimpleFormIterator>
+        </ArrayInput>
+        <NumberInput
+          source="cbrCostMarkupPercent"
+          label="ЦБ: процент себестоимости"
+          helperText="По умолчанию 5%. Используется для расчёта себестоимости USD/RUB."
+          fullWidth
+        />
+        <NumberInput
+          source="cbrMarginPercent"
+          label="ЦБ: процент маржи"
+          helperText="По умолчанию 2%. Добавляется к себестоимости для RUB → USD ONLINE."
+          fullWidth
+        />
+        <NumberInput
+          source="binanceCostMarkupPercent"
+          label="Binance TH: процент себестоимости"
+          helperText="По умолчанию 0.25%. Используется для расчёта себестоимости USD/THB."
+          fullWidth
+        />
+        <NumberInput
+          source="binanceMarginPercent"
+          label="Binance TH: процент маржи"
+          helperText="По умолчанию 2%. Для USD ONLINE → THB итоговый процент = себестоимость минус маржа."
+          fullWidth
+        />
+        <NumberInput
+          source="reverseDiscountPercent"
+          label="Скидка для обратных направлений, %"
+          helperText="По умолчанию 15%. Применяется к USD ONLINE → RUB, THB → USD ONLINE и THB → RUB."
+          fullWidth
+        />
+        <NumberInput
+          source="rubThbMethodDelta"
+          label="RUB → THB: корректировка для диапазонов с банкоматом"
+          helperText="По умолчанию +0.03. Добавляется к курсу только у диапазонов, где выбран банкомат."
+          fullWidth
+        />
+        <NumberInput
+          source="usdThbMethodDelta"
+          label="USD ONLINE → THB: корректировка для диапазонов с банкоматом"
+          helperText="По умолчанию -0.3. Применяется только у диапазонов, где выбран банкомат."
+          fullWidth
         />
       </SimpleForm>
     </ResourceContextProvider>
