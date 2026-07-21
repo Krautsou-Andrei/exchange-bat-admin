@@ -277,6 +277,7 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
 const sanitizeTelegramPostPayload = (data: Record<string, unknown>) => ({
   title: data.title,
   text: data.text,
+  templateKey: data.templateKey ?? "",
   botId: data.botId,
   channelChatId: data.channelChatId,
   scheduleType: data.scheduleType || "NONE",

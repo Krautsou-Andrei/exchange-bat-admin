@@ -51,6 +51,29 @@ const TIME_ZONES = [
   { id: "UTC+0", name: "UTC" },
 ];
 
+const POST_TEMPLATE_KEYS = [
+  { id: "", name: "Обычный пост" },
+  { id: "EX88_DAILY_RATES", name: "Стандартный пост: курсы EX88ru" },
+];
+
+const EX88_DAILY_RATES_POST_TEXT = `Саватди кап🙏
+
+Курсы EX88ru на сегодня ({{date}}):
+
+RUB - THB
+Оплаты/переводы: {{rubThbPaymentsRate}}
+Банкомат (Без карты): {{rubThbAtmRate}}
+
+USDT - THB
+Оплаты/переводы: {{usdtThbPaymentsRate}}
+Банкомат (Без карты): {{usdtThbAtmRate}}
+
+Курсы могут изменяться в течение дня, актуальные всегда в нашем приложении @ex88ru_bot
+
+Наши обьявления на криптобиржах HTX и BINGX на прежних позициях - ищите по нику USDBKK.
+
+Нужны баты - пиши @usdbkk`;
+
 type TelegramBotRecord = {
   id: string;
   title?: string;
@@ -134,6 +157,7 @@ export const TelegramPostForm = ({ edit = false }: { edit?: boolean }) => (
       weekdays: [],
       datesItems: [],
       createButtonForPost: false,
+      templateKey: "",
     }}
   >
     <Box sx={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
@@ -143,6 +167,13 @@ export const TelegramPostForm = ({ edit = false }: { edit?: boolean }) => (
     <TextInput source="title" label="Название поста" validate={required()} fullWidth />
     <BotSelectInput />
     <ChannelSelectInput />
+    <SelectInput
+      source="templateKey"
+      label="Ключ стандартного поста"
+      choices={POST_TEMPLATE_KEYS}
+      helperText="Для обычного поста оставьте пустым. Для стандартного поста значения будут подставлены перед отправкой."
+      fullWidth
+    />
     <ImageInput
       source="image"
       label="Картинка поста"
@@ -162,8 +193,9 @@ export const TelegramPostForm = ({ edit = false }: { edit?: boolean }) => (
       validate={required()}
       multiline
       minRows={8}
+      placeholder={EX88_DAILY_RATES_POST_TEXT}
       helperText={
-        'Можно использовать HTML-разметку Telegram: <b>, <i>, <a href="...">.'
+        'Можно использовать HTML-разметку Telegram: <b>, <i>, <a href="...">. Для стандартного поста курсов доступны переменные: {{date}}, {{rubThbPaymentsRate}}, {{rubThbAtmRate}}, {{usdtThbPaymentsRate}}, {{usdtThbAtmRate}}.'
       }
       fullWidth
     />

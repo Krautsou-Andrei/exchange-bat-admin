@@ -24,6 +24,7 @@ export const TelegramPostList = () => (
   <List perPage={25} actions={<CommonToolbar haveCreate />}>
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="title" label="Название" />
+      <TextField source="templateKey" label="Ключ" />
       <TextField source="channelChatId" label="Канал" />
       <FunctionField
         source="scheduleType"
