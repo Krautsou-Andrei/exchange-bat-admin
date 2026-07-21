@@ -32,6 +32,7 @@ export const TelegramPostList = () => (
       />
       <DateField source="nextRunAt" label="Следующая отправка" showTime />
       <DateField source="lastSentAt" label="Последняя авто" showTime />
+      <BooleanField source="createButtonForPost" label="Кнопка в боте" />
       <BooleanField source="isActive" label="Активно" />
       <SendTelegramPostButton />
       <AdminEditButton />

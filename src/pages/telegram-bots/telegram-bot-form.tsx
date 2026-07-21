@@ -2,6 +2,7 @@ import {
   AutocompleteArrayInput,
   ArrayInput,
   BooleanInput,
+  FormDataConsumer,
   ReferenceArrayInput,
   SelectInput,
   SimpleForm,
@@ -9,6 +10,7 @@ import {
   TextInput,
   required,
 } from "react-admin";
+import { Typography } from "@mui/material";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
@@ -77,26 +79,39 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       label="TELEGRAM_CHANEL_APP"
       fullWidth
     />
-    <ArrayInput
-      source="channelConfigs"
-      label="Каналы для постинга"
-      helperText="Добавьте каналы, где этот бот является администратором. Название нужно только для удобного выбора в постах."
-    >
-      <SimpleFormIterator inline>
-        <TextInput
-          source="title"
-          label="Название канала"
-          helperText={false}
-          validate={required()}
-        />
-        <TextInput
-          source="chatId"
-          label="Chat ID, @username или ссылка"
-          helperText="Например: 3778325017, -1003778325017, @poster_ex или t.me/poster_ex"
-          validate={required()}
-        />
-      </SimpleFormIterator>
-    </ArrayInput>
+    <FormDataConsumer>
+      {({ formData }) =>
+        ["EXCHANGE_QR", "CHANNEL_POSTING"].includes(
+          formData?.functionality || "EXCHANGE_QR",
+        ) ? (
+          <>
+            <Typography variant="h6" sx={{ mt: 2, width: "100%" }}>
+              Каналы для постинга
+            </Typography>
+            <ArrayInput
+              source="channelConfigs"
+              label="Каналы для постинга"
+              helperText="Добавьте каналы, где этот бот является администратором. Эти каналы будут доступны в постах и кнопке «Отправить посты»."
+            >
+              <SimpleFormIterator inline>
+                <TextInput
+                  source="title"
+                  label="Название канала"
+                  helperText={false}
+                  validate={required()}
+                />
+                <TextInput
+                  source="chatId"
+                  label="Chat ID, @username или ссылка"
+                  helperText="Например: 3778325017, -1003778325017, @poster_ex или t.me/poster_ex"
+                  validate={required()}
+                />
+              </SimpleFormIterator>
+            </ArrayInput>
+          </>
+        ) : null
+      }
+    </FormDataConsumer>
     <BooleanInput source="isActive" label="Бот активен" />
   </SimpleForm>
 );

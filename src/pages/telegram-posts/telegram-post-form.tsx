@@ -68,7 +68,10 @@ const usePostingBots = () => {
   );
 
   const bots = useMemo(
-    () => data.filter((bot) => bot.functionality === "CHANNEL_POSTING"),
+    () =>
+      data.filter((bot) =>
+        ["CHANNEL_POSTING", "EXCHANGE_QR"].includes(bot.functionality || ""),
+      ),
     [data],
   );
 
@@ -130,6 +133,7 @@ export const TelegramPostForm = ({ edit = false }: { edit?: boolean }) => (
       isActive: true,
       weekdays: [],
       datesItems: [],
+      createButtonForPost: false,
     }}
   >
     <Box sx={{ display: "flex", justifyContent: "flex-end", width: "100%" }}>
@@ -162,6 +166,11 @@ export const TelegramPostForm = ({ edit = false }: { edit?: boolean }) => (
         'Можно использовать HTML-разметку Telegram: <b>, <i>, <a href="...">.'
       }
       fullWidth
+    />
+    <BooleanInput
+      source="createButtonForPost"
+      label="Создать кнопку для поста"
+      helperText="Если включено, этот пост появится кнопкой в выбранном боте в меню «Отправить посты»."
     />
 
     <Typography variant="h6" sx={{ mt: 2 }}>

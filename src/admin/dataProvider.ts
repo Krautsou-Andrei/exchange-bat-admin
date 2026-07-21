@@ -299,6 +299,7 @@ const sanitizeTelegramPostPayload = (data: Record<string, unknown>) => ({
       : Number(data.intervalHours),
   timeZone: data.timeZone || "UTC+7",
   isActive: Boolean(data.isActive),
+  createButtonForPost: Boolean(data.createButtonForPost),
 });
 
 const createTelegramPostFormData = (data: Record<string, unknown>) => {
