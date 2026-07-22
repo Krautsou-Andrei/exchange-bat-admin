@@ -40,6 +40,7 @@ export const ExchangeApiAccountForm = ({
         { id: "MEXC", name: "MEXC" },
         { id: "HTX", name: "HTX" },
         { id: "BITGET", name: "Bitget" },
+        { id: "POLONIEX", name: "Poloniex" },
       ]}
       validate={required()}
       fullWidth
