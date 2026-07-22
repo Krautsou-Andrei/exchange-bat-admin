@@ -118,6 +118,7 @@ export const ConfigPage: FC = () => {
           binanceCostMarkupPercent:
             projectConfig.binanceCostMarkupPercent ?? 0.25,
           binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
+          vexoMarginPercent: projectConfig.vexoMarginPercent ?? 4,
           reverseDiscountPercent: projectConfig.reverseDiscountPercent ?? 15,
           rubThbMethodDelta: projectConfig.rubThbMethodDelta ?? 0.03,
           usdThbMethodDelta: projectConfig.usdThbMethodDelta ?? -0.3,
@@ -234,6 +235,12 @@ export const ConfigPage: FC = () => {
           source="binanceMarginPercent"
           label="Binance TH: процент маржи"
           helperText="По умолчанию 2%. Для USD ONLINE → THB итоговый процент = себестоимость минус маржа."
+          fullWidth
+        />
+        <NumberInput
+          source="vexoMarginPercent"
+          label="Vexo VND: процент маржи"
+          helperText="По умолчанию 4%. Добавляется к себестоимости USDT/VND для USD ONLINE → VND."
           fullWidth
         />
         <NumberInput

@@ -19,6 +19,7 @@ export type GetConfigResponse = {
   cbrMarginPercent?: number | null;
   binanceCostMarkupPercent?: number | null;
   binanceMarginPercent?: number | null;
+  vexoMarginPercent?: number | null;
   reverseDiscountPercent?: number | null;
   rubThbMethodDelta?: number | null;
   usdThbMethodDelta?: number | null;
@@ -44,6 +45,7 @@ export type UpdateConfigRequest = {
   cbrMarginPercent?: number | string | null;
   binanceCostMarkupPercent?: number | string | null;
   binanceMarginPercent?: number | string | null;
+  vexoMarginPercent?: number | string | null;
   reverseDiscountPercent?: number | string | null;
   rubThbMethodDelta?: number | string | null;
   usdThbMethodDelta?: number | string | null;

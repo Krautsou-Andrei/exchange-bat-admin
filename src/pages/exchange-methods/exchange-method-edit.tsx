@@ -20,6 +20,7 @@ const methodIcons = [
   { id: "cash", name: "Cash" },
   { id: "delivery", name: "Delivery" },
   { id: "atm", name: "ATM" },
+  { id: "qr_payment", name: "QR PAYMENT" },
   { id: "qr", name: "QR" },
 ];
 
