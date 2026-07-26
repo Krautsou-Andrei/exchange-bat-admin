@@ -274,6 +274,18 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   isActive: Boolean(data.isActive),
 });
 
+const sanitizeQrBotStaffPayload = (data: Record<string, unknown>) => ({
+  botId: data.botId,
+  role: data.role,
+  telegramId: String(data.telegramId || "").trim(),
+  username: data.username ? String(data.username).replace(/^@/, "") : undefined,
+  name: data.name || undefined,
+  minRatePercent: Number(data.minRatePercent || 0),
+  hasAccess: Boolean(data.hasAccess),
+  createdByAdminId: data.createdByAdminId || undefined,
+  parentStaffId: data.parentStaffId || undefined,
+});
+
 const sanitizeTelegramPostPayload = (data: Record<string, unknown>) => ({
   title: data.title,
   text: data.text,
@@ -577,6 +589,8 @@ export const dataProvider = {
                 ? createOfficeFormData(data)
                 : resource === "telegram-bots"
                   ? sanitizeTelegramBotPayload(data)
+                  : resource === "qr-bot-staff"
+                    ? sanitizeQrBotStaffPayload(data)
                   : resource === "telegram-posts"
                     ? createTelegramPostFormData(data)
                     : resource === "exchange-api-accounts"
@@ -601,6 +615,8 @@ export const dataProvider = {
               ? createOfficeFormData(params.data)
               : resource === "telegram-bots"
                 ? sanitizeTelegramBotPayload(params.data)
+                : resource === "qr-bot-staff"
+                  ? sanitizeQrBotStaffPayload(params.data)
                 : resource === "telegram-posts"
                   ? createTelegramPostFormData(params.data)
                   : resource === "exchange-api-accounts"
@@ -643,6 +659,17 @@ export const dataProvider = {
       }
 
       if (resource === "exchange-methods") {
+        const response = await apiInstance.get(`/admin/${resource}`, {
+          params: { limit: 1000 },
+        });
+        const data = getResponseList(response.data)
+          .map((record) => normalizeResourceRecord(resource, record))
+          .filter((record) => ids.includes(record.id));
+
+        return { data };
+      }
+
+      if (resource === "telegram-bots" || resource === "qr-bot-staff") {
         const response = await apiInstance.get(`/admin/${resource}`, {
           params: { limit: 1000 },
         });

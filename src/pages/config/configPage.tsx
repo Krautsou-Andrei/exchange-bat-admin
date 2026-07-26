@@ -75,12 +75,47 @@ export const ConfigPage: FC = () => {
     }
   };
 
+  const handleExportDidit = async () => {
+    try {
+      const { data } = await apiInstance.post<{
+        data: {
+          total: number;
+          exported: number;
+          failed: number;
+          errors?: Array<{ userId: string; error: string }>;
+        };
+      }>("/admin/didit/export-unexported");
+      const result = data.data;
+
+      if (result.failed) {
+        notify(
+          `Didit выгружен частично: ${result.exported}/${result.total}. Ошибок: ${result.failed}`,
+          { type: "warning" },
+        );
+        return;
+      }
+
+      notify(`Didit выгружен: ${result.exported}/${result.total}`, {
+        type: "success",
+      });
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Не удалось выгрузить Didit данные",
+        { type: "error" },
+      );
+    }
+  };
+
   return (
     <ResourceContextProvider value="config">
       <Box
         sx={{
           display: "flex",
+          gap: 1,
           justifyContent: "flex-start",
+          flexWrap: "wrap",
           px: { xs: 2, sm: 3 },
           pt: { xs: 2, sm: 3 },
           pb: 1,
@@ -94,6 +129,13 @@ export const ConfigPage: FC = () => {
         >
           обновить курсы
         </MuiButton>
+        <MuiButton
+          variant="outlined"
+          onClick={handleExportDidit}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        >
+          выгрузить Didit KYC
+        </MuiButton>
       </Box>
       <SimpleForm
         toolbar={<FormToolbar />}
@@ -103,6 +145,10 @@ export const ConfigPage: FC = () => {
           webhookSecret: projectConfig.webhookSecret || "",
           workflowId: projectConfig.workflowId || "",
           telegramChannelUrl: projectConfig.telegramChannelUrl || "",
+          diditExportTelegramChatId:
+            projectConfig.diditExportTelegramChatId || "",
+          referralSecondLevelEnabled:
+            projectConfig.referralSecondLevelEnabled ?? true,
           supportContactUsername: projectConfig.supportContactUsername || "",
           aboutUrl: projectConfig.aboutUrl || "",
           aboutLabel: projectConfig.aboutLabel || "",
@@ -141,6 +187,18 @@ export const ConfigPage: FC = () => {
         <TextInput
           source="telegramChannelUrl"
           label="Канал Telegram"
+          fullWidth
+        />
+        <TextInput
+          source="diditExportTelegramChatId"
+          label="Telegram chat/channel для выгрузки Didit KYC"
+          helperText="Бот должен быть администратором. Можно указать @username, -100..., ссылку t.me/c/... или id канала."
+          fullWidth
+        />
+        <BooleanInput
+          source="referralSecondLevelEnabled"
+          label="Начислять награды рефералам второго уровня"
+          helperText="Если выключено, награда начисляется только рефералу первого уровня."
           fullWidth
         />
         <TextInput

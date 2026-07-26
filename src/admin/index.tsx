@@ -9,6 +9,7 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorefrontIcon from "@mui/icons-material/Storefront";
+import GroupsIcon from "@mui/icons-material/Groups";
 import {
   Admin,
   CustomRoutes,
@@ -39,6 +40,11 @@ import {
   TelegramBotEdit,
   TelegramBotList,
 } from "@/pages/telegram-bots";
+import {
+  QrBotStaffCreate,
+  QrBotStaffEdit,
+  QrBotStaffList,
+} from "@/pages/qr-bot-staff";
 import {
   ExchangeApiAccountCreate,
   ExchangeApiAccountEdit,
@@ -154,6 +160,15 @@ const App = () => {
             create={ExchangeMethodCreate}
             options={{ label: "Способы обмена" }}
             icon={PaymentIcon}
+          />
+
+          <Resource
+            name="qr-bot-staff"
+            list={QrBotStaffList}
+            edit={QrBotStaffEdit}
+            create={QrBotStaffCreate}
+            options={{ label: "QR менеджеры" }}
+            icon={GroupsIcon}
           />
         </>
       )}
