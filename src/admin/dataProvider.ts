@@ -63,7 +63,7 @@ function normalizeResourceRecord(resource: string, record: unknown) {
     referralCode: "",
     refLevel1: "",
     refLevel2: "",
-    refTransaction: 20,
+    refTransaction: "",
   };
 
   if (resource === "users") {
@@ -104,7 +104,7 @@ function normalizeResourceRecord(resource: string, record: unknown) {
       inviterCode: "",
       refLevel1: "",
       refLevel2: "",
-      refTransaction: 20,
+      refTransaction: "",
       createdAt: "",
       updatedAt: "",
       ...normalized,
@@ -591,11 +591,11 @@ export const dataProvider = {
                   ? sanitizeTelegramBotPayload(data)
                   : resource === "qr-bot-staff"
                     ? sanitizeQrBotStaffPayload(data)
-                  : resource === "telegram-posts"
-                    ? createTelegramPostFormData(data)
-                    : resource === "exchange-api-accounts"
-                      ? sanitizeExchangeApiAccountPayload(data)
-                      : data;
+                    : resource === "telegram-posts"
+                      ? createTelegramPostFormData(data)
+                      : resource === "exchange-api-accounts"
+                        ? sanitizeExchangeApiAccountPayload(data)
+                        : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -617,11 +617,11 @@ export const dataProvider = {
                 ? sanitizeTelegramBotPayload(params.data)
                 : resource === "qr-bot-staff"
                   ? sanitizeQrBotStaffPayload(params.data)
-                : resource === "telegram-posts"
-                  ? createTelegramPostFormData(params.data)
-                  : resource === "exchange-api-accounts"
-                    ? sanitizeExchangeApiAccountPayload(params.data)
-                    : params.data;
+                  : resource === "telegram-posts"
+                    ? createTelegramPostFormData(params.data)
+                    : resource === "exchange-api-accounts"
+                      ? sanitizeExchangeApiAccountPayload(params.data)
+                      : params.data;
       const url =
         resource === "admin"
           ? "/admin"

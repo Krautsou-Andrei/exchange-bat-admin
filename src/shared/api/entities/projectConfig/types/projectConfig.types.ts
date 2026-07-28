@@ -5,6 +5,9 @@ export type GetConfigResponse = {
   telegramChannelUrl?: string | null;
   diditExportTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | null;
+  defaultReferralExchangeLevel1Percent?: number | null;
+  defaultReferralExchangeLevel2Percent?: number | null;
+  defaultReferralTransferPercent?: number | null;
   supportContactUsername?: string | null;
   aboutUrl?: string | null;
   aboutLabel?: string | null;
@@ -33,6 +36,9 @@ export type UpdateConfigRequest = {
   telegramChannelUrl?: string | null;
   diditExportTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | string | null;
+  defaultReferralExchangeLevel1Percent?: number | string | null;
+  defaultReferralExchangeLevel2Percent?: number | string | null;
+  defaultReferralTransferPercent?: number | string | null;
   supportContactUsername?: string | null;
   aboutUrl?: string | null;
   aboutLabel?: string | null;
@@ -53,4 +59,16 @@ export type UpdateConfigRequest = {
   reverseDiscountPercent?: number | string | null;
   rubThbMethodDelta?: number | string | null;
   usdThbMethodDelta?: number | string | null;
+};
+
+export type ApplyReferralDefaultRequest = {
+  target: "refLevel1" | "refLevel2" | "refTransaction";
+  value?: number | string | null;
+};
+
+export type ApplyReferralDefaultResponse = {
+  target: "refLevel1" | "refLevel2" | "refTransaction";
+  value: number;
+  updatedUsers: number;
+  config: GetConfigResponse;
 };

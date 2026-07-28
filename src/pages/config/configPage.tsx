@@ -1,5 +1,6 @@
 import SyncIcon from "@mui/icons-material/Sync";
 import { Box, Button as MuiButton } from "@mui/material";
+import { useQueryClient } from "@tanstack/react-query";
 import type { FC } from "react";
 import {
   ArrayInput,
@@ -13,16 +14,77 @@ import {
   TextInput,
   useNotify,
 } from "react-admin";
+import { useWatch } from "react-hook-form";
+
+import { QUERY_KEYS } from "@/model/consts/queryKeys";
 
 import apiInstance from "@/api/axiosInstance";
 import {
   type UpdateConfigRequest,
   useGetProjectConfig,
 } from "@/api/entities/projectConfig";
+import { PROJECT_CONFIG_API } from "@/api/entities/projectConfig/endpoints";
 import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUpdateProjectConfig";
 
 import { UTC_OFFSET_CHOICES } from "@/shared/constants/time-zones";
 import { FormToolbar } from "@/shared/ui/form-toolbar";
+
+type ReferralDefaultTarget = "refLevel1" | "refLevel2" | "refTransaction";
+
+const ApplyReferralDefaultButton: FC<{
+  source: string;
+  target: ReferralDefaultTarget;
+  label: string;
+}> = ({ source, target, label }) => {
+  const notify = useNotify();
+  const queryClient = useQueryClient();
+  const value = useWatch({ name: source });
+
+  const handleApply = async () => {
+    const numericValue = Number(value);
+
+    if (!Number.isFinite(numericValue)) {
+      notify("Введите корректный процент", { type: "warning" });
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Установить ${numericValue}% всем пользователям для «${label}»?`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const result = await PROJECT_CONFIG_API.applyReferralDefaultToAllUsers({
+        target,
+        value: numericValue,
+      });
+
+      notify(
+        `Обновлено пользователей: ${result.updatedUsers}. Новое значение: ${result.value}%`,
+        { type: "success" },
+      );
+      await queryClient.invalidateQueries({
+        queryKey: [QUERY_KEYS.PROJECT_CONFIG.GET],
+      });
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Не удалось установить процент всем пользователям",
+        { type: "error" },
+      );
+    }
+  };
+
+  return (
+    <Box sx={{ mt: -1, mb: 2, width: "100%" }}>
+      <MuiButton variant="outlined" size="small" onClick={handleApply}>
+        установить всем
+      </MuiButton>
+    </Box>
+  );
+};
 
 export const ConfigPage: FC = () => {
   const { data: projectConfig } = useGetProjectConfig();
@@ -149,6 +211,12 @@ export const ConfigPage: FC = () => {
             projectConfig.diditExportTelegramChatId || "",
           referralSecondLevelEnabled:
             projectConfig.referralSecondLevelEnabled ?? true,
+          defaultReferralExchangeLevel1Percent:
+            projectConfig.defaultReferralExchangeLevel1Percent ?? 0.4,
+          defaultReferralExchangeLevel2Percent:
+            projectConfig.defaultReferralExchangeLevel2Percent ?? 0.1,
+          defaultReferralTransferPercent:
+            projectConfig.defaultReferralTransferPercent ?? 20,
           supportContactUsername: projectConfig.supportContactUsername || "",
           aboutUrl: projectConfig.aboutUrl || "",
           aboutLabel: projectConfig.aboutLabel || "",
@@ -200,6 +268,42 @@ export const ConfigPage: FC = () => {
           label="Начислять награды рефералам второго уровня"
           helperText="Если выключено, награда начисляется только рефералу первого уровня."
           fullWidth
+        />
+        <NumberInput
+          source="defaultReferralExchangeLevel1Percent"
+          label="Новые рефералы: обмены, 1 уровень, %"
+          helperText="Процент по умолчанию для новых пользователей. Уже созданных пользователей не меняет."
+          fullWidth
+          min={0}
+        />
+        <ApplyReferralDefaultButton
+          source="defaultReferralExchangeLevel1Percent"
+          target="refLevel1"
+          label="обмены, 1 уровень"
+        />
+        <NumberInput
+          source="defaultReferralExchangeLevel2Percent"
+          label="Новые рефералы: обмены, 2 уровень, %"
+          helperText="Используется при начислении второго уровня, если он включен."
+          fullWidth
+          min={0}
+        />
+        <ApplyReferralDefaultButton
+          source="defaultReferralExchangeLevel2Percent"
+          target="refLevel2"
+          label="обмены, 2 уровень"
+        />
+        <NumberInput
+          source="defaultReferralTransferPercent"
+          label="Новые рефералы: переводы, %"
+          helperText="Процент от комиссии перевода по умолчанию для новых пользователей."
+          fullWidth
+          min={0}
+        />
+        <ApplyReferralDefaultButton
+          source="defaultReferralTransferPercent"
+          target="refTransaction"
+          label="переводы"
         />
         <TextInput
           source="supportContactUsername"
