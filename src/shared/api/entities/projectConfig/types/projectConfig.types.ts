@@ -20,8 +20,11 @@ export type GetConfigResponse = {
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
   rateAutoUpdateEnabled?: boolean | null;
+  rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   cbrCostMarkupPercent?: number | null;
+  rapiraCostMarkupPercent?: number | null;
   cbrMarginPercent?: number | null;
+  rapiraMarginPercent?: number | null;
   binanceCostMarkupPercent?: number | null;
   binanceMarginPercent?: number | null;
   vexoMarginPercent?: number | null;
@@ -51,8 +54,11 @@ export type UpdateConfigRequest = {
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
   rateAutoUpdateEnabled?: boolean | string | null;
+  rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   cbrCostMarkupPercent?: number | string | null;
+  rapiraCostMarkupPercent?: number | string | null;
   cbrMarginPercent?: number | string | null;
+  rapiraMarginPercent?: number | string | null;
   binanceCostMarkupPercent?: number | string | null;
   binanceMarginPercent?: number | string | null;
   vexoMarginPercent?: number | string | null;

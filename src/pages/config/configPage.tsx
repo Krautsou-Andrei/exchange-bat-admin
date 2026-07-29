@@ -227,8 +227,11 @@ export const ConfigPage: FC = () => {
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
           supportAutoReplyIntervalMinutes:
             projectConfig.supportAutoReplyIntervalMinutes || 15,
+          rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
+          rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
           cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
+          rapiraMarginPercent: projectConfig.rapiraMarginPercent ?? 2,
           binanceCostMarkupPercent:
             projectConfig.binanceCostMarkupPercent ?? 0.25,
           binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
@@ -369,12 +372,22 @@ export const ConfigPage: FC = () => {
         </ArrayInput>
         <ArrayInput
           source="cbrRateUpdateTimesItems"
-          label="Время проверки CBR USD/RUB (Москва, UTC+3)"
+          label="Время проверки CBR/Rapira RUB/USDT (Москва, UTC+3)"
         >
           <SimpleFormIterator inline>
             <TextInput source="time" label="Время" type="time" />
           </SimpleFormIterator>
         </ArrayInput>
+        <SelectInput
+          source="rubUsdtRateSource"
+          label="Источник RUB/USDT для расчёта"
+          helperText="CBR и Rapira запрашиваются параллельно, а для расчёта используется выбранный источник."
+          choices={[
+            { id: "CBR", name: "ЦБ" },
+            { id: "RAPIRA", name: "Rapira" },
+          ]}
+          fullWidth
+        />
         <NumberInput
           source="cbrCostMarkupPercent"
           label="ЦБ: процент себестоимости"
@@ -382,9 +395,21 @@ export const ConfigPage: FC = () => {
           fullWidth
         />
         <NumberInput
+          source="rapiraCostMarkupPercent"
+          label="Rapira: процент себестоимости"
+          helperText="По умолчанию 3%. Используется для расчёта себестоимости USDT/RUB при выбранном источнике Rapira."
+          fullWidth
+        />
+        <NumberInput
           source="cbrMarginPercent"
           label="ЦБ: процент маржи"
           helperText="По умолчанию 2%. Добавляется к себестоимости для RUB → USD ONLINE."
+          fullWidth
+        />
+        <NumberInput
+          source="rapiraMarginPercent"
+          label="Rapira: процент маржи"
+          helperText="По умолчанию 2%. Добавляется к себестоимости Rapira для RUB → USD ONLINE, если выбран источник Rapira."
           fullWidth
         />
         <NumberInput

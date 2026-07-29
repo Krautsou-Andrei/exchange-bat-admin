@@ -1,11 +1,17 @@
+import { CircularProgress, Button as MuiButton } from "@mui/material";
 import type { FC } from "react";
+import { useState } from "react";
 import {
   Edit,
   NumberInput,
   SelectInput,
   SimpleForm,
   TextInput,
+  useNotify,
+  useRecordContext,
 } from "react-admin";
+
+import apiInstance from "@/api/axiosInstance";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
@@ -95,6 +101,13 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
           source="diditStatus"
           label={USERS_FIELDS_LABELS.DIDIT_STATUS}
         />
+        <TextInput
+          source="diditVerifiedAt"
+          label="Дата успешного Didit KYC"
+          disabled
+          fullWidth
+        />
+        <ForceDiditExportButton />
         <NumberInput source="balance" label={USERS_FIELDS_LABELS.BALANCE} />
         <NumberInput
           source="refLevel1"
@@ -115,6 +128,43 @@ export const UserEdit: FC<Props> = ({ ...props }) => {
         />
       </SimpleForm>
     </Edit>
+  );
+};
+
+const ForceDiditExportButton = () => {
+  const record = useRecordContext();
+  const notify = useNotify();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleClick = async () => {
+    if (!record?.id || isLoading) return;
+
+    try {
+      setIsLoading(true);
+      await apiInstance.post(`/admin/didit/users/${record.id}/export`);
+      notify("Didit KYC данные отправлены в канал", { type: "success" });
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Не удалось отправить Didit KYC данные",
+        { type: "error" },
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <MuiButton
+      variant="outlined"
+      onClick={handleClick}
+      disabled={!record?.id || isLoading}
+      startIcon={isLoading ? <CircularProgress size={16} /> : undefined}
+      sx={{ alignSelf: "flex-start", mb: 2 }}
+    >
+      Выгрузить Didit KYC в канал
+    </MuiButton>
   );
 };
 
