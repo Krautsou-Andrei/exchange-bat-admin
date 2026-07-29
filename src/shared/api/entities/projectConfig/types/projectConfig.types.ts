@@ -19,6 +19,11 @@ export type GetConfigResponse = {
   supportAutoReplyIntervalMinutes?: number | null;
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
+  rapiraRateUpdateTimes?: string[] | null;
+  cbrRateUpdateSchedule?: string | null;
+  rapiraRateUpdateSchedule?: string | null;
+  binanceRateUpdateSchedule?: string | null;
+  rateAutoUpdateAllSourcesTogether?: boolean | null;
   rateAutoUpdateEnabled?: boolean | null;
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   cbrCostMarkupPercent?: number | null;
@@ -53,6 +58,11 @@ export type UpdateConfigRequest = {
   supportAutoReplyIntervalMinutes?: number | string | null;
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
+  rapiraRateUpdateTimes?: string[] | null;
+  cbrRateUpdateSchedule?: string | null;
+  rapiraRateUpdateSchedule?: string | null;
+  binanceRateUpdateSchedule?: string | null;
+  rateAutoUpdateAllSourcesTogether?: boolean | string | null;
   rateAutoUpdateEnabled?: boolean | string | null;
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   cbrCostMarkupPercent?: number | string | null;

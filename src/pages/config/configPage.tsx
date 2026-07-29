@@ -31,6 +31,12 @@ import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 type ReferralDefaultTarget = "refLevel1" | "refLevel2" | "refTransaction";
 
+const RATE_UPDATE_SCHEDULE_CHOICES = [
+  { id: "CUSTOM", name: "По списку времени" },
+  { id: "DAILY", name: "Ежедневно" },
+  { id: "HOURLY", name: "Ежечасно" },
+];
+
 const ApplyReferralDefaultButton: FC<{
   source: string;
   target: ReferralDefaultTarget;
@@ -97,6 +103,7 @@ export const ConfigPage: FC = () => {
     values: UpdateConfigRequest & {
       bitazzaRateUpdateTimesItems?: Array<{ time?: string }>;
       cbrRateUpdateTimesItems?: Array<{ time?: string }>;
+      rapiraRateUpdateTimesItems?: Array<{ time?: string }>;
     },
   ) => {
     await updateProjectConfig({
@@ -105,6 +112,9 @@ export const ConfigPage: FC = () => {
         .map((item) => item.time)
         .filter(Boolean) as string[],
       cbrRateUpdateTimes: (values.cbrRateUpdateTimesItems || [])
+        .map((item) => item.time)
+        .filter(Boolean) as string[],
+      rapiraRateUpdateTimes: (values.rapiraRateUpdateTimesItems || [])
         .map((item) => item.time)
         .filter(Boolean) as string[],
     });
@@ -245,6 +255,17 @@ export const ConfigPage: FC = () => {
           cbrRateUpdateTimesItems: (
             projectConfig.cbrRateUpdateTimes || ["06:00", "10:00"]
           ).map((time) => ({ time })),
+          rapiraRateUpdateTimesItems: (
+            projectConfig.rapiraRateUpdateTimes || ["06:00", "10:00"]
+          ).map((time) => ({ time })),
+          cbrRateUpdateSchedule:
+            projectConfig.cbrRateUpdateSchedule || "CUSTOM",
+          rapiraRateUpdateSchedule:
+            projectConfig.rapiraRateUpdateSchedule || "CUSTOM",
+          binanceRateUpdateSchedule:
+            projectConfig.binanceRateUpdateSchedule || "CUSTOM",
+          rateAutoUpdateAllSourcesTogether:
+            projectConfig.rateAutoUpdateAllSourcesTogether ?? true,
           rateAutoUpdateEnabled: projectConfig.rateAutoUpdateEnabled ?? true,
         }}
       >
@@ -362,17 +383,52 @@ export const ConfigPage: FC = () => {
           helperText="Если выключено, курсы можно обновлять только вручную кнопкой синхронизации или через бота."
           fullWidth
         />
+        <BooleanInput
+          source="rateAutoUpdateAllSourcesTogether"
+          label="Синхронизировать все источники сразу"
+          helperText="Если включено, при срабатывании любого расписания обновляются ЦБ, Rapira, Binance TH и остальные API-курсы. Если выключено — обновляется только сработавший источник, остальные берутся из сохранённых значений."
+          fullWidth
+        />
+        <SelectInput
+          source="binanceRateUpdateSchedule"
+          label="Binance TH: режим автоматической проверки"
+          choices={RATE_UPDATE_SCHEDULE_CHOICES}
+          fullWidth
+        />
         <ArrayInput
           source="bitazzaRateUpdateTimesItems"
           label="Время проверки Binance TH USDT/THB (Бангкок, UTC+7)"
+          helperText="Для режима «Ежедневно» используется первое время. Для режима «Ежечасно» список игнорируется."
         >
           <SimpleFormIterator inline>
             <TextInput source="time" label="Время" type="time" />
           </SimpleFormIterator>
         </ArrayInput>
+        <SelectInput
+          source="cbrRateUpdateSchedule"
+          label="ЦБ: режим автоматической проверки"
+          choices={RATE_UPDATE_SCHEDULE_CHOICES}
+          fullWidth
+        />
         <ArrayInput
           source="cbrRateUpdateTimesItems"
-          label="Время проверки CBR/Rapira RUB/USDT (Москва, UTC+3)"
+          label="Время проверки ЦБ USD/RUB (Москва, UTC+3)"
+          helperText="Для режима «Ежедневно» используется первое время. Для режима «Ежечасно» список игнорируется."
+        >
+          <SimpleFormIterator inline>
+            <TextInput source="time" label="Время" type="time" />
+          </SimpleFormIterator>
+        </ArrayInput>
+        <SelectInput
+          source="rapiraRateUpdateSchedule"
+          label="Rapira: режим автоматической проверки"
+          choices={RATE_UPDATE_SCHEDULE_CHOICES}
+          fullWidth
+        />
+        <ArrayInput
+          source="rapiraRateUpdateTimesItems"
+          label="Время проверки Rapira USDT/RUB (Москва, UTC+3)"
+          helperText="Для режима «Ежедневно» используется первое время. Для режима «Ежечасно» список игнорируется."
         >
           <SimpleFormIterator inline>
             <TextInput source="time" label="Время" type="time" />
