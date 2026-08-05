@@ -10,6 +10,7 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import GroupsIcon from "@mui/icons-material/Groups";
+import ApiIcon from "@mui/icons-material/Api";
 import {
   Admin,
   CustomRoutes,
@@ -50,6 +51,11 @@ import {
   ExchangeApiAccountEdit,
   ExchangeApiAccountList,
 } from "@/pages/exchange-api-accounts";
+import {
+  ExternalPaymentServiceCreate,
+  ExternalPaymentServiceEdit,
+  ExternalPaymentServiceList,
+} from "@/pages/external-payment-services";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -246,6 +252,14 @@ const App = () => {
             create={ExchangeApiAccountCreate}
             options={{ label: "API бирж" }}
             icon={AccountBalanceWalletIcon}
+          />
+          <Resource
+            name="external-payment-services"
+            list={ExternalPaymentServiceList}
+            edit={ExternalPaymentServiceEdit}
+            create={ExternalPaymentServiceCreate}
+            options={{ label: "Внешние платежи" }}
+            icon={ApiIcon}
           />
           <Resource
             name="telegram-buttons"

@@ -246,6 +246,29 @@ const sanitizeExchangeApiAccountPayload = (data: Record<string, unknown>) => ({
   isActive: Boolean(data.isActive),
 });
 
+const normalizeExternalPaymentIps = (value: unknown) => {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+
+  return String(value || "")
+    .split(/[\n,]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
+
+const sanitizeExternalPaymentServicePayload = (
+  data: Record<string, unknown>,
+) => ({
+  title: data.title,
+  type: data.type || "DIGISELLER",
+  sellerId: data.sellerId || undefined,
+  paymentMethodId: data.paymentMethodId || undefined,
+  ...(data.secret ? { secret: data.secret } : {}),
+  allowedIps: normalizeExternalPaymentIps(data.allowedIps),
+  isActive: Boolean(data.isActive),
+});
+
 const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   title: data.title,
   functionality: data.functionality,
@@ -595,7 +618,9 @@ export const dataProvider = {
                       ? createTelegramPostFormData(data)
                       : resource === "exchange-api-accounts"
                         ? sanitizeExchangeApiAccountPayload(data)
-                        : data;
+                        : resource === "external-payment-services"
+                          ? sanitizeExternalPaymentServicePayload(data)
+                          : data;
 
       const url =
         resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
@@ -621,7 +646,9 @@ export const dataProvider = {
                     ? createTelegramPostFormData(params.data)
                     : resource === "exchange-api-accounts"
                       ? sanitizeExchangeApiAccountPayload(params.data)
-                      : params.data;
+                      : resource === "external-payment-services"
+                        ? sanitizeExternalPaymentServicePayload(params.data)
+                        : params.data;
       const url =
         resource === "admin"
           ? "/admin"
