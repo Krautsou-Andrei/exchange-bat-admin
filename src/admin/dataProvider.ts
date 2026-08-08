@@ -266,6 +266,8 @@ const sanitizeExternalPaymentServicePayload = (
   paymentMethodId: data.paymentMethodId || undefined,
   ...(data.secret ? { secret: data.secret } : {}),
   allowedIps: normalizeExternalPaymentIps(data.allowedIps),
+  rubPaymentCostPercent: Number(data.rubPaymentCostPercent || 0),
+  rubPaymentMarginPercent: Number(data.rubPaymentMarginPercent || 0),
   isActive: Boolean(data.isActive),
 });
 

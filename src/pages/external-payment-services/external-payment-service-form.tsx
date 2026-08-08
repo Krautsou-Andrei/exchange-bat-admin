@@ -1,5 +1,6 @@
 import {
   BooleanInput,
+  NumberInput,
   SelectInput,
   SimpleForm,
   TextInput,
@@ -103,6 +104,18 @@ export const ExternalPaymentServiceForm = ({
       minRows={3}
       format={joinIps}
       parse={splitIps}
+      fullWidth
+    />
+    <NumberInput
+      source="rubPaymentCostPercent"
+      label="Себестоимость для внешнего платежа, %"
+      helperText="Сохраняется для этого сервиса отдельно от общих настроек курсов."
+      fullWidth
+    />
+    <NumberInput
+      source="rubPaymentMarginPercent"
+      label="Маржа для внешнего платежа, %"
+      helperText="Сохраняется для этого сервиса отдельно от общих настроек курсов."
       fullWidth
     />
     <BooleanInput source="isActive" label="Сервис подключен" />
