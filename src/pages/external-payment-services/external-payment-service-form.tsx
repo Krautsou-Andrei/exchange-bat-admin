@@ -24,26 +24,38 @@ const DigisellerReadonlyUrls = () => {
 
   if (!record?.paymentUrl) return null;
 
+  const isApiService = record.type === "API";
+
   return (
     <>
       <TextInput
         source="paymentUrl"
-        label="URL оплаты для Digiseller"
+        label={
+          isApiService
+            ? "Backend URL создания API-платежа"
+            : "URL оплаты для Digiseller"
+        }
         fullWidth
         disabled
       />
       <TextInput
         source="paymentStatusUrl"
-        label="URL статуса платежа для Digiseller"
+        label={
+          isApiService
+            ? "Backend URL статуса API-платежа"
+            : "URL статуса платежа для Digiseller"
+        }
         fullWidth
         disabled
       />
-      <TextInput
-        source="digisellerStatusCallbackUrl"
-        label="URL оповещения Digiseller об изменении статуса"
-        fullWidth
-        disabled
-      />
+      {!isApiService ? (
+        <TextInput
+          source="digisellerStatusCallbackUrl"
+          label="URL оповещения Digiseller об изменении статуса"
+          fullWidth
+          disabled
+        />
+      ) : null}
     </>
   );
 };
@@ -70,8 +82,17 @@ export const ExternalPaymentServiceForm = ({
     <SelectInput
       source="type"
       label="Тип сервиса"
-      choices={[{ id: "DIGISELLER", name: "Digiseller" }]}
+      choices={[
+        { id: "DIGISELLER", name: "Digiseller" },
+        { id: "API", name: "API для стороннего сервиса" },
+      ]}
       validate={required()}
+      fullWidth
+    />
+    <TextInput
+      source="apiKey"
+      label="API key для стороннего сервиса"
+      helperText="Используется для type=API. По этому ключу заявки будут привязаны к источнику."
       fullWidth
     />
     <TextInput
@@ -88,11 +109,13 @@ export const ExternalPaymentServiceForm = ({
     />
     <TextInput
       source="secret"
-      label="Секретный ключ Digiseller"
+      label="Секретный ключ"
       type="password"
       validate={edit ? undefined : required()}
       helperText={
-        edit ? "Оставьте пустым, чтобы сохранить текущий секрет" : undefined
+        edit
+          ? "Оставьте пустым, чтобы сохранить текущий секрет. Для Digiseller — секрет Digiseller, для API — HMAC secret."
+          : "Для Digiseller — секрет Digiseller, для API — HMAC secret."
       }
       fullWidth
     />

@@ -262,6 +262,7 @@ const sanitizeExternalPaymentServicePayload = (
 ) => ({
   title: data.title,
   type: data.type || "DIGISELLER",
+  apiKey: data.apiKey || undefined,
   sellerId: data.sellerId || undefined,
   paymentMethodId: data.paymentMethodId || undefined,
   ...(data.secret ? { secret: data.secret } : {}),
