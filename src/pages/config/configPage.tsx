@@ -235,8 +235,6 @@ export const ConfigPage: FC = () => {
           exchangeWorkStartTime: projectConfig.exchangeWorkStartTime || "10:00",
           exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
-          supportAutoReplyIntervalMinutes:
-            projectConfig.supportAutoReplyIntervalMinutes || 15,
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
@@ -369,13 +367,6 @@ export const ConfigPage: FC = () => {
           label="Часовой пояс рабочего времени"
           fullWidth
           choices={UTC_OFFSET_CHOICES}
-        />
-        <NumberInput
-          source="supportAutoReplyIntervalMinutes"
-          label="Интервал автоответа поддержки, минут"
-          helperText="Автоответ отправляется, если с прошлого сообщения пользователя прошло не меньше этого времени."
-          fullWidth
-          min={1}
         />
         <BooleanInput
           source="rateAutoUpdateEnabled"
