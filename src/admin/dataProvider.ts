@@ -262,13 +262,23 @@ const sanitizeExternalPaymentServicePayload = (
 ) => ({
   title: data.title,
   type: data.type || "DIGISELLER",
-  apiKey: data.apiKey || undefined,
   sellerId: data.sellerId || undefined,
   paymentMethodId: data.paymentMethodId || undefined,
   ...(data.secret ? { secret: data.secret } : {}),
   allowedIps: normalizeExternalPaymentIps(data.allowedIps),
   rubPaymentCostPercent: Number(data.rubPaymentCostPercent || 0),
   rubPaymentMarginPercent: Number(data.rubPaymentMarginPercent || 0),
+  isActive: Boolean(data.isActive),
+});
+
+const sanitizeExternalPaymentPartnerPayload = (
+  data: Record<string, unknown>,
+) => ({
+  serviceId: data.serviceId,
+  title: data.title,
+  apiKey: data.apiKey,
+  ...(data.secret ? { secret: data.secret } : {}),
+  allowedIps: normalizeExternalPaymentIps(data.allowedIps),
   isActive: Boolean(data.isActive),
 });
 
@@ -623,6 +633,8 @@ export const dataProvider = {
                         ? sanitizeExchangeApiAccountPayload(data)
                         : resource === "external-payment-services"
                           ? sanitizeExternalPaymentServicePayload(data)
+                          : resource === "external-payment-partners"
+                            ? sanitizeExternalPaymentPartnerPayload(data)
                           : data;
 
       const url =
@@ -651,6 +663,8 @@ export const dataProvider = {
                       ? sanitizeExchangeApiAccountPayload(params.data)
                       : resource === "external-payment-services"
                         ? sanitizeExternalPaymentServicePayload(params.data)
+                        : resource === "external-payment-partners"
+                          ? sanitizeExternalPaymentPartnerPayload(params.data)
                         : params.data;
       const url =
         resource === "admin"
@@ -699,7 +713,12 @@ export const dataProvider = {
         return { data };
       }
 
-      if (resource === "telegram-bots" || resource === "qr-bot-staff") {
+      if (
+        resource === "telegram-bots" ||
+        resource === "qr-bot-staff" ||
+        resource === "external-payment-services" ||
+        resource === "external-payment-partners"
+      ) {
         const response = await apiInstance.get(`/admin/${resource}`, {
           params: { limit: 1000 },
         });

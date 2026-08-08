@@ -90,12 +90,6 @@ export const ExternalPaymentServiceForm = ({
       fullWidth
     />
     <TextInput
-      source="apiKey"
-      label="API key для стороннего сервиса"
-      helperText="Используется для type=API. По этому ключу заявки будут привязаны к источнику."
-      fullWidth
-    />
-    <TextInput
       source="sellerId"
       label="Seller ID"
       helperText="Необязательно. Если указать, входящие запросы с другим seller_id будут отклоняться."

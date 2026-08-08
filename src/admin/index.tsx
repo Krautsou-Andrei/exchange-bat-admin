@@ -56,6 +56,12 @@ import {
   ExternalPaymentServiceEdit,
   ExternalPaymentServiceList,
 } from "@/pages/external-payment-services";
+import { ExternalPaymentInvoiceList } from "@/pages/external-payment-invoices";
+import {
+  ExternalPaymentPartnerCreate,
+  ExternalPaymentPartnerEdit,
+  ExternalPaymentPartnerList,
+} from "@/pages/external-payment-partners";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -260,6 +266,20 @@ const App = () => {
             create={ExternalPaymentServiceCreate}
             options={{ label: "Внешние платежи" }}
             icon={ApiIcon}
+          />
+          <Resource
+            name="external-payment-partners"
+            list={ExternalPaymentPartnerList}
+            edit={ExternalPaymentPartnerEdit}
+            create={ExternalPaymentPartnerCreate}
+            options={{ label: "Партнёры платежей" }}
+            icon={GroupsIcon}
+          />
+          <Resource
+            name="external-payment-invoices"
+            list={ExternalPaymentInvoiceList}
+            options={{ label: "Заявки внешних платежей" }}
+            icon={PaymentIcon}
           />
           <Resource
             name="telegram-buttons"

@@ -8,7 +8,6 @@ export const ExternalPaymentServiceList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="title" label="Название" />
       <TextField source="type" label="Тип" />
-      <TextField source="apiKey" label="API key" />
       <TextField source="sellerId" label="Seller ID" />
       <TextField source="paymentMethodId" label="Payment method ID" />
       <BooleanField source="isActive" label="Активен" />
