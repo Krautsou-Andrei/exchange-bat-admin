@@ -16,7 +16,6 @@ export type GetConfigResponse = {
   exchangeWorkStartTime?: string | null;
   exchangeWorkEndTime?: string | null;
   exchangeWorkTimeZone?: string | null;
-  supportAutoReplyEnabled?: boolean | null;
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
   rapiraRateUpdateTimes?: string[] | null;
@@ -55,7 +54,6 @@ export type UpdateConfigRequest = {
   exchangeWorkStartTime?: string | null;
   exchangeWorkEndTime?: string | null;
   exchangeWorkTimeZone?: string | null;
-  supportAutoReplyEnabled?: boolean | string | null;
   bitazzaRateUpdateTimes?: string[] | null;
   cbrRateUpdateTimes?: string[] | null;
   rapiraRateUpdateTimes?: string[] | null;
