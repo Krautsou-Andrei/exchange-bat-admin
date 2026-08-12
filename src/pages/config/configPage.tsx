@@ -235,6 +235,8 @@ export const ConfigPage: FC = () => {
           exchangeWorkStartTime: projectConfig.exchangeWorkStartTime || "10:00",
           exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
+          supportAutoReplyEnabled:
+            projectConfig.supportAutoReplyEnabled ?? true,
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
@@ -367,6 +369,12 @@ export const ConfigPage: FC = () => {
           label="Часовой пояс рабочего времени"
           fullWidth
           choices={UTC_OFFSET_CHOICES}
+        />
+        <BooleanInput
+          source="supportAutoReplyEnabled"
+          label="Включить автоответ поддержки"
+          helperText="Если включено, автоответ отправляется пользователю один раз в сутки после первого обычного сообщения. Новый день начинается с начала рабочего дня."
+          fullWidth
         />
         <BooleanInput
           source="rateAutoUpdateEnabled"
