@@ -385,6 +385,7 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   receiveMethodIds: data.receiveMethodIds ?? [],
   rounded: Boolean(data.rounded),
   showInQrBot: Boolean(data.showInQrBot),
+  hiddenInMiniApp: Boolean(data.hiddenInMiniApp),
   roundingStep: data.roundingStep === "" ? undefined : data.roundingStep,
   exchangeMinAmount:
     data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,

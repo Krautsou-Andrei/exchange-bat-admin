@@ -55,6 +55,10 @@ export const RateEdit = () => (
         source="showInQrBot"
         label="Show this direction in QR bot"
       />
+      <BooleanInput
+        source="hiddenInMiniApp"
+        label="Hide this direction in mini app"
+      />
       <NumberInput source="roundingStep" label="Rounding step" min={1} />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>

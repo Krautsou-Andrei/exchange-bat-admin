@@ -23,6 +23,7 @@ export const RateCreate = () => (
         ranges: [{}],
         rounded: false,
         showInQrBot: false,
+        hiddenInMiniApp: false,
         roundingStep: 100,
       }}
     >
@@ -66,6 +67,10 @@ export const RateCreate = () => (
       <BooleanInput
         source="showInQrBot"
         label="Show this direction in QR bot"
+      />
+      <BooleanInput
+        source="hiddenInMiniApp"
+        label="Hide this direction in mini app"
       />
       <NumberInput
         source="roundingStep"

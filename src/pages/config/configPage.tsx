@@ -236,10 +236,18 @@ export const ConfigPage: FC = () => {
           exchangeWorkEndTime: projectConfig.exchangeWorkEndTime || "23:30",
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
+          rubUsdtPairRateSource: projectConfig.rubUsdtPairRateSource || "CBR",
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
           cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
           rapiraMarginPercent: projectConfig.rapiraMarginPercent ?? 2,
+          cbrPairCostMarkupPercent:
+            projectConfig.cbrPairCostMarkupPercent ?? 5,
+          rapiraPairCostMarkupPercent:
+            projectConfig.rapiraPairCostMarkupPercent ?? 3,
+          cbrPairMarginPercent: projectConfig.cbrPairMarginPercent ?? 2,
+          rapiraPairMarginPercent:
+            projectConfig.rapiraPairMarginPercent ?? 2,
           binanceCostMarkupPercent:
             projectConfig.binanceCostMarkupPercent ?? 0.25,
           binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
@@ -450,13 +458,47 @@ export const ConfigPage: FC = () => {
         <NumberInput
           source="cbrMarginPercent"
           label="ЦБ: процент маржи"
-          helperText="По умолчанию 2%. Добавляется к себестоимости для RUB → USD ONLINE."
+          helperText="По умолчанию 2%. Используется для расчёта остальных направлений через RUB/USDT."
           fullWidth
         />
         <NumberInput
           source="rapiraMarginPercent"
           label="Rapira: процент маржи"
-          helperText="По умолчанию 2%. Добавляется к себестоимости Rapira для RUB → USD ONLINE, если выбран источник Rapira."
+          helperText="По умолчанию 2%. Добавляется к себестоимости Rapira для расчёта остальных направлений."
+          fullWidth
+        />
+        <SelectInput
+          source="rubUsdtPairRateSource"
+          label="Источник RUB/USDT для пары RUB↔USD ONLINE"
+          helperText="Этот источник используется для курса самой пары RUB↔USD ONLINE, который видит пользователь и который берется для QR."
+          choices={[
+            { id: "CBR", name: "ЦБ" },
+            { id: "RAPIRA", name: "Rapira" },
+          ]}
+          fullWidth
+        />
+        <NumberInput
+          source="cbrPairCostMarkupPercent"
+          label="Пара RUB↔USD: ЦБ себестоимость, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник ЦБ."
+          fullWidth
+        />
+        <NumberInput
+          source="rapiraPairCostMarkupPercent"
+          label="Пара RUB↔USD: Rapira себестоимость, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник Rapira."
+          fullWidth
+        />
+        <NumberInput
+          source="cbrPairMarginPercent"
+          label="Пара RUB↔USD: ЦБ маржа, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник ЦБ."
+          fullWidth
+        />
+        <NumberInput
+          source="rapiraPairMarginPercent"
+          label="Пара RUB↔USD: Rapira маржа, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник Rapira."
           fullWidth
         />
         <NumberInput

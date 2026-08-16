@@ -37,6 +37,7 @@ export const RateList = () => (
       />
       <TextField source="exchangeMinAmount" label="Min exchange" />
       <BooleanField source="showInQrBot" label="QR bot" />
+      <BooleanField source="hiddenInMiniApp" label="Hidden mini app" />
       <FunctionField
         label="Ranges"
         render={(record) =>
