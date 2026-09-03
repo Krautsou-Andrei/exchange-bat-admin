@@ -54,7 +54,7 @@ export const ExchangeApiAccountForm = ({
     <TextInput
       source="p2pOpenOrdersPath"
       label="P2P endpoint/path открытых ордеров"
-      helperText="Для HTX по умолчанию используется официальный GET /v1/c2c/order/history. Можно переопределить, например: GET /v1/c2c/order/history?limit=100."
+      helperText="Для HTX по умолчанию используется GET /v1/api/c2c/order/history. Можно переопределить, например: GET /v1/api/c2c/order/history?limit=100."
       fullWidth
     />
     <TextInput
