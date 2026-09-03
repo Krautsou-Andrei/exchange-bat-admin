@@ -307,6 +307,14 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   adminChatId: data.adminChatId || undefined,
   appUrl: data.appUrl,
   telegramChannelApp: data.telegramChannelApp || undefined,
+  p2pExchangeAccountIds: Array.isArray(data.p2pExchangeAccountIds)
+    ? data.p2pExchangeAccountIds
+    : [],
+  p2pPollingEnabled: Boolean(data.p2pPollingEnabled),
+  p2pPollingIntervalMinutes:
+    data.p2pPollingIntervalMinutes === ""
+      ? undefined
+      : data.p2pPollingIntervalMinutes,
   isActive: Boolean(data.isActive),
 });
 
@@ -717,6 +725,7 @@ export const dataProvider = {
       if (
         resource === "telegram-bots" ||
         resource === "qr-bot-staff" ||
+        resource === "exchange-api-accounts" ||
         resource === "external-payment-services" ||
         resource === "external-payment-partners"
       ) {

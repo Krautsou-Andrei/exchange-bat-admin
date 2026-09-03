@@ -25,6 +25,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       choices={[
         { id: "EXCHANGE_QR", name: "Создание QR для обмена" },
         { id: "EXCHANGE_BALANCES", name: "Проверка балансов бирж" },
+        { id: "P2P_OPEN_ORDERS", name: "Мониторинг P2P-ордеров" },
         { id: "THAI_NAMES", name: "Генератор тайских имён" },
         { id: "CHANNEL_POSTING", name: "Постинг в каналы" },
       ]}
@@ -108,6 +109,44 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
                 />
               </SimpleFormIterator>
             </ArrayInput>
+          </>
+        ) : null
+      }
+    </FormDataConsumer>
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData?.functionality === "P2P_OPEN_ORDERS" ? (
+          <>
+            <Typography variant="h6" sx={{ mt: 2, width: "100%" }}>
+              P2P-ордера
+            </Typography>
+            <ReferenceArrayInput
+              source="p2pExchangeAccountIds"
+              reference="exchange-api-accounts"
+              label="Биржевые аккаунты для проверки P2P"
+              perPage={1000}
+            >
+              <AutocompleteArrayInput
+                optionText={(record) =>
+                  `${record.title || record.id} — ${record.exchangeId}`
+                }
+                helperText="Выберите один или несколько API-аккаунтов бирж. Сейчас автоматическая проверка открытых P2P-ордеров реализована для Bybit и HTX."
+                fullWidth
+              />
+            </ReferenceArrayInput>
+            <TextInput
+              source="p2pPollingIntervalMinutes"
+              label="Интервал проверки, минут"
+              type="number"
+              helperText="По умолчанию 10 минут."
+              fullWidth
+            />
+            <BooleanInput
+              source="p2pPollingEnabled"
+              label="Проверка включена"
+              helperText="Также можно включать и отключать проверку кнопкой в самом боте."
+              fullWidth
+            />
           </>
         ) : null
       }

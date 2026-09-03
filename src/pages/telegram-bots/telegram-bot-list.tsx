@@ -21,6 +21,9 @@ export const TelegramBotList = () => (
           if (record.functionality === "EXCHANGE_BALANCES") {
             return "Проверка балансов бирж";
           }
+          if (record.functionality === "P2P_OPEN_ORDERS") {
+            return "Мониторинг P2P-ордеров";
+          }
           if (record.functionality === "THAI_NAMES") {
             return "Генератор тайских имён";
           }
