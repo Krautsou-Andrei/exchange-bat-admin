@@ -125,6 +125,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
               reference="exchange-api-accounts"
               label="Биржевые аккаунты для проверки P2P"
               perPage={1000}
+              filter={{ isActive: true, p2pBotEnabled: true }}
             >
               <AutocompleteArrayInput
                 optionText={(record) =>

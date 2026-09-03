@@ -244,6 +244,8 @@ const sanitizeExchangeApiAccountPayload = (data: Record<string, unknown>) => ({
   ...(data.apiSecret ? { apiSecret: data.apiSecret } : {}),
   ...(data.apiPassphrase ? { apiPassphrase: data.apiPassphrase } : {}),
   balanceHoldUsd: Number(data.balanceHoldUsd || 0),
+  balanceBotEnabled: Boolean(data.balanceBotEnabled),
+  p2pBotEnabled: Boolean(data.p2pBotEnabled),
   isActive: Boolean(data.isActive),
 });
 

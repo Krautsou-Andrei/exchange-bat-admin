@@ -20,6 +20,8 @@ export const ExchangeApiAccountForm = ({
       exchangeId: "BYBIT",
       apiBaseUrl: "https://api.bybit.com",
       balanceHoldUsd: 0,
+      balanceBotEnabled: true,
+      p2pBotEnabled: false,
       isActive: true,
     }}
   >
@@ -87,6 +89,20 @@ export const ExchangeApiAccountForm = ({
       min={0}
       fullWidth
     />
-    <BooleanInput source="isActive" label="Активна" />
+    <BooleanInput
+      source="balanceBotEnabled"
+      label="Активна для бота балансов"
+      helperText="Если выключено, бот проверки балансов будет пропускать этот API-аккаунт."
+    />
+    <BooleanInput
+      source="p2pBotEnabled"
+      label="Активна для P2P-бота"
+      helperText="Если включено, P2P-бот может использовать этот API-аккаунт, даже если он выключен для бота балансов."
+    />
+    <BooleanInput
+      source="isActive"
+      label="API-аккаунт включён"
+      helperText="Общий выключатель аккаунта. Если выключен — аккаунт не используется ни одним ботом."
+    />
   </SimpleForm>
 );

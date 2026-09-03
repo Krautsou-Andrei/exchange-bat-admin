@@ -16,7 +16,9 @@ export const ExchangeApiAccountList = () => (
       <TextField source="apiBaseUrl" label="Endpoint" />
       <TextField source="p2pOpenOrdersPath" label="P2P path" />
       <NumberField source="balanceHoldUsd" label="Холд, USD" />
-      <BooleanField source="isActive" label="Активна" />
+      <BooleanField source="balanceBotEnabled" label="Баланс-бот" />
+      <BooleanField source="p2pBotEnabled" label="P2P-бот" />
+      <BooleanField source="isActive" label="Аккаунт включён" />
       <AdminEditButton />
     </Datagrid>
   </List>
