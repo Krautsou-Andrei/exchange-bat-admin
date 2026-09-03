@@ -316,6 +316,8 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
     data.p2pPollingIntervalMinutes === ""
       ? undefined
       : data.p2pPollingIntervalMinutes,
+  p2pOrderTtlMinutes:
+    data.p2pOrderTtlMinutes === "" ? undefined : data.p2pOrderTtlMinutes,
   isActive: Boolean(data.isActive),
 });
 

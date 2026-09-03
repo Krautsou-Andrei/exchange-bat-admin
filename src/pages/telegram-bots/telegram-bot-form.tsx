@@ -141,6 +141,13 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
               helperText="По умолчанию 10 минут."
               fullWidth
             />
+            <TextInput
+              source="p2pOrderTtlMinutes"
+              label="Таймер окончания ордера, минут"
+              type="number"
+              helperText="Дата создания ордера + это значение. В сообщении бот покажет, сколько осталось до окончания."
+              fullWidth
+            />
             <BooleanInput
               source="p2pPollingEnabled"
               label="Проверка включена"
