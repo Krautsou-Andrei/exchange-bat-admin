@@ -52,6 +52,12 @@ export const ExchangeApiAccountForm = ({
       fullWidth
     />
     <TextInput
+      source="p2pOpenOrdersPath"
+      label="P2P endpoint/path открытых ордеров"
+      helperText="Для HTX по умолчанию используется официальный GET /v1/c2c/order/history. Можно переопределить, например: GET /v1/c2c/order/history?limit=100."
+      fullWidth
+    />
+    <TextInput
       source="apiKey"
       label="Публичный ключ API"
       validate={required()}

@@ -14,6 +14,7 @@ export const ExchangeApiAccountList = () => (
       <TextField source="title" label="Название" />
       <TextField source="exchangeId" label="Биржа" />
       <TextField source="apiBaseUrl" label="Endpoint" />
+      <TextField source="p2pOpenOrdersPath" label="P2P path" />
       <NumberField source="balanceHoldUsd" label="Холд, USD" />
       <BooleanField source="isActive" label="Активна" />
       <AdminEditButton />

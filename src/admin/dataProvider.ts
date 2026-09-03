@@ -239,6 +239,7 @@ const sanitizeExchangeApiAccountPayload = (data: Record<string, unknown>) => ({
   title: data.title,
   exchangeId: data.exchangeId,
   apiBaseUrl: data.apiBaseUrl,
+  p2pOpenOrdersPath: data.p2pOpenOrdersPath,
   apiKey: data.apiKey,
   ...(data.apiSecret ? { apiSecret: data.apiSecret } : {}),
   ...(data.apiPassphrase ? { apiPassphrase: data.apiPassphrase } : {}),
