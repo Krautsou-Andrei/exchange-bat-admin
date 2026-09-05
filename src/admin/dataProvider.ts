@@ -313,6 +313,26 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   p2pExchangeAccountIds: Array.isArray(data.p2pExchangeAccountIds)
     ? data.p2pExchangeAccountIds
     : [],
+  p2pNotificationSettings: Array.isArray(data.p2pNotificationSettings)
+    ? data.p2pNotificationSettings.map((setting) => {
+        const source =
+          setting && typeof setting === "object"
+            ? (setting as Record<string, unknown>)
+            : {};
+
+        return {
+          telegramId: String(source.telegramId || "").trim(),
+          chatId: String(source.chatId || "").trim(),
+          pollingEnabled: Boolean(source.pollingEnabled),
+          pollingIntervalMinutes:
+            source.pollingIntervalMinutes === ""
+              ? undefined
+              : source.pollingIntervalMinutes,
+          orderTtlMinutes:
+            source.orderTtlMinutes === "" ? undefined : source.orderTtlMinutes,
+        };
+      })
+    : [],
   p2pPollingEnabled: Boolean(data.p2pPollingEnabled),
   p2pPollingIntervalMinutes:
     data.p2pPollingIntervalMinutes === ""

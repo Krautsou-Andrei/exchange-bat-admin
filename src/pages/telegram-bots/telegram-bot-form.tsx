@@ -131,30 +131,57 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
                 optionText={(record) =>
                   `${record.title || record.id} — ${record.exchangeId}`
                 }
-                helperText="Выберите один или несколько API-аккаунтов бирж. Сейчас автоматическая проверка открытых P2P-ордеров реализована для Bybit и HTX."
+                helperText="Выберите один или несколько API-аккаунтов бирж. Bybit, HTX, Binance и Bitget имеют endpoint по умолчанию; для остальных укажите P2P endpoint/path в настройках API-аккаунта."
                 fullWidth
               />
             </ReferenceArrayInput>
             <TextInput
               source="p2pPollingIntervalMinutes"
-              label="Интервал проверки, минут"
+              label="Интервал проверки по умолчанию, минут"
               type="number"
-              helperText="По умолчанию 10 минут."
+              helperText="Используется как значение по умолчанию для новых персональных настроек."
               fullWidth
             />
             <TextInput
               source="p2pOrderTtlMinutes"
-              label="Таймер окончания ордера, минут"
+              label="Таймер окончания ордера по умолчанию, минут"
               type="number"
-              helperText="Дата создания ордера + это значение. В сообщении бот покажет, сколько осталось до окончания."
+              helperText="Используется как значение по умолчанию для новых персональных настроек."
               fullWidth
             />
-            <BooleanInput
-              source="p2pPollingEnabled"
-              label="Проверка включена"
-              helperText="Также можно включать и отключать проверку кнопкой в самом боте."
-              fullWidth
-            />
+            <ArrayInput
+              source="p2pNotificationSettings"
+              label="Персональные настройки оповещений"
+              helperText="Для каждого админа можно отдельно включить оповещения, указать чат, интервал проверки и таймер окончания ордера."
+            >
+              <SimpleFormIterator inline>
+                <TextInput
+                  source="telegramId"
+                  label="Telegram ID админа"
+                  helperText={false}
+                  validate={required()}
+                />
+                <TextInput
+                  source="chatId"
+                  label="Chat ID для уведомлений"
+                  helperText="Обычно совпадает с Telegram ID для личного чата."
+                  validate={required()}
+                />
+                <BooleanInput source="pollingEnabled" label="Включено" />
+                <TextInput
+                  source="pollingIntervalMinutes"
+                  label="Интервал, мин"
+                  type="number"
+                  helperText={false}
+                />
+                <TextInput
+                  source="orderTtlMinutes"
+                  label="TTL ордера, мин"
+                  type="number"
+                  helperText={false}
+                />
+              </SimpleFormIterator>
+            </ArrayInput>
           </>
         ) : null
       }
