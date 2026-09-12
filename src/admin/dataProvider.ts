@@ -271,6 +271,8 @@ const sanitizeExternalPaymentServicePayload = (
   allowedIps: normalizeExternalPaymentIps(data.allowedIps),
   rubPaymentCostPercent: Number(data.rubPaymentCostPercent || 0),
   rubPaymentMarginPercent: Number(data.rubPaymentMarginPercent || 0),
+  rubPaymentRateSource:
+    data.rubPaymentRateSource === "RAPIRA" ? "RAPIRA" : "CBR",
   isActive: Boolean(data.isActive),
 });
 

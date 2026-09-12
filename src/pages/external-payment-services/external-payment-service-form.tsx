@@ -71,6 +71,7 @@ export const ExternalPaymentServiceForm = ({
       type: "DIGISELLER",
       allowedIps: [],
       isActive: true,
+      rubPaymentRateSource: "CBR",
     }}
   >
     <TextInput
@@ -121,6 +122,16 @@ export const ExternalPaymentServiceForm = ({
       minRows={3}
       format={joinIps}
       parse={splitIps}
+      fullWidth
+    />
+    <SelectInput
+      source="rubPaymentRateSource"
+      label="Источник QR для внешнего платежа"
+      choices={[
+        { id: "CBR", name: "ЦБ / RUB_PAYMENT_API" },
+        { id: "RAPIRA", name: "Rapira / NSPK_PAYMENT_API" },
+      ]}
+      helperText="CBR создаёт QR через настройки RUB_PAYMENT_* этого сервиса. RAPIRA создаёт QR через NSPK_PAYMENT_* из env, как в основном QR-флоу."
       fullWidth
     />
     <NumberInput
