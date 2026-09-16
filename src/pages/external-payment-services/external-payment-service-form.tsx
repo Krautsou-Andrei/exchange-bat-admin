@@ -93,31 +93,31 @@ export const ExternalPaymentServiceForm = ({
     <TextInput
       source="sellerId"
       label="Seller ID"
-      helperText="Необязательно. Если указать, входящие запросы с другим seller_id будут отклоняться."
+      helperText="Только для Digiseller. Для API-сервиса оставьте пустым."
       fullWidth
     />
     <TextInput
       source="paymentMethodId"
       label="ID способа оплаты в Digiseller"
-      helperText="ID из таблицы способов оплаты Digiseller. Используется как подсказка/резерв."
+      helperText="Только для Digiseller. Для API-сервиса оставьте пустым."
       fullWidth
     />
     <TextInput
       source="secret"
-      label="Секретный ключ"
+      label="Внутренний секрет сервиса"
       type="password"
       validate={edit ? undefined : required()}
       helperText={
         edit
-          ? "Оставьте пустым, чтобы сохранить текущий секрет. Для Digiseller — секрет Digiseller, для API — HMAC secret."
-          : "Для Digiseller — секрет Digiseller, для API — HMAC secret."
+          ? "Оставьте пустым, чтобы сохранить текущий секрет. Для Digiseller это секрет Digiseller. Для API укажите случайный внутренний секрет: партнёру он не выдаётся."
+          : "Для Digiseller укажите секрет Digiseller. Для API укажите случайный внутренний секрет: партнёру выдаётся отдельный HMAC secret в карточке партнёра."
       }
       fullWidth
     />
     <TextInput
       source="allowedIps"
-      label="Разрешенные IP"
-      helperText="Необязательно. По одному IP на строку или через запятую."
+      label="Разрешённые IP для Digiseller"
+      helperText="Только для Digiseller. Прямой API партнёров не требует статический IP, оставьте пустым."
       multiline
       minRows={3}
       format={joinIps}
@@ -131,7 +131,7 @@ export const ExternalPaymentServiceForm = ({
         { id: "CBR", name: "ЦБ / RUB_PAYMENT_API" },
         { id: "RAPIRA", name: "Rapira / NSPK_PAYMENT_API" },
       ]}
-      helperText="CBR создаёт QR через настройки RUB_PAYMENT_* этого сервиса. RAPIRA создаёт QR через NSPK_PAYMENT_* из env, как в основном QR-флоу."
+      helperText="CBR создаёт QR через EXTERNAL_RUB_PAYMENT_* в защищённом окружении backend. RAPIRA создаёт QR через NSPK_PAYMENT_* в окружении backend. Данные провайдера партнёру не выдаются."
       fullWidth
     />
     <NumberInput

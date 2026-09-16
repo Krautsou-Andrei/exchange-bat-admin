@@ -33,6 +33,7 @@ export const ExternalPaymentPartnerForm = ({
     <ReferenceInput
       source="serviceId"
       reference="external-payment-services"
+      filter={{ type: "API" }}
       label="Внешний платёжный сервис"
       perPage={100}
     >
@@ -43,7 +44,7 @@ export const ExternalPaymentPartnerForm = ({
             ? `${record.title || record.id} (${record.type || "тип не указан"})`
             : ""
         }
-        helperText="Выберите внешний платёжный сервис, к которому относится партнёр."
+        helperText="Выберите сервис типа «API для стороннего сервиса»."
         fullWidth
       />
     </ReferenceInput>
@@ -71,8 +72,8 @@ export const ExternalPaymentPartnerForm = ({
     />
     <TextInput
       source="allowedIps"
-      label="Разрешенные IP партнёра"
-      helperText="Необязательно. По одному IP на строку или через запятую."
+      label="Разрешенные IP партнёра (необязательно)"
+      helperText="Прямой API использует API key и HMAC, поэтому статический IP не нужен. Оставьте поле пустым."
       multiline
       minRows={3}
       format={joinIps}
