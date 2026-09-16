@@ -32,7 +32,7 @@ const DigisellerReadonlyUrls = () => {
         source="paymentUrl"
         label={
           isApiService
-            ? "Backend URL создания API-платежа"
+            ? "POST: создать QR-платёж для партнёра"
             : "URL оплаты для Digiseller"
         }
         fullWidth
@@ -42,7 +42,7 @@ const DigisellerReadonlyUrls = () => {
         source="paymentStatusUrl"
         label={
           isApiService
-            ? "Backend URL статуса API-платежа"
+            ? "GET: получить статус платежа партнёра"
             : "URL статуса платежа для Digiseller"
         }
         fullWidth
