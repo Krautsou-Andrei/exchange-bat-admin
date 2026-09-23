@@ -36,6 +36,7 @@ export const QrBotStaffList = () => (
         }
       />
       <TextField source="telegramId" label="Telegram ID" />
+      <TextField source="notificationChatId" label="Канал менеджера" />
       <TextField source="username" label="Username" />
       <NumberField source="minRatePercent" label="Минус %" />
       <BooleanField source="hasAccess" label="Доступ" />

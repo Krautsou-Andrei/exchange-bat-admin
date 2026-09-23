@@ -39,6 +39,7 @@ export default defineConfig({
       "functionally-showy-lion.cloudpub.ru",
       "localhost:5001",
       "ponderously-musical-ringtail.cloudpub.ru",
+      "pungently-tough-eland.cloudpub.ru",
     ],
   },
 });

@@ -42,6 +42,12 @@ export const QrBotStaffForm = ({ edit = false }: { edit?: boolean }) => (
       validate={required()}
       fullWidth
     />
+    <TextInput
+      source="notificationChatId"
+      label="Личный канал менеджера"
+      helperText="Chat ID канала/чата, куда отправлять QR и статусы его обменов. Для продавца можно оставить пустым."
+      fullWidth
+    />
     <TextInput source="username" label="Username" fullWidth />
     <TextInput source="name" label="Имя/комментарий" fullWidth />
     <NumberInput
