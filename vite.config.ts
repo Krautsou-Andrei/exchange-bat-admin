@@ -40,6 +40,7 @@ export default defineConfig({
       "localhost:5001",
       "ponderously-musical-ringtail.cloudpub.ru",
       "pungently-tough-eland.cloudpub.ru",
+      "shiftily-preferred-mealworm.cloudpub.ru"
     ],
   },
 });

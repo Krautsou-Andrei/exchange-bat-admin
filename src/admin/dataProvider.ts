@@ -273,6 +273,14 @@ const sanitizeExternalPaymentServicePayload = (
   rubPaymentMarginPercent: Number(data.rubPaymentMarginPercent || 0),
   rubPaymentRateSource:
     data.rubPaymentRateSource === "RAPIRA" ? "RAPIRA" : "CBR",
+  rubPaymentProvider:
+    data.rubPaymentProvider === "ARBIPAY"
+      ? "ARBIPAY"
+      : data.rubPaymentProvider === "RAPIRA"
+        ? "RAPIRA"
+        : data.rubPaymentRateSource === "RAPIRA"
+          ? "RAPIRA"
+          : "CBR",
   isActive: Boolean(data.isActive),
 });
 

@@ -72,6 +72,7 @@ export const ExternalPaymentServiceForm = ({
       allowedIps: [],
       isActive: true,
       rubPaymentRateSource: "CBR",
+      rubPaymentProvider: "CBR",
     }}
   >
     <TextInput
@@ -125,13 +126,14 @@ export const ExternalPaymentServiceForm = ({
       fullWidth
     />
     <SelectInput
-      source="rubPaymentRateSource"
-      label="Источник QR для внешнего платежа"
+      source="rubPaymentProvider"
+      label="Провайдер QR для внешнего платежа"
       choices={[
         { id: "CBR", name: "ЦБ / RUB_PAYMENT_API" },
         { id: "RAPIRA", name: "Rapira / NSPK_PAYMENT_API" },
+        { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
       ]}
-      helperText="CBR создаёт QR через EXTERNAL_RUB_PAYMENT_* в защищённом окружении backend. RAPIRA создаёт QR через NSPK_PAYMENT_* в окружении backend. Данные провайдера партнёру не выдаются."
+      helperText="CBR и Rapira используют прежние настройки. ARBIPAY создаёт SBP QR в RUB через ARBIPAY; его курс и маржа остаются от Rapira. Секреты провайдера хранятся только в backend."
       fullWidth
     />
     <NumberInput

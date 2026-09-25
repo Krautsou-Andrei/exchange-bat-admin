@@ -237,6 +237,7 @@ export const ConfigPage: FC = () => {
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           rubUsdtPairRateSource: projectConfig.rubUsdtPairRateSource || "CBR",
+          rubPaymentProvider: projectConfig.rubPaymentProvider || "CBR",
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
           cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
@@ -440,6 +441,17 @@ export const ConfigPage: FC = () => {
           choices={[
             { id: "CBR", name: "ЦБ" },
             { id: "RAPIRA", name: "Rapira" },
+          ]}
+          fullWidth
+        />
+        <SelectInput
+          source="rubPaymentProvider"
+          label="Провайдер RUB QR"
+          helperText="Выбирает способ выставления QR. Для ARBIPAY курс и маржа остаются по текущей логике Rapira; курс ARBIPAY API не используется."
+          choices={[
+            { id: "CBR", name: "ЦБ / SBP" },
+            { id: "RAPIRA", name: "Rapira / NSPK" },
+            { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
           ]}
           fullWidth
         />
