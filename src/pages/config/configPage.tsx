@@ -217,6 +217,9 @@ export const ConfigPage: FC = () => {
           webhookSecret: projectConfig.webhookSecret || "",
           workflowId: projectConfig.workflowId || "",
           telegramChannelUrl: projectConfig.telegramChannelUrl || "",
+          telegramBotUrl: projectConfig.telegramBotUrl || "",
+          telegramMiniAppUrl: projectConfig.telegramMiniAppUrl || "",
+          whatsappUrl: projectConfig.whatsappUrl || "",
           diditExportTelegramChatId:
             projectConfig.diditExportTelegramChatId || "",
           referralSecondLevelEnabled:
@@ -286,6 +289,24 @@ export const ConfigPage: FC = () => {
         <TextInput
           source="telegramChannelUrl"
           label="Канал Telegram"
+          fullWidth
+        />
+        <TextInput
+          source="telegramBotUrl"
+          label="Ссылка «Обменять в Telegram»"
+          helperText="Полная ссылка вида https://t.me/username"
+          fullWidth
+        />
+        <TextInput
+          source="telegramMiniAppUrl"
+          label="Ссылка «Перейти в приложение»"
+          helperText="Полная ссылка на Telegram Mini App"
+          fullWidth
+        />
+        <TextInput
+          source="whatsappUrl"
+          label="Ссылка «Обменять в WhatsApp»"
+          helperText="Полная ссылка вида https://wa.me/… или https://api.whatsapp.com/…"
           fullWidth
         />
         <TextInput

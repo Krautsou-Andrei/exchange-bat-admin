@@ -3,6 +3,9 @@ export type GetConfigResponse = {
   webhookSecret?: string | null;
   workflowId?: string | null;
   telegramChannelUrl?: string | null;
+  telegramBotUrl?: string | null;
+  telegramMiniAppUrl?: string | null;
+  whatsappUrl?: string | null;
   diditExportTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | null;
   defaultReferralExchangeLevel1Percent?: number | null;
@@ -47,6 +50,9 @@ export type UpdateConfigRequest = {
   webhookSecret?: string | null;
   workflowId?: string | null;
   telegramChannelUrl?: string | null;
+  telegramBotUrl?: string | null;
+  telegramMiniAppUrl?: string | null;
+  whatsappUrl?: string | null;
   diditExportTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | string | null;
   defaultReferralExchangeLevel1Percent?: number | string | null;
