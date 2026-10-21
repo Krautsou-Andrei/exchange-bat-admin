@@ -274,13 +274,18 @@ const sanitizeExternalPaymentServicePayload = (
   rubPaymentRateSource:
     data.rubPaymentRateSource === "RAPIRA" ? "RAPIRA" : "CBR",
   rubPaymentProvider:
-    data.rubPaymentProvider === "ARBIPAY"
-      ? "ARBIPAY"
+    data.rubPaymentProvider === "MULTIFLOW"
+      ? "MULTIFLOW"
+      : data.rubPaymentProvider === "TWO_CAN"
+        ? "TWO_CAN"
+      : data.rubPaymentProvider === "ARBIPAY"
+        ? "ARBIPAY"
       : data.rubPaymentProvider === "RAPIRA"
         ? "RAPIRA"
         : data.rubPaymentRateSource === "RAPIRA"
           ? "RAPIRA"
           : "CBR",
+  multiflowKycUserId: data.multiflowKycUserId || undefined,
   isActive: Boolean(data.isActive),
 });
 
@@ -318,6 +323,7 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   ...(data.botToken ? { botToken: data.botToken } : {}),
   botUsername: data.botUsername,
   adminChatId: data.adminChatId || undefined,
+  multiflowKycUserId: data.multiflowKycUserId || undefined,
   appUrl: data.appUrl,
   telegramChannelApp: data.telegramChannelApp || undefined,
   p2pExchangeAccountIds: Array.isArray(data.p2pExchangeAccountIds)

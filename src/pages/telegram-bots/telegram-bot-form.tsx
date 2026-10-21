@@ -4,6 +4,7 @@ import {
   BooleanInput,
   FormDataConsumer,
   ReferenceArrayInput,
+  ReferenceInput,
   SelectInput,
   SimpleForm,
   SimpleFormIterator,
@@ -69,6 +70,9 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       fullWidth
     />
     <TextInput source="adminChatId" label="TELEGRAM_ADMIN_CHAT_ID" fullWidth />
+    <ReferenceInput source="multiflowKycUserId" reference="users" label="Пользователь Didit для MultiFlow" perPage={1000}>
+      <SelectInput optionText={(record) => `${record.telegramId || ""} — ${record.username || record.id}`} emptyText="Не выбран" fullWidth />
+    </ReferenceInput>
     <TextInput
       source="appUrl"
       label="APP_URL"

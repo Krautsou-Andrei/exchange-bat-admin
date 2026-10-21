@@ -473,6 +473,8 @@ export const ConfigPage: FC = () => {
             { id: "CBR", name: "ЦБ / SBP" },
             { id: "RAPIRA", name: "Rapira / NSPK" },
             { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
+            { id: "TWO_CAN", name: "2can / SBP RUB" },
+            { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
           ]}
           fullWidth
         />
