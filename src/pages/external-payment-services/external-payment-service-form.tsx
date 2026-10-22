@@ -4,6 +4,7 @@ import {
   SelectInput,
   SimpleForm,
   TextInput,
+  ReferenceInput,
   required,
   useRecordContext,
 } from "react-admin";
@@ -132,10 +133,15 @@ export const ExternalPaymentServiceForm = ({
         { id: "CBR", name: "ЦБ / RUB_PAYMENT_API" },
         { id: "RAPIRA", name: "Rapira / NSPK_PAYMENT_API" },
         { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
+        { id: "TWO_CAN", name: "2can / SBP RUB" },
+        { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
       ]}
       helperText="CBR и Rapira используют прежние настройки. ARBIPAY создаёт SBP QR в RUB через ARBIPAY; его курс и маржа остаются от Rapira. Секреты провайдера хранятся только в backend."
       fullWidth
     />
+    <ReferenceInput source="multiflowKycUserId" reference="users" label="Пользователь Didit для MultiFlow" perPage={1000}>
+      <SelectInput optionText={(record) => `${record.telegramId || ""} — ${record.username || record.id}`} emptyText="Не выбран" fullWidth />
+    </ReferenceInput>
     <NumberInput
       source="rubPaymentCostPercent"
       label="Себестоимость для внешнего платежа, %"

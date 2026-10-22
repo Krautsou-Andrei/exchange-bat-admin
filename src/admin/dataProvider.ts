@@ -274,13 +274,18 @@ const sanitizeExternalPaymentServicePayload = (
   rubPaymentRateSource:
     data.rubPaymentRateSource === "RAPIRA" ? "RAPIRA" : "CBR",
   rubPaymentProvider:
-    data.rubPaymentProvider === "ARBIPAY"
-      ? "ARBIPAY"
+    data.rubPaymentProvider === "MULTIFLOW"
+      ? "MULTIFLOW"
+      : data.rubPaymentProvider === "TWO_CAN"
+        ? "TWO_CAN"
+      : data.rubPaymentProvider === "ARBIPAY"
+        ? "ARBIPAY"
       : data.rubPaymentProvider === "RAPIRA"
         ? "RAPIRA"
         : data.rubPaymentRateSource === "RAPIRA"
           ? "RAPIRA"
           : "CBR",
+  multiflowKycUserId: data.multiflowKycUserId || undefined,
   isActive: Boolean(data.isActive),
 });
 
