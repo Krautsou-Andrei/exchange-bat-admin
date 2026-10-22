@@ -1,9 +1,11 @@
 import {
   AutocompleteArrayInput,
+  AutocompleteInput,
   ArrayInput,
   BooleanInput,
   FormDataConsumer,
   ReferenceArrayInput,
+  ReferenceInput,
   SelectInput,
   SimpleForm,
   SimpleFormIterator,
@@ -69,6 +71,28 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       fullWidth
     />
     <TextInput source="adminChatId" label="TELEGRAM_ADMIN_CHAT_ID" fullWidth />
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData?.functionality === "EXCHANGE_QR" ? (
+          <ReferenceInput
+            source="multiflowKycUserId"
+            reference="users"
+            label="Пользователь Didit для MultiFlow (QR-бот)"
+            perPage={1000}
+          >
+            <AutocompleteInput
+              optionText={(record) =>
+                [record.username ? `@${record.username}` : undefined, record.firstName, record.lastName, record.telegramId]
+                  .filter(Boolean)
+                  .join(" — ") || record.id
+              }
+              helperText="Обязателен при выборе MultiFlow. Это User ID с успешно пройденным Didit KYC, а не админ/сотрудник, который создаёт ордер."
+              fullWidth
+            />
+          </ReferenceInput>
+        ) : null
+      }
+    </FormDataConsumer>
     <TextInput
       source="appUrl"
       label="APP_URL"

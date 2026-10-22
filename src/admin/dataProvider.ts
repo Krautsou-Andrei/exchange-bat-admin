@@ -318,6 +318,7 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
   ...(data.botToken ? { botToken: data.botToken } : {}),
   botUsername: data.botUsername,
   adminChatId: data.adminChatId || undefined,
+  multiflowKycUserId: data.multiflowKycUserId || undefined,
   appUrl: data.appUrl,
   telegramChannelApp: data.telegramChannelApp || undefined,
   p2pExchangeAccountIds: Array.isArray(data.p2pExchangeAccountIds)
