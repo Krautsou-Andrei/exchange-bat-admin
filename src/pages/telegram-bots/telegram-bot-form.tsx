@@ -78,7 +78,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
             source="multiflowKycUserId"
             reference="users"
             label="Пользователь Didit для MultiFlow (QR-бот)"
-            perPage={1000}
+            perPage={25}
           >
             <AutocompleteInput
               optionText={(record) =>
@@ -86,6 +86,8 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
                   .filter(Boolean)
                   .join(" — ") || record.id
               }
+              filterToQuery={(searchText) => ({ search: searchText })}
+              debounce={300}
               helperText="Обязателен при выборе MultiFlow. Это User ID с успешно пройденным Didit KYC, а не админ/сотрудник, который создаёт ордер."
               fullWidth
             />
