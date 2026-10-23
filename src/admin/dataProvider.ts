@@ -729,6 +729,17 @@ export const dataProvider = {
     withErrorHandler(async () => {
       const { ids } = params;
 
+      if (resource === "admin") {
+        const responses = await Promise.all(
+          ids.map((id) => apiInstance.get(`/admin/${id}`)),
+        );
+        const data = responses.map((response) =>
+          normalizeResourceRecord(resource, response.data),
+        );
+
+        return { data };
+      }
+
       if (resource === "users") {
         const responses = await Promise.all(
           ids.map((id) => apiInstance.get(`/admin/users/by-id/${id}`)),
