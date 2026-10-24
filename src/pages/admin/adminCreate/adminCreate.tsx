@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import {
+  BooleanInput,
   Create,
   FormDataConsumer,
   PasswordInput,
@@ -34,6 +35,7 @@ export const AdminCreate: FC = ({ ...props }) => {
         password: data.password,
         repeatedPassword: data.repeatedPassword,
         role: data.role,
+        hasSuperAdminAccess: data.hasSuperAdminAccess,
       })}
     >
       <SimpleForm toolbar={<FormToolbar />}>
@@ -54,6 +56,11 @@ export const AdminCreate: FC = ({ ...props }) => {
           defaultValue="OPERATOR"
           validate={required()}
           label={ADMIN_FIELDS_lABELS.ROLE}
+        />
+        <BooleanInput
+          source="hasSuperAdminAccess"
+          label="Полные права супер-админа"
+          helperText="Доступно только для роли «Админ»."
         />
         <PasswordInput
           source="password"

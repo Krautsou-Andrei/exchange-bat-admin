@@ -1,5 +1,6 @@
 import type { FC } from "react";
 import {
+  BooleanInput,
   Edit,
   SelectInput,
   SimpleForm,
@@ -8,10 +9,11 @@ import {
   useRecordContext,
 } from "react-admin";
 
+import { FormToolbar } from "@/shared/ui/form-toolbar";
+
 import { ADMIN_FIELDS_lABELS, adminRoleChoices } from "../const";
 
 import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
-import { FormToolbar } from "@/shared/ui/form-toolbar";
 
 const AdminEditToolbar = () => {
   const record = useRecordContext();
@@ -20,6 +22,19 @@ const AdminEditToolbar = () => {
     <FormToolbar
       showDelete
       canDelete={record?.role !== ADMIN_ROLES.SUPER_ADMIN}
+    />
+  );
+};
+
+const SuperAdminAccessInput = () => {
+  const record = useRecordContext();
+
+  return (
+    <BooleanInput
+      source="hasSuperAdminAccess"
+      label="Полные права супер-админа"
+      helperText="Роль остаётся «Админ», но доступны все функции супер-админа."
+      disabled={record?.role !== ADMIN_ROLES.ADMIN}
     />
   );
 };
@@ -34,11 +49,15 @@ export const AdminEdit: FC = () => {
         telegramId: data.telegramId,
         phone: data.phone,
         role: data.role,
+        hasSuperAdminAccess: data.hasSuperAdminAccess,
       })}
     >
       <SimpleForm toolbar={<AdminEditToolbar />}>
         <TextInput source="username" label={ADMIN_FIELDS_lABELS.USERNAME} />
-        <TextInput source="telegramId" label={ADMIN_FIELDS_lABELS.TELEGRAM_ID} />
+        <TextInput
+          source="telegramId"
+          label={ADMIN_FIELDS_lABELS.TELEGRAM_ID}
+        />
         <TextInput source="phone" label={ADMIN_FIELDS_lABELS.PHONE} />
         <SelectInput
           source="role"
@@ -46,6 +65,7 @@ export const AdminEdit: FC = () => {
           validate={required()}
           label={ADMIN_FIELDS_lABELS.ROLE}
         />
+        <SuperAdminAccessInput />
       </SimpleForm>
     </Edit>
   );

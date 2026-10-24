@@ -30,6 +30,12 @@ export const AdminList: FC = ({ ...props }) => {
           label={ADMIN_FIELDS_lABELS.ROLE}
           disableSort
         />
+        <DataTable.Col
+          source="hasSuperAdminAccess"
+          label="Полные права"
+          render={(record) => (record.hasSuperAdminAccess ? "Да" : "Нет")}
+          disableSort
+        />
       </DataTable>
     </List>
   );
