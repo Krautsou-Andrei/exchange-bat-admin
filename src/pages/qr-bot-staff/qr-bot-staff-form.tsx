@@ -1,5 +1,6 @@
 import {
   BooleanInput,
+  FormDataConsumer,
   NumberInput,
   ReferenceInput,
   SelectInput,
@@ -72,20 +73,29 @@ export const QrBotStaffForm = ({ edit = false }: { edit?: boolean }) => (
         fullWidth
       />
     </ReferenceInput>
-    <ReferenceInput
-      source="parentStaffId"
-      reference="qr-bot-staff"
-      label="Менеджер для продавца"
-      perPage={1000}
-    >
-      <SelectInput
-        optionText={(record) =>
-          `${record.telegramId || ""} ${record.username ? `@${record.username}` : ""}`
-        }
-        emptyText="Не выбран"
-        fullWidth
-      />
-    </ReferenceInput>
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData?.role === "SELLER" ? (
+          <ReferenceInput
+            source="parentStaffId"
+            reference="qr-bot-staff"
+            label="Менеджер для продавца"
+            perPage={1000}
+            filter={{ role: "MANAGER", botId: formData?.botId }}
+          >
+            <SelectInput
+              optionText={(record) =>
+                `${record.telegramId || ""} ${record.username ? `@${record.username}` : ""}`
+              }
+              emptyText="Не выбран"
+              emptyValue={null}
+              helperText="Parent staff — менеджер, к которому относится продавец. Его канал используется как запасной, если у продавца свой канал не задан."
+              fullWidth
+            />
+          </ReferenceInput>
+        ) : null
+      }
+    </FormDataConsumer>
     <BooleanInput source="hasAccess" label="Доступ к боту включён" />
   </SimpleForm>
 );

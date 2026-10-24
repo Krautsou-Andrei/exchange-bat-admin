@@ -363,12 +363,18 @@ const sanitizeQrBotStaffPayload = (data: Record<string, unknown>) => ({
   botId: data.botId,
   role: data.role,
   telegramId: String(data.telegramId || "").trim(),
+  notificationChatId:
+    data.notificationChatId === undefined
+      ? undefined
+      : String(data.notificationChatId || "").trim() || null,
   username: data.username ? String(data.username).replace(/^@/, "") : undefined,
   name: data.name || undefined,
   minRatePercent: Number(data.minRatePercent || 0),
   hasAccess: Boolean(data.hasAccess),
-  createdByAdminId: data.createdByAdminId || undefined,
-  parentStaffId: data.parentStaffId || undefined,
+  createdByAdminId:
+    data.createdByAdminId === undefined ? undefined : data.createdByAdminId || null,
+  parentStaffId:
+    data.parentStaffId === undefined ? undefined : data.parentStaffId || null,
 });
 
 const sanitizeTelegramPostPayload = (data: Record<string, unknown>) => ({
@@ -808,6 +814,7 @@ export const dataProvider = {
         params: {
           page,
           limit: perPage,
+          ...params.filter,
         },
       });
       const data = getResponseList(response.data).map((record) =>
