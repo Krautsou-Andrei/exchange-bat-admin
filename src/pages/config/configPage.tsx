@@ -241,17 +241,16 @@ export const ConfigPage: FC = () => {
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           rubUsdtPairRateSource: projectConfig.rubUsdtPairRateSource || "CBR",
           rubPaymentProvider: projectConfig.rubPaymentProvider || "CBR",
+          multiflowTestMode: projectConfig.multiflowTestMode ?? false,
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
           cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
           rapiraMarginPercent: projectConfig.rapiraMarginPercent ?? 2,
-          cbrPairCostMarkupPercent:
-            projectConfig.cbrPairCostMarkupPercent ?? 5,
+          cbrPairCostMarkupPercent: projectConfig.cbrPairCostMarkupPercent ?? 5,
           rapiraPairCostMarkupPercent:
             projectConfig.rapiraPairCostMarkupPercent ?? 3,
           cbrPairMarginPercent: projectConfig.cbrPairMarginPercent ?? 2,
-          rapiraPairMarginPercent:
-            projectConfig.rapiraPairMarginPercent ?? 2,
+          rapiraPairMarginPercent: projectConfig.rapiraPairMarginPercent ?? 2,
           binanceCostMarkupPercent:
             projectConfig.binanceCostMarkupPercent ?? 0.25,
           binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
@@ -403,6 +402,11 @@ export const ConfigPage: FC = () => {
           label="Включить автоматическую синхронизацию курсов по расписанию"
           helperText="Если выключено, курсы можно обновлять только вручную кнопкой синхронизации или через бота."
           fullWidth
+        />
+        <BooleanInput
+          source="multiflowTestMode"
+          label="MultiFlow: тестовый режим"
+          helperText="Для новых QR MultiFlow используется MULTIFLOW_TEST_API_KEY вместо боевого ключа."
         />
         <BooleanInput
           source="rateAutoUpdateAllSourcesTogether"

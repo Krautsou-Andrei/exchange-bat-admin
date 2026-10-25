@@ -30,6 +30,7 @@ export type GetConfigResponse = {
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   rubUsdtPairRateSource?: "CBR" | "RAPIRA" | string | null;
   rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | string | null;
+  multiflowTestMode?: boolean | null;
   cbrCostMarkupPercent?: number | null;
   rapiraCostMarkupPercent?: number | null;
   cbrMarginPercent?: number | null;
@@ -77,6 +78,7 @@ export type UpdateConfigRequest = {
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   rubUsdtPairRateSource?: "CBR" | "RAPIRA" | string | null;
   rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | string | null;
+  multiflowTestMode?: boolean | string | null;
   cbrCostMarkupPercent?: number | string | null;
   rapiraCostMarkupPercent?: number | string | null;
   cbrMarginPercent?: number | string | null;
