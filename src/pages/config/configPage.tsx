@@ -240,7 +240,14 @@ export const ConfigPage: FC = () => {
           exchangeWorkTimeZone: projectConfig.exchangeWorkTimeZone || "UTC+7",
           rubUsdtRateSource: projectConfig.rubUsdtRateSource || "CBR",
           rubUsdtPairRateSource: projectConfig.rubUsdtPairRateSource || "CBR",
-          rubPaymentProvider: projectConfig.rubPaymentProvider || "CBR",
+          adminQrPaymentProvider:
+            projectConfig.adminQrPaymentProvider ||
+            projectConfig.rubPaymentProvider ||
+            "CBR",
+          staffQrPaymentProvider:
+            projectConfig.staffQrPaymentProvider ||
+            projectConfig.rubPaymentProvider ||
+            "CBR",
           multiflowTestMode: projectConfig.multiflowTestMode ?? false,
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
@@ -470,9 +477,22 @@ export const ConfigPage: FC = () => {
           fullWidth
         />
         <SelectInput
-          source="rubPaymentProvider"
-          label="Провайдер RUB QR"
-          helperText="Выбирает способ выставления QR. Для ARBIPAY курс и маржа остаются по текущей логике Rapira; курс ARBIPAY API не используется."
+          source="adminQrPaymentProvider"
+          label="Провайдер QR администратора"
+          helperText="Используется для QR, созданных администратором, в том числе при отправке QR из админки или канала."
+          choices={[
+            { id: "CBR", name: "ЦБ / SBP" },
+            { id: "RAPIRA", name: "Rapira / NSPK" },
+            { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
+            { id: "TWO_CAN", name: "2can / SBP RUB" },
+            { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
+          ]}
+          fullWidth
+        />
+        <SelectInput
+          source="staffQrPaymentProvider"
+          label="Провайдер QR менеджера, продавца и Mini App"
+          helperText="Используется для QR менеджера, продавца и обменов, созданных в Mini App."
           choices={[
             { id: "CBR", name: "ЦБ / SBP" },
             { id: "RAPIRA", name: "Rapira / NSPK" },
