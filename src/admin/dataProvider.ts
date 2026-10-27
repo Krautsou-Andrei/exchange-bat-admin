@@ -489,6 +489,7 @@ const sanitizeExchangeMethodPayload = (
   icon: data.icon,
   order: data.order === "" ? undefined : data.order,
   isActive: data.isActive,
+  rounded: Boolean(data.rounded),
 });
 
 const createOfficeFormData = (data: Record<string, unknown>) => {

@@ -34,6 +34,7 @@ export const ExchangeMethodList = () => (
       <TextField source="icon" label="Icon" />
       <NumberField source="order" label="Order" />
       <BooleanField source="isActive" label="Active" />
+      <BooleanField source="rounded" label="Round calculated amount down" />
       <AdminEditButton />
     </Datagrid>
   </List>

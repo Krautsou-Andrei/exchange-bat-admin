@@ -54,6 +54,7 @@ export const ExchangeMethodEdit = () => (
       />
       <NumberInput source="order" label="Order" />
       <BooleanInput source="isActive" label="Active" />
+      <BooleanInput source="rounded" label="Round calculated amount down" />
     </SimpleForm>
   </Edit>
 );
