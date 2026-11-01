@@ -6,12 +6,23 @@ import {
 import type { PropsWithChildren } from "react";
 import { useEffect, useState } from "react";
 
-const isTelegramMiniApp = () => Boolean(window.Telegram?.WebApp?.initData);
+const isTelegramMiniApp = () => Boolean(window.Telegram?.WebApp);
 const TELEGRAM_MOBILE_OFFSET_CLASS = "telegram-mobile-offset-active";
 const MOBILE_MEDIA_QUERY = "(max-width: 800px)";
 const TELEGRAM_VIEWPORT_CLASS = "telegram-mobile-viewport-offset";
 const TELEGRAM_VIEWPORT_HEIGHT_VAR = "--telegram-viewport-height";
 const TELEGRAM_KEYBOARD_INSET_VAR = "--telegram-keyboard-inset";
+const TELEGRAM_VIEWPORT_OFFSET_VAR = "--telegram-mobile-viewport-offset";
+const TELEGRAM_FALLBACK_VIEWPORT_OFFSET = 100;
+
+type TelegramInsets = {
+  top?: number;
+};
+
+type TelegramWebAppWithInsets = {
+  contentSafeAreaInset?: TelegramInsets;
+  safeAreaInset?: TelegramInsets;
+};
 
 const AppWebViewport = ({ children }: PropsWithChildren) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -47,7 +58,7 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
   }, []);
 
   const shouldOffsetTelegramViewport =
-    isTelegramMiniApp() && WebApp && isMobileViewport;
+    isTelegramMiniApp() && isMobileViewport;
 
   useEffect(() => {
     document.body.classList.toggle(
@@ -64,6 +75,7 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
     if (!shouldOffsetTelegramViewport) {
       document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_HEIGHT_VAR);
       document.documentElement.style.removeProperty(TELEGRAM_KEYBOARD_INSET_VAR);
+      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_OFFSET_VAR);
 
       return;
     }
@@ -76,10 +88,22 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
         0,
         window.innerHeight - viewportHeight - (visualViewport?.offsetTop ?? 0),
       );
+      const telegramWebApp = window.Telegram
+        ?.WebApp as TelegramWebAppWithInsets | undefined;
+      const topInset = Math.max(
+        TELEGRAM_FALLBACK_VIEWPORT_OFFSET,
+        telegramWebApp?.contentSafeAreaInset?.top ??
+          telegramWebApp?.safeAreaInset?.top ??
+          0,
+      );
 
       document.documentElement.style.setProperty(
         TELEGRAM_VIEWPORT_HEIGHT_VAR,
         `${viewportHeight}px`,
+      );
+      document.documentElement.style.setProperty(
+        TELEGRAM_VIEWPORT_OFFSET_VAR,
+        `${topInset}px`,
       );
       document.documentElement.style.setProperty(
         TELEGRAM_KEYBOARD_INSET_VAR,
@@ -114,6 +138,7 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
       document.removeEventListener("focusin", handleFocusIn);
       document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_HEIGHT_VAR);
       document.documentElement.style.removeProperty(TELEGRAM_KEYBOARD_INSET_VAR);
+      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_OFFSET_VAR);
     };
   }, [shouldOffsetTelegramViewport]);
 

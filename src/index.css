@@ -38,10 +38,6 @@
     top: var(--telegram-mobile-viewport-offset) !important;
   }
 
-  body.telegram-mobile-offset-active .RaAppBar-root {
-    top: var(--telegram-mobile-viewport-offset) !important;
-  }
-
   body.telegram-mobile-offset-active .MuiDrawer-paper,
   body.telegram-mobile-offset-active .MuiPopover-paper,
   body.telegram-mobile-offset-active .MuiMenu-paper {
