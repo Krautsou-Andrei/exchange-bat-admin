@@ -28,8 +28,12 @@ export const UserToolbar = () => {
 
       link.href = url;
       link.download = fileName();
+      document.body.append(link);
       link.click();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => {
+        link.remove();
+        URL.revokeObjectURL(url);
+      }, 0);
     } catch (error) {
       notify(
         error instanceof Error
