@@ -9,10 +9,18 @@ import {
   useNotify,
 } from "react-admin";
 
+import { BASE_API_URL } from "@/model/consts/common";
+
 import apiInstance from "@/api/axiosInstance";
 
-const fileName = () =>
-  `users-${new Date().toISOString().slice(0, 10)}.xlsx`;
+const fileName = () => `users-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+type TelegramWebAppWithDownload = {
+  downloadFile?: (
+    params: { url: string; file_name: string },
+    callback: (accepted: boolean) => void,
+  ) => void;
+};
 
 const exportErrorMessage = async (error: unknown) => {
   const response =
@@ -39,6 +47,38 @@ const exportErrorMessage = async (error: unknown) => {
     : "Не удалось выгрузить пользователей";
 };
 
+const triggerBrowserDownload = (url: string, name: string) => {
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = name;
+  link.target = "_blank";
+  link.rel = "noopener";
+  document.body.append(link);
+  link.click();
+  link.remove();
+};
+
+const triggerTelegramDownload = (url: string, name: string) => {
+  const telegramWebApp = window.Telegram?.WebApp as
+    | TelegramWebAppWithDownload
+    | undefined;
+
+  if (!telegramWebApp?.downloadFile) {
+    return undefined;
+  }
+
+  return new Promise<boolean>((resolve, reject) => {
+    try {
+      telegramWebApp.downloadFile?.({ url, file_name: name }, (accepted) =>
+        resolve(accepted),
+      );
+    } catch (error) {
+      reject(error);
+    }
+  });
+};
+
 export const UserToolbar = () => {
   const notify = useNotify();
   const { filterValues } = useListContext();
@@ -49,27 +89,32 @@ export const UserToolbar = () => {
 
     try {
       setIsExporting(true);
-      const response = await apiInstance.get("/admin/users/export", {
-        params: filterValues,
-        responseType: "blob",
-      });
+      const response = await apiInstance.get<{ token?: unknown }>(
+        "/admin/users/export-link",
+        {
+          params: filterValues,
+        },
+      );
+      const token = response.data.token;
 
-      if (!(response.data instanceof Blob) || response.data.size === 0) {
-        throw new Error("Сервер вернул пустой файл");
+      if (typeof token !== "string") {
+        throw new Error("Сервер не подготовил ссылку на файл");
       }
 
-      const url = URL.createObjectURL(response.data);
-      const link = document.createElement("a");
+      const name = fileName();
+      const url = `${BASE_API_URL}/api/admin/users/export/download/${token}`;
+      const telegramResult = await triggerTelegramDownload(url, name);
 
-      link.href = url;
-      link.download = fileName();
-      document.body.append(link);
-      link.click();
-      window.setTimeout(() => {
-        link.remove();
-        URL.revokeObjectURL(url);
-      }, 60_000);
-      notify("Excel-файл подготовлен к загрузке", { type: "success" });
+      if (telegramResult === false) {
+        notify("Загрузка файла отменена", { type: "info" });
+        return;
+      }
+
+      if (telegramResult === undefined) {
+        triggerBrowserDownload(url, name);
+      }
+
+      notify("Началась загрузка Excel-файла", { type: "success" });
     } catch (error) {
       notify(await exportErrorMessage(error), { type: "error" });
     } finally {

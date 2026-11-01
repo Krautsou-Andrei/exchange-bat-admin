@@ -28,8 +28,11 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [_isExpanded, expand] = useExpand();
   const WebApp = useWebApp();
-  const [isMobileViewport, setIsMobileViewport] = useState(() =>
-    window.matchMedia(MOBILE_MEDIA_QUERY).matches,
+  const [hasTelegramWebApp, setHasTelegramWebApp] = useState(() =>
+    isTelegramMiniApp(),
+  );
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => window.matchMedia(MOBILE_MEDIA_QUERY).matches,
   );
 
   useEffect(() => {
@@ -46,6 +49,21 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
   }, [WebApp, expand]);
 
   useEffect(() => {
+    if (hasTelegramWebApp) return;
+
+    const checkTelegramWebApp = () => {
+      if (isTelegramMiniApp()) {
+        setHasTelegramWebApp(true);
+      }
+    };
+    const intervalId = window.setInterval(checkTelegramWebApp, 100);
+
+    checkTelegramWebApp();
+
+    return () => window.clearInterval(intervalId);
+  }, [hasTelegramWebApp]);
+
+  useEffect(() => {
     const mediaQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
     const handleChange = () => setIsMobileViewport(mediaQuery.matches);
 
@@ -57,8 +75,7 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
     };
   }, []);
 
-  const shouldOffsetTelegramViewport =
-    isTelegramMiniApp() && isMobileViewport;
+  const shouldOffsetTelegramViewport = hasTelegramWebApp && isMobileViewport;
 
   useEffect(() => {
     document.body.classList.toggle(
@@ -73,9 +90,15 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     if (!shouldOffsetTelegramViewport) {
-      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_HEIGHT_VAR);
-      document.documentElement.style.removeProperty(TELEGRAM_KEYBOARD_INSET_VAR);
-      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_OFFSET_VAR);
+      document.documentElement.style.removeProperty(
+        TELEGRAM_VIEWPORT_HEIGHT_VAR,
+      );
+      document.documentElement.style.removeProperty(
+        TELEGRAM_KEYBOARD_INSET_VAR,
+      );
+      document.documentElement.style.removeProperty(
+        TELEGRAM_VIEWPORT_OFFSET_VAR,
+      );
 
       return;
     }
@@ -88,8 +111,9 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
         0,
         window.innerHeight - viewportHeight - (visualViewport?.offsetTop ?? 0),
       );
-      const telegramWebApp = window.Telegram
-        ?.WebApp as TelegramWebAppWithInsets | undefined;
+      const telegramWebApp = window.Telegram?.WebApp as
+        | TelegramWebAppWithInsets
+        | undefined;
       const topInset = Math.max(
         TELEGRAM_FALLBACK_VIEWPORT_OFFSET,
         telegramWebApp?.contentSafeAreaInset?.top ??
@@ -119,7 +143,10 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
           activeElement instanceof HTMLInputElement ||
           activeElement instanceof HTMLTextAreaElement
         ) {
-          activeElement.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          activeElement.scrollIntoView({
+            block: "nearest",
+            behavior: "smooth",
+          });
         }
       });
     };
@@ -136,17 +163,21 @@ const AppWebViewport = ({ children }: PropsWithChildren) => {
       visualViewport?.removeEventListener("scroll", updateViewportVars);
       window.removeEventListener("resize", updateViewportVars);
       document.removeEventListener("focusin", handleFocusIn);
-      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_HEIGHT_VAR);
-      document.documentElement.style.removeProperty(TELEGRAM_KEYBOARD_INSET_VAR);
-      document.documentElement.style.removeProperty(TELEGRAM_VIEWPORT_OFFSET_VAR);
+      document.documentElement.style.removeProperty(
+        TELEGRAM_VIEWPORT_HEIGHT_VAR,
+      );
+      document.documentElement.style.removeProperty(
+        TELEGRAM_KEYBOARD_INSET_VAR,
+      );
+      document.documentElement.style.removeProperty(
+        TELEGRAM_VIEWPORT_OFFSET_VAR,
+      );
     };
   }, [shouldOffsetTelegramViewport]);
 
   return (
     <div
-      className={
-        shouldOffsetTelegramViewport ? TELEGRAM_VIEWPORT_CLASS : ""
-      }
+      className={shouldOffsetTelegramViewport ? TELEGRAM_VIEWPORT_CLASS : ""}
     >
       {children}
     </div>
