@@ -18,7 +18,6 @@
   .telegram-mobile-viewport-offset {
     transform: translateY(var(--telegram-mobile-viewport-offset));
     height: calc(100dvh - var(--telegram-mobile-viewport-offset));
-    margin-bottom: 120px;
   }
 
   .telegram-mobile-viewport {
@@ -56,7 +55,9 @@
 
   body.telegram-mobile-offset-active .RaLayout-root,
   body.telegram-mobile-offset-active .RaLayout-appFrame {
-    height: var(--telegram-viewport-height);
+    height: calc(
+      var(--telegram-viewport-height) - var(--telegram-mobile-viewport-offset)
+    );
     min-height: 0;
     overflow: hidden;
   }

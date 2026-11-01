@@ -15,7 +15,7 @@ import { USERS_FIELDS_LABELS } from "../const";
 import type { User } from "../model/user.types";
 
 import { UserFilter } from "./ui/userFilter/userFilter";
-import { CommonToolbar } from "@/features/commonToolbar";
+import { UserToolbar } from "./user-toolbar";
 
 export const UserList: React.FC = (props) => {
   const role = useAdminStore((state) => state.role);
@@ -26,7 +26,7 @@ export const UserList: React.FC = (props) => {
     <List
       {...props}
       filters={UserFilter}
-      actions={<CommonToolbar haveCreate haveFilters />}
+      actions={<UserToolbar />}
     >
       <DataTable bulkActionButtons={false}>
         <DataTable.Col
