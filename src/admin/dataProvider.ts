@@ -462,6 +462,7 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
             source.toRate === ""
               ? undefined
               : normalizeDecimalInput(source.toRate ?? source.rateToAmount),
+          updateMode: source.updateMode === "ABSOLUTE" ? "ABSOLUTE" : "PERCENT",
           receiveMethodId: source.receiveMethodId || undefined,
         };
       })

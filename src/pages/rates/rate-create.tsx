@@ -92,6 +92,15 @@ export const RateCreate = () => (
             label="Second currency amount"
             validate={required()}
           />
+          <SelectInput
+            source="updateMode"
+            label="Обновление диапазона"
+            choices={[
+              { id: "PERCENT", name: "В процентах" },
+              { id: "ABSOLUTE", name: "На значение (копейки)" },
+            ]}
+            defaultValue="PERCENT"
+          />
           <ReferenceInput
             source="receiveMethodId"
             reference="exchange-methods"

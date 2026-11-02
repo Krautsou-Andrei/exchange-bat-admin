@@ -74,6 +74,14 @@ export const RateEdit = () => (
             label="Second currency amount"
             validate={required()}
           />
+          <SelectInput
+            source="updateMode"
+            label="Обновление диапазона"
+            choices={[
+              { id: "PERCENT", name: "В процентах" },
+              { id: "ABSOLUTE", name: "На значение (копейки)" },
+            ]}
+          />
           <ReferenceInput
             source="receiveMethodId"
             reference="exchange-methods"
