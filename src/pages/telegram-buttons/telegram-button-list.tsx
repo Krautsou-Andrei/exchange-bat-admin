@@ -4,7 +4,10 @@ import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 import { CommonToolbar } from "@/features/commonToolbar";
 
-const filters = [<TextInput source="key" label="Key" key="key" />];
+const filters = [
+  <TextInput source="key" label="Key" key="key" />,
+  <TextInput source="search" label="Поиск по тексту" key="search" />,
+];
 
 export const TelegramButtonList = () => (
   <List filters={filters} perPage={25} actions={<CommonToolbar haveFilters />}>

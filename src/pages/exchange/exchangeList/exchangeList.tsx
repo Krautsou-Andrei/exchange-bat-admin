@@ -271,6 +271,7 @@ type ExchangeQuickReplyAction =
   | "THANKS"
   | "KYC"
   | "CANCEL"
+  | "COMPLETE_SILENTLY"
   | "FAREWELL_1"
   | "FAREWELL_2"
   | "FAREWELL_3";
@@ -280,6 +281,7 @@ const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "KYC") return "Ссылка на KYC отправлена";
   if (action === "WAIT_RECEIPT") return "Сообщение о квитанции отправлено";
   if (action === "CANCEL") return "Обмен отменён, пользователь уведомлён";
+  if (action === "COMPLETE_SILENTLY") return "Обмен завершён без уведомления клиента";
   if (action.startsWith("FAREWELL_")) return "Прощальное сообщение отправлено";
 
   return "Обмен отмечен завершенным";
@@ -290,6 +292,7 @@ const getQuickReplyErrorMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "KYC") return "Не удалось отправить ссылку на KYC";
   if (action === "WAIT_RECEIPT") return "Не удалось отправить сообщение о квитанции";
   if (action === "CANCEL") return "Не удалось отменить обмен";
+  if (action === "COMPLETE_SILENTLY") return "Не удалось завершить обмен";
   if (action.startsWith("FAREWELL_")) return "Не удалось отправить прощальное сообщение";
 
   return "Не удалось завершить обмен";
@@ -307,6 +310,11 @@ const QUICK_REPLY_BUTTONS: Array<{
   { action: "FAREWELL_1", label: "Прощание 1" },
   { action: "FAREWELL_2", label: "Прощание 2" },
   { action: "FAREWELL_3", label: "Прощание 3" },
+  {
+    action: "COMPLETE_SILENTLY",
+    label: "Завершить без уведомления",
+    color: "success",
+  },
   { action: "CANCEL", label: "Отменить обмен", color: "error" },
 ];
 
@@ -332,6 +340,13 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
     if (
       action === "CANCEL" &&
       !window.confirm("Отменить обмен и уведомить пользователя?")
+    ) {
+      return;
+    }
+
+    if (
+      action === "COMPLETE_SILENTLY" &&
+      !window.confirm("Завершить обмен без уведомления клиента?")
     ) {
       return;
     }

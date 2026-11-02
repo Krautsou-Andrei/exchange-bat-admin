@@ -610,6 +610,7 @@ export const dataProvider = {
             page: Number(page),
             limit: Number(perPage),
             key: params.filter?.key,
+            search: params.filter?.search,
           },
         });
       } else {
