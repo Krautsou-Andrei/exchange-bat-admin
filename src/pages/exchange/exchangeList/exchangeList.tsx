@@ -23,8 +23,8 @@ import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
 import { EXCHANGE_FIELDS_LABELS, formatExchangeStatus } from "../const";
 
-import { ExchangeFilter } from "./ui/exchange-filter";
 import { ExchangeToolbar } from "./exchange-toolbar";
+import { ExchangeFilter } from "./ui/exchange-filter";
 
 type ExchangeListRecord = {
   id: string;
@@ -47,11 +47,7 @@ type ExchangeListRecord = {
 
 export const ExchangeList: FC = ({ ...props }) => {
   return (
-    <List
-      {...props}
-      filters={ExchangeFilter}
-      actions={<ExchangeToolbar />}
-    >
+    <List {...props} filters={ExchangeFilter} actions={<ExchangeToolbar />}>
       <DataTable bulkActionButtons={false}>
         <DataTable.Col source="id" disableSort />
         <DataTable.Col
@@ -163,6 +159,10 @@ type SendQrButtonProps = {
   record: ExchangeListRecord;
 };
 
+const stopEventPropagation = (event: { stopPropagation?: () => void }) => {
+  event.stopPropagation?.();
+};
+
 const ExchangeActionsButton = ({ record }: SendQrButtonProps) => {
   const [open, setOpen] = useState(false);
   const isCompleted =
@@ -190,7 +190,17 @@ const ExchangeActionsButton = ({ record }: SendQrButtonProps) => {
       >
         Действия
       </Button>
-      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs">
+      <Dialog
+        open={open}
+        onClose={(event) => {
+          stopEventPropagation(event);
+          setOpen(false);
+        }}
+        onClick={(event) => event.stopPropagation()}
+        onMouseDown={(event) => event.stopPropagation()}
+        fullWidth
+        maxWidth="xs"
+      >
         <DialogTitle>Действия с обменом</DialogTitle>
         <DialogContent dividers>
           <div className="flex flex-col gap-2">
@@ -321,7 +331,8 @@ const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "KYC") return "Ссылка на KYC отправлена";
   if (action === "WAIT_RECEIPT") return "Сообщение о квитанции отправлено";
   if (action === "CANCEL") return "Обмен отменён, пользователь уведомлён";
-  if (action === "COMPLETE_SILENTLY") return "Обмен завершён без уведомления клиента";
+  if (action === "COMPLETE_SILENTLY")
+    return "Обмен завершён без уведомления клиента";
   if (action.startsWith("FAREWELL_")) return "Прощальное сообщение отправлено";
 
   return "Обмен отмечен завершенным";
@@ -330,10 +341,12 @@ const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
 const getQuickReplyErrorMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "HELLO") return "Не удалось отправить сообщение оператора";
   if (action === "KYC") return "Не удалось отправить ссылку на KYC";
-  if (action === "WAIT_RECEIPT") return "Не удалось отправить сообщение о квитанции";
+  if (action === "WAIT_RECEIPT")
+    return "Не удалось отправить сообщение о квитанции";
   if (action === "CANCEL") return "Не удалось отменить обмен";
   if (action === "COMPLETE_SILENTLY") return "Не удалось завершить обмен";
-  if (action.startsWith("FAREWELL_")) return "Не удалось отправить прощальное сообщение";
+  if (action.startsWith("FAREWELL_"))
+    return "Не удалось отправить прощальное сообщение";
 
   return "Не удалось завершить обмен";
 };
