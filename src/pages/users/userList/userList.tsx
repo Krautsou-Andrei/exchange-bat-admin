@@ -1,4 +1,4 @@
-import { CircularProgress, Switch } from "@mui/material";
+import { Button, CircularProgress, Switch } from "@mui/material";
 import React, { type MouseEvent, useState } from "react";
 import { DataTable, List, useNotify, useRefresh } from "react-admin";
 
@@ -8,26 +8,22 @@ import apiInstance from "@/api/axiosInstance";
 
 import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 
-import { useAdminStore } from "@/entities/admin/model/store/admin.store";
-import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
-
 import { USERS_FIELDS_LABELS } from "../const";
 import type { User } from "../model/user.types";
 
 import { UserFilter } from "./ui/userFilter/userFilter";
 import { UserToolbar } from "./user-toolbar";
+import { useAdminStore } from "@/entities/admin/model/store/admin.store";
+import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
 
 export const UserList: React.FC = (props) => {
   const role = useAdminStore((state) => state.role);
   const canEditUsers =
     role === ADMIN_ROLES.ADMIN || role === ADMIN_ROLES.SUPER_ADMIN;
+  const canManageResources = canEditUsers;
 
   return (
-    <List
-      {...props}
-      filters={UserFilter}
-      actions={<UserToolbar />}
-    >
+    <List {...props} filters={UserFilter} actions={<UserToolbar />}>
       <DataTable bulkActionButtons={false}>
         <DataTable.Col
           source="id"
@@ -92,6 +88,13 @@ export const UserList: React.FC = (props) => {
           label={USERS_FIELDS_LABELS.DIDIT_STATUS}
           disableSort
         />
+        {canManageResources && (
+          <DataTable.Col
+            label="KYC"
+            render={(record: User) => <DiditExportButton record={record} />}
+            disableSort
+          />
+        )}
         <DataTable.Col
           source="balance"
           label={USERS_FIELDS_LABELS.BALANCE}
@@ -140,6 +143,47 @@ export const UserList: React.FC = (props) => {
 
 type VerificationSwitchProps = {
   record: User;
+};
+
+const DiditExportButton = ({ record }: { record: User }) => {
+  const notify = useNotify();
+  const [isExporting, setIsExporting] = useState(false);
+
+  if (record.startVerify !== "SUCCESS") {
+    return null;
+  }
+
+  const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+
+    try {
+      setIsExporting(true);
+      await apiInstance.post(`/admin/didit/users/${record.id}/export`);
+      notify("KYC обновлён и отправлен в канал", { type: "success" });
+    } catch (error) {
+      notify(
+        error instanceof Error ? error.message : "Не удалось выгрузить KYC",
+        { type: "error" },
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      disabled={isExporting}
+      onClick={handleClick}
+    >
+      {isExporting ? (
+        <CircularProgress color="inherit" size={16} />
+      ) : (
+        "Выгрузить KYC"
+      )}
+    </Button>
+  );
 };
 
 const VerificationSwitch = ({ record }: VerificationSwitchProps) => {

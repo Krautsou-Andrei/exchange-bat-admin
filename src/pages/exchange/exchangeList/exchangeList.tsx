@@ -1,6 +1,13 @@
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import SendIcon from "@mui/icons-material/Send";
-import { Button, CircularProgress } from "@mui/material";
+import {
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@mui/material";
 import type { FC, MouseEvent } from "react";
 import { useState } from "react";
 import { DataTable, List } from "react-admin";
@@ -17,7 +24,7 @@ import { AdminEditButton } from "@/shared/ui/admin-edit-button";
 import { EXCHANGE_FIELDS_LABELS, formatExchangeStatus } from "../const";
 
 import { ExchangeFilter } from "./ui/exchange-filter";
-import { CommonToolbar } from "@/features/commonToolbar";
+import { ExchangeToolbar } from "./exchange-toolbar";
 
 type ExchangeListRecord = {
   id: string;
@@ -43,7 +50,7 @@ export const ExchangeList: FC = ({ ...props }) => {
     <List
       {...props}
       filters={ExchangeFilter}
-      actions={<CommonToolbar haveCreate haveFilters />}
+      actions={<ExchangeToolbar />}
     >
       <DataTable bulkActionButtons={false}>
         <DataTable.Col source="id" disableSort />
@@ -107,16 +114,9 @@ export const ExchangeList: FC = ({ ...props }) => {
           disableSort
         />
         <DataTable.Col
-          label="QR"
-          render={(record: ExchangeListRecord) => (
-            <SendQrButton record={record} />
-          )}
-          disableSort
-        />
-        <DataTable.Col
           label="Действия"
           render={(record: ExchangeListRecord) => (
-            <ExchangeQuickReplyButtons record={record} />
+            <ExchangeActionsButton record={record} />
           )}
           disableSort
         />
@@ -161,6 +161,46 @@ const formatDateTime = (value?: string) => {
 
 type SendQrButtonProps = {
   record: ExchangeListRecord;
+};
+
+const ExchangeActionsButton = ({ record }: SendQrButtonProps) => {
+  const [open, setOpen] = useState(false);
+  const isCompleted =
+    ["OK", "CANCELED"].includes(record.statusExchange ?? "") ||
+    ["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
+  const canSendQr =
+    record.fromCurrency === "RUB" &&
+    !["OK", "CANCELED"].includes(record.statusExchange ?? "") &&
+    !["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
+
+  if (isCompleted) {
+    return null;
+  }
+
+  return (
+    <>
+      <Button
+        size="small"
+        variant="outlined"
+        startIcon={<MoreVertIcon />}
+        onClick={(event) => {
+          event.stopPropagation();
+          setOpen(true);
+        }}
+      >
+        Действия
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Действия с обменом</DialogTitle>
+        <DialogContent dividers>
+          <div className="flex flex-col gap-2">
+            {canSendQr ? <SendQrButton record={record} /> : null}
+            <ExchangeQuickReplyButtons record={record} />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 };
 
 const CopyExchangeButton = ({ record }: SendQrButtonProps) => {

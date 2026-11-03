@@ -161,13 +161,13 @@ export const ConfigPage: FC = () => {
 
       if (result.failed) {
         notify(
-          `Didit выгружен частично: ${result.exported}/${result.total}. Ошибок: ${result.failed}`,
+          `Didit синхронизирован частично: ${result.exported}/${result.total}. Ошибок: ${result.failed}`,
           { type: "warning" },
         );
         return;
       }
 
-      notify(`Didit выгружен: ${result.exported}/${result.total}`, {
+      notify(`Didit синхронизирован: ${result.exported}/${result.total}`, {
         type: "success",
       });
     } catch (error) {
@@ -206,7 +206,7 @@ export const ConfigPage: FC = () => {
           onClick={handleExportDidit}
           sx={{ width: { xs: "100%", sm: "auto" } }}
         >
-          выгрузить Didit KYC
+          синхронизировать Didit KYC
         </MuiButton>
       </Box>
       <SimpleForm

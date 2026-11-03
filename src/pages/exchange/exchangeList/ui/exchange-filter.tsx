@@ -1,6 +1,10 @@
 import { SelectInput, TextInput } from "react-admin";
 
-import { EXCHANGE_FIELDS_LABELS, TYPE_EXCHANGE } from "../../const";
+import {
+  EXCHANGE_FIELDS_LABELS,
+  STATUS_EXCHANGE,
+  TYPE_EXCHANGE,
+} from "../../const";
 
 export const ExchangeFilter = [
   <TextInput source="id" label="id" key="id" />,
@@ -22,4 +26,10 @@ export const ExchangeFilter = [
     key="username"
   />,
   <TextInput source="phone" label={EXCHANGE_FIELDS_LABELS.PHONE} key="phone" />,
+  <SelectInput
+    source="statusExchange"
+    choices={STATUS_EXCHANGE}
+    label={EXCHANGE_FIELDS_LABELS.STATUS}
+    key="statusExchange"
+  />,
 ];
