@@ -63,6 +63,11 @@ import {
   ExternalPaymentPartnerList,
 } from "@/pages/external-payment-partners";
 import {
+  QrExchangeWalletCreate,
+  QrExchangeWalletEdit,
+  QrExchangeWalletList,
+} from "@/pages/qr-exchange-wallets";
+import {
   TelegramButtonEdit,
   TelegramButtonList,
 } from "@/pages/telegram-buttons";
@@ -257,6 +262,14 @@ const App = () => {
             edit={ExchangeApiAccountEdit}
             create={ExchangeApiAccountCreate}
             options={{ label: "API бирж" }}
+            icon={AccountBalanceWalletIcon}
+          />
+          <Resource
+            name="qr-exchange-wallets"
+            list={QrExchangeWalletList}
+            edit={QrExchangeWalletEdit}
+            create={QrExchangeWalletCreate}
+            options={{ label: "Кошельки бирж QR" }}
             icon={AccountBalanceWalletIcon}
           />
           <Resource
