@@ -1,7 +1,8 @@
+import { Typography } from "@mui/material";
 import {
+  ArrayInput,
   AutocompleteArrayInput,
   AutocompleteInput,
-  ArrayInput,
   BooleanInput,
   FormDataConsumer,
   ReferenceArrayInput,
@@ -12,7 +13,6 @@ import {
   TextInput,
   required,
 } from "react-admin";
-import { Typography } from "@mui/material";
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
@@ -77,18 +77,23 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
           <ReferenceInput
             source="multiflowKycUserId"
             reference="users"
-            label="Пользователь Didit для MultiFlow (QR-бот)"
+            label="Пользователь Didit для MultiFlow и 2can (QR-бот)"
             perPage={25}
           >
             <AutocompleteInput
               optionText={(record) =>
-                [record.username ? `@${record.username}` : undefined, record.firstName, record.lastName, record.telegramId]
+                [
+                  record.username ? `@${record.username}` : undefined,
+                  record.firstName,
+                  record.lastName,
+                  record.telegramId,
+                ]
                   .filter(Boolean)
                   .join(" — ") || record.id
               }
               filterToQuery={(searchText) => ({ search: searchText })}
               debounce={300}
-              helperText="Обязателен при выборе MultiFlow. Это User ID с успешно пройденным Didit KYC, а не админ/сотрудник, который создаёт ордер."
+              helperText="Обязателен, когда для администратора выбран MultiFlow или 2can. Это User ID с успешно пройденным Didit KYC, а не админ или сотрудник, который создаёт ордер."
               fullWidth
             />
           </ReferenceInput>
