@@ -26,6 +26,7 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       label="Функционал бота"
       choices={[
         { id: "EXCHANGE_QR", name: "Создание QR для обмена" },
+        { id: "OFFLINE_CASH", name: "Офлайн-касса" },
         { id: "EXCHANGE_BALANCES", name: "Проверка балансов бирж" },
         { id: "P2P_OPEN_ORDERS", name: "Мониторинг P2P-ордеров" },
         { id: "THAI_NAMES", name: "Генератор тайских имён" },
@@ -70,7 +71,18 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
       validate={required()}
       fullWidth
     />
-    <TextInput source="adminChatId" label="TELEGRAM_ADMIN_CHAT_ID" fullWidth />
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData?.functionality !== "OFFLINE_CASH" ? (
+          <TextInput
+            source="adminChatId"
+            label="Чат администраторов"
+            helperText="Для QR-бота это супергруппа с включёнными темами. Для офлайн-кассы канал документов настраивается отдельно."
+            fullWidth
+          />
+        ) : null
+      }
+    </FormDataConsumer>
     <FormDataConsumer>
       {({ formData }) =>
         formData?.functionality === "EXCHANGE_QR" ? (
@@ -100,17 +112,26 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
         ) : null
       }
     </FormDataConsumer>
-    <TextInput
-      source="appUrl"
-      label="APP_URL"
-      helperText="Не требуется для бота проверки балансов."
-      fullWidth
-    />
-    <TextInput
-      source="telegramChannelApp"
-      label="TELEGRAM_CHANEL_APP"
-      fullWidth
-    />
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData?.functionality !== "OFFLINE_CASH" ? (
+          <>
+            <TextInput
+              source="appUrl"
+              label="Адрес приложения"
+              helperText="Ссылка на mini app. Для офлайн-кассы не используется."
+              fullWidth
+            />
+            <TextInput
+              source="telegramChannelApp"
+              label="Публичный Telegram-канал"
+              helperText="Ссылка на публичный канал, выводимая в сообщениях обычного бота."
+              fullWidth
+            />
+          </>
+        ) : null
+      }
+    </FormDataConsumer>
     <FormDataConsumer>
       {({ formData }) =>
         ["EXCHANGE_QR", "CHANNEL_POSTING"].includes(

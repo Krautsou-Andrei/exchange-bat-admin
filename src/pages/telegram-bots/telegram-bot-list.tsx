@@ -21,6 +21,9 @@ export const TelegramBotList = () => (
           if (record.functionality === "EXCHANGE_BALANCES") {
             return "Проверка балансов бирж";
           }
+          if (record.functionality === "OFFLINE_CASH") {
+            return "Офлайн-касса";
+          }
           if (record.functionality === "P2P_OPEN_ORDERS") {
             return "Мониторинг P2P-ордеров";
           }
@@ -35,7 +38,7 @@ export const TelegramBotList = () => (
       />
       <TextField source="botUsername" label="Username" />
       <TextField source="appUrl" label="Приложение" />
-      <TextField source="adminChatId" label="Admin chat" />
+      <TextField source="adminChatId" label="Чат администраторов" />
       <BooleanField source="isActive" label="Активен" />
       <AdminEditButton />
     </Datagrid>

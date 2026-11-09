@@ -1,16 +1,17 @@
+import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import ApiIcon from "@mui/icons-material/Api";
 // import CellTowerIcon from "@mui/icons-material/CellTower";
 import CreditCardIcon from "@mui/icons-material/CreditCard";
 import CurrencyExchangeIcon from "@mui/icons-material/CurrencyExchange";
+import GroupsIcon from "@mui/icons-material/Groups";
 import MessageIcon from "@mui/icons-material/Message";
 import PaymentIcon from "@mui/icons-material/Payment";
 import PersonIcon from "@mui/icons-material/Person";
+import PointOfSaleIcon from "@mui/icons-material/PointOfSale";
 import SettingsIcon from "@mui/icons-material/Settings";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
-import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import StorefrontIcon from "@mui/icons-material/Storefront";
-import GroupsIcon from "@mui/icons-material/Groups";
-import ApiIcon from "@mui/icons-material/Api";
 import {
   Admin,
   CustomRoutes,
@@ -26,6 +27,11 @@ import { AdminEdit } from "@/pages/admin/adminEdit/adminEdit";
 import { AdminList } from "@/pages/admin/adminList/adminList";
 import { ConfigPage } from "@/pages/config/configPage";
 import {
+  ExchangeApiAccountCreate,
+  ExchangeApiAccountEdit,
+  ExchangeApiAccountList,
+} from "@/pages/exchange-api-accounts";
+import {
   ExchangeMethodCreate,
   ExchangeMethodEdit,
   ExchangeMethodList,
@@ -34,28 +40,6 @@ import { ExchangeCreate } from "@/pages/exchange/exchangeCreate/exchangeCreate";
 import { ExchangeEdit } from "@/pages/exchange/exchangeEdit/exchangeEdit";
 import { ExchangeList } from "@/pages/exchange/exchangeList/exchangeList";
 import { ExchangeShow } from "@/pages/exchange/exchangeShow/exchangeShow";
-import { OfficeCreate, OfficeEdit, OfficeList } from "@/pages/offices";
-import { RateCreate, RateEdit, RateList } from "@/pages/rates";
-import {
-  TelegramBotCreate,
-  TelegramBotEdit,
-  TelegramBotList,
-} from "@/pages/telegram-bots";
-import {
-  QrBotStaffCreate,
-  QrBotStaffEdit,
-  QrBotStaffList,
-} from "@/pages/qr-bot-staff";
-import {
-  ExchangeApiAccountCreate,
-  ExchangeApiAccountEdit,
-  ExchangeApiAccountList,
-} from "@/pages/exchange-api-accounts";
-import {
-  ExternalPaymentServiceCreate,
-  ExternalPaymentServiceEdit,
-  ExternalPaymentServiceList,
-} from "@/pages/external-payment-services";
 import { ExternalPaymentInvoiceList } from "@/pages/external-payment-invoices";
 import {
   ExternalPaymentPartnerCreate,
@@ -63,10 +47,38 @@ import {
   ExternalPaymentPartnerList,
 } from "@/pages/external-payment-partners";
 import {
+  ExternalPaymentServiceCreate,
+  ExternalPaymentServiceEdit,
+  ExternalPaymentServiceList,
+} from "@/pages/external-payment-services";
+import { OfficeCreate, OfficeEdit, OfficeList } from "@/pages/offices";
+import {
+  OfflineCashDeskCreate,
+  OfflineCashDeskEdit,
+  OfflineCashDeskList,
+  OfflineCashExchangeList,
+  OfflineCashMovementList,
+  OfflineCashSettingsEdit,
+  OfflineCashSettingsList,
+  OfflineCashierCreate,
+  OfflineCashierList,
+} from "@/pages/offline-cash";
+import {
+  QrBotStaffCreate,
+  QrBotStaffEdit,
+  QrBotStaffList,
+} from "@/pages/qr-bot-staff";
+import {
   QrExchangeWalletCreate,
   QrExchangeWalletEdit,
   QrExchangeWalletList,
 } from "@/pages/qr-exchange-wallets";
+import { RateCreate, RateEdit, RateList } from "@/pages/rates";
+import {
+  TelegramBotCreate,
+  TelegramBotEdit,
+  TelegramBotList,
+} from "@/pages/telegram-bots";
 import {
   TelegramButtonEdit,
   TelegramButtonList,
@@ -187,6 +199,33 @@ const App = () => {
             options={{ label: "QR менеджеры" }}
             icon={GroupsIcon}
           />
+          <Resource
+            name="offline-cash-desks"
+            list={OfflineCashDeskList}
+            edit={OfflineCashDeskEdit}
+            create={OfflineCashDeskCreate}
+            options={{ label: "Офлайн-кассы" }}
+            icon={PointOfSaleIcon}
+          />
+          <Resource
+            name="offline-cash-cashiers"
+            list={OfflineCashierList}
+            create={OfflineCashierCreate}
+            options={{ label: "Кассиры офлайн-касс" }}
+            icon={GroupsIcon}
+          />
+          <Resource
+            name="offline-cash-movements"
+            list={OfflineCashMovementList}
+            options={{ label: "Движения офлайн-касс" }}
+            icon={CurrencyExchangeIcon}
+          />
+          <Resource
+            name="offline-cash-exchanges"
+            list={OfflineCashExchangeList}
+            options={{ label: "Офлайн-обмены" }}
+            icon={CurrencyExchangeIcon}
+          />
         </>
       )}
 
@@ -287,6 +326,13 @@ const App = () => {
             create={ExternalPaymentPartnerCreate}
             options={{ label: "Партнёры платежей" }}
             icon={GroupsIcon}
+          />
+          <Resource
+            name="offline-cash-settings"
+            list={OfflineCashSettingsList}
+            edit={OfflineCashSettingsEdit}
+            options={{ label: "Настройки офлайн-ботов" }}
+            icon={SettingsIcon}
           />
           <Resource
             name="external-payment-invoices"

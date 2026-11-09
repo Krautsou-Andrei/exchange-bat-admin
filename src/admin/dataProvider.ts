@@ -278,13 +278,13 @@ const sanitizeExternalPaymentServicePayload = (
       ? "MULTIFLOW"
       : data.rubPaymentProvider === "TWO_CAN"
         ? "TWO_CAN"
-      : data.rubPaymentProvider === "ARBIPAY"
-        ? "ARBIPAY"
-      : data.rubPaymentProvider === "RAPIRA"
-        ? "RAPIRA"
-        : data.rubPaymentRateSource === "RAPIRA"
-          ? "RAPIRA"
-          : "CBR",
+        : data.rubPaymentProvider === "ARBIPAY"
+          ? "ARBIPAY"
+          : data.rubPaymentProvider === "RAPIRA"
+            ? "RAPIRA"
+            : data.rubPaymentRateSource === "RAPIRA"
+              ? "RAPIRA"
+              : "CBR",
   multiflowKycUserId: data.multiflowKycUserId || undefined,
   isActive: Boolean(data.isActive),
 });
@@ -322,10 +322,16 @@ const sanitizeTelegramBotPayload = (data: Record<string, unknown>) => ({
     : [],
   ...(data.botToken ? { botToken: data.botToken } : {}),
   botUsername: data.botUsername,
-  adminChatId: data.adminChatId || undefined,
+  adminChatId:
+    data.functionality === "OFFLINE_CASH"
+      ? undefined
+      : data.adminChatId || undefined,
   multiflowKycUserId: data.multiflowKycUserId || undefined,
-  appUrl: data.appUrl,
-  telegramChannelApp: data.telegramChannelApp || undefined,
+  appUrl: data.functionality === "OFFLINE_CASH" ? undefined : data.appUrl,
+  telegramChannelApp:
+    data.functionality === "OFFLINE_CASH"
+      ? undefined
+      : data.telegramChannelApp || undefined,
   p2pExchangeAccountIds: Array.isArray(data.p2pExchangeAccountIds)
     ? data.p2pExchangeAccountIds
     : [],
@@ -372,7 +378,9 @@ const sanitizeQrBotStaffPayload = (data: Record<string, unknown>) => ({
   minRatePercent: Number(data.minRatePercent || 0),
   hasAccess: Boolean(data.hasAccess),
   createdByAdminId:
-    data.createdByAdminId === undefined ? undefined : data.createdByAdminId || null,
+    data.createdByAdminId === undefined
+      ? undefined
+      : data.createdByAdminId || null,
   parentStaffId:
     data.parentStaffId === undefined ? undefined : data.parentStaffId || null,
 });
@@ -428,6 +436,18 @@ const createTelegramPostFormData = (data: Record<string, unknown>) => {
 const normalizeDecimalInput = (value: unknown) =>
   typeof value === "string" ? value.trim().replace(",", ".") : value;
 
+const offlineCashResourcePath = (resource: string) => {
+  const paths: Record<string, string> = {
+    "offline-cash-desks": "offline-cash/desks",
+    "offline-cash-cashiers": "offline-cash/cashiers",
+    "offline-cash-movements": "offline-cash/movements",
+    "offline-cash-exchanges": "offline-cash/exchanges",
+    "offline-cash-settings": "offline-cash/settings",
+  };
+
+  return paths[resource] || resource;
+};
+
 const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   fromCountry: data.fromCountry,
   fromCurrency: data.fromCurrency,
@@ -441,6 +461,16 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   rounded: Boolean(data.rounded),
   showInQrBot: Boolean(data.showInQrBot),
   hiddenInMiniApp: Boolean(data.hiddenInMiniApp),
+  offlineCashEnabled: Boolean(data.offlineCashEnabled),
+  offlineCashSuspended: Boolean(data.offlineCashSuspended),
+  offlineRoundingFromStep:
+    data.offlineRoundingFromStep === ""
+      ? undefined
+      : data.offlineRoundingFromStep,
+  offlineRoundingToStep:
+    data.offlineRoundingToStep === "" ? undefined : data.offlineRoundingToStep,
+  offlineCostRate:
+    data.offlineCostRate === "" ? null : data.offlineCostRate,
   roundingStep: data.roundingStep === "" ? undefined : data.roundingStep,
   exchangeMinAmount:
     data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,
@@ -467,6 +497,45 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
         };
       })
     : [],
+});
+
+const sanitizeOfflineCashDeskPayload = (
+  data: Record<string, unknown>,
+  isCreate: boolean,
+) => ({
+  ...(isCreate ? { botId: data.botId } : {}),
+  title: data.title,
+  assignedCashierId: data.assignedCashierId || null,
+  isActive: Boolean(data.isActive),
+  isStopped: Boolean(data.isStopped),
+  stoppedReason: data.stoppedReason || null,
+  ...(isCreate
+    ? {
+        currencies: Array.isArray(data.currencies)
+          ? data.currencies.filter(
+              (currency) => typeof currency === "string" && currency.trim(),
+            )
+          : [],
+      }
+    : {}),
+});
+
+const sanitizeOfflineCashSettingsPayload = (data: Record<string, unknown>) => ({
+  adminChatId: data.adminChatId || null,
+  documentChatId: data.documentChatId || null,
+  ...(data.diditApiKey ? { diditApiKey: data.diditApiKey } : {}),
+  ...(data.diditWebhookSecret
+    ? { diditWebhookSecret: data.diditWebhookSecret }
+    : {}),
+  diditWorkflowId: data.diditWorkflowId || null,
+  diditApplicationId: data.diditApplicationId || null,
+  diditKycValidityDays: data.diditKycValidityDays ?? 0,
+  ...(data.driveCredentials ? { driveCredentials: data.driveCredentials } : {}),
+  driveSharedDriveId: data.driveSharedDriveId || null,
+  driveFolderId: data.driveFolderId || null,
+  driveExportEnabled: Boolean(data.driveExportEnabled),
+  taxPercent: data.taxPercent ?? 0,
+  reportCurrency: data.reportCurrency || null,
 });
 
 const sanitizeExchangeMethodPayload = (
@@ -581,6 +650,7 @@ export const dataProvider = {
             username: params.filter?.username,
             phone: params.filter?.phone,
             type: params.filter?.type,
+            statusExchange: params.filter?.statusExchange,
           },
         });
       } else if (resource === "payout") {
@@ -614,13 +684,16 @@ export const dataProvider = {
           },
         });
       } else {
-        response = await apiInstance.get(`/admin/${resource}`, {
-          params: {
-            page: Number(page),
-            limit: Number(perPage),
-            ...params.filter,
+        response = await apiInstance.get(
+          `/admin/${offlineCashResourcePath(resource)}`,
+          {
+            params: {
+              page: Number(page),
+              limit: Number(perPage),
+              ...params.filter,
+            },
           },
-        });
+        );
       }
 
       const data = getResponseList(response.data).map((record) =>
@@ -655,7 +728,9 @@ export const dataProvider = {
       } else if (resource === "balance") {
         response = await apiInstance.get(`/admin/${resource}`);
       } else {
-        response = await apiInstance.get(`admin/${resource}/${params.id}`);
+        response = await apiInstance.get(
+          `admin/${offlineCashResourcePath(resource)}/${params.id}`,
+        );
       }
 
       return { data: normalizeResourceRecord(resource, response.data) };
@@ -694,10 +769,16 @@ export const dataProvider = {
                           ? sanitizeExternalPaymentServicePayload(data)
                           : resource === "external-payment-partners"
                             ? sanitizeExternalPaymentPartnerPayload(data)
-                          : data;
+                            : resource === "offline-cash-desks"
+                              ? sanitizeOfflineCashDeskPayload(data, false)
+                              : resource === "offline-cash-settings"
+                                ? sanitizeOfflineCashSettingsPayload(data)
+                                : data;
 
       const url =
-        resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
+        resource === "admin"
+          ? `/admin/${id}`
+          : `/admin/${offlineCashResourcePath(resource)}/${id}`;
       const response = await apiInstance.put(url, payload);
 
       return { data: normalizeResourceRecord(resource, response.data) };
@@ -724,11 +805,13 @@ export const dataProvider = {
                         ? sanitizeExternalPaymentServicePayload(params.data)
                         : resource === "external-payment-partners"
                           ? sanitizeExternalPaymentPartnerPayload(params.data)
-                        : params.data;
+                          : resource === "offline-cash-desks"
+                            ? sanitizeOfflineCashDeskPayload(params.data, true)
+                            : params.data;
       const url =
         resource === "admin"
           ? "/admin"
-          : `/admin/${params.data.url ? params.data.url : resource}`;
+          : `/admin/${params.data.url ? params.data.url : offlineCashResourcePath(resource)}`;
       const response = await apiInstance.post(url, data);
 
       return { data: normalizeResourceRecord(resource, response.data) };
@@ -786,13 +869,17 @@ export const dataProvider = {
       if (
         resource === "telegram-bots" ||
         resource === "qr-bot-staff" ||
+        resource === "offline-cash-cashiers" ||
         resource === "exchange-api-accounts" ||
         resource === "external-payment-services" ||
         resource === "external-payment-partners"
       ) {
-        const response = await apiInstance.get(`/admin/${resource}`, {
-          params: { limit: 1000 },
-        });
+        const response = await apiInstance.get(
+          `/admin/${offlineCashResourcePath(resource)}`,
+          {
+            params: { limit: 1000 },
+          },
+        );
         const data = getResponseList(response.data)
           .map((record) => normalizeResourceRecord(resource, record))
           .filter((record) => ids.includes(record.id));
@@ -839,7 +926,9 @@ export const dataProvider = {
 
       const { id } = params;
       const url =
-        resource === "admin" ? `/admin/${id}` : `/admin/${resource}/${id}`;
+        resource === "admin"
+          ? `/admin/${id}`
+          : `/admin/${offlineCashResourcePath(resource)}/${id}`;
       const response = await apiInstance.delete(url);
 
       return { data: normalizeResourceRecord(resource, response.data) };

@@ -25,6 +25,11 @@ export const RateCreate = () => (
         showInQrBot: false,
         hiddenInMiniApp: false,
         roundingStep: 100,
+        offlineCashEnabled: false,
+        offlineCashSuspended: false,
+        offlineRoundingFromStep: 0,
+        offlineRoundingToStep: 0,
+        offlineCostRate: undefined,
       }}
     >
       <TextInput
@@ -77,6 +82,33 @@ export const RateCreate = () => (
         label="Rounding step"
         defaultValue={100}
         min={1}
+      />
+      <BooleanInput
+        source="offlineCashEnabled"
+        label="Доступна для офлайн-кассы"
+      />
+      <BooleanInput
+        source="offlineCashSuspended"
+        label="Временно остановить обмен в офлайн-кассе"
+      />
+      <NumberInput
+        source="offlineRoundingFromStep"
+        label="Офлайн: шаг округления первой валюты"
+        min={0}
+        helperText="0 — округление для этой стороны не применяется"
+      />
+      <NumberInput
+        source="offlineRoundingToStep"
+        label="Офлайн: шаг округления второй валюты"
+        min={0}
+        helperText="0 — округление для этой стороны не применяется"
+      />
+      <NumberInput
+        source="offlineCostRate"
+        label="Себестоимость для офлайн-кассы"
+        helperText="Используется только для отчётности по завершённым офлайн-сделкам."
+        min={0}
+        fullWidth
       />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>

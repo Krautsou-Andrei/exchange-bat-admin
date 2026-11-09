@@ -60,6 +60,33 @@ export const RateEdit = () => (
         label="Hide this direction in mini app"
       />
       <NumberInput source="roundingStep" label="Rounding step" min={1} />
+      <BooleanInput
+        source="offlineCashEnabled"
+        label="Доступна для офлайн-кассы"
+      />
+      <BooleanInput
+        source="offlineCashSuspended"
+        label="Временно остановить обмен в офлайн-кассе"
+      />
+      <NumberInput
+        source="offlineRoundingFromStep"
+        label="Офлайн: шаг округления первой валюты"
+        min={0}
+        helperText="0 — округление для этой стороны не применяется"
+      />
+      <NumberInput
+        source="offlineRoundingToStep"
+        label="Офлайн: шаг округления второй валюты"
+        min={0}
+        helperText="0 — округление для этой стороны не применяется"
+      />
+      <NumberInput
+        source="offlineCostRate"
+        label="Себестоимость для офлайн-кассы"
+        helperText="Используется только для отчётности по завершённым офлайн-сделкам."
+        min={0}
+        fullWidth
+      />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />

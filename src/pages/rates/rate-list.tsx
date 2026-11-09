@@ -17,11 +17,7 @@ const filters = [
 ];
 
 export const RateList = () => (
-  <List
-    filters={filters}
-    perPage={25}
-    actions={<RatesExcelToolbar />}
-  >
+  <List filters={filters} perPage={25} actions={<RatesExcelToolbar />}>
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="id" label="ID" />
       <TextField source="fromCountry" label="From country" />
@@ -38,6 +34,8 @@ export const RateList = () => (
       <TextField source="exchangeMinAmount" label="Min exchange" />
       <BooleanField source="showInQrBot" label="QR bot" />
       <BooleanField source="hiddenInMiniApp" label="Hidden mini app" />
+      <BooleanField source="offlineCashEnabled" label="Офлайн-касса" />
+      <BooleanField source="offlineCashSuspended" label="Оффлайн остановлен" />
       <FunctionField
         label="Ranges"
         render={(record) =>
