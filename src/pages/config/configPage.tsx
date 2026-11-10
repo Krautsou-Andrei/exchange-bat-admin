@@ -486,6 +486,7 @@ export const ConfigPage: FC = () => {
             { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
             { id: "TWO_CAN", name: "2can / SBP RUB" },
             { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
+            { id: "DOVERKAPAY", name: "DoverkaPay / SBP RUB" },
           ]}
           fullWidth
         />
@@ -499,6 +500,7 @@ export const ConfigPage: FC = () => {
             { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
             { id: "TWO_CAN", name: "2can / SBP RUB" },
             { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
+            { id: "DOVERKAPAY", name: "DoverkaPay / SBP RUB" },
           ]}
           fullWidth
         />

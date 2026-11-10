@@ -274,7 +274,9 @@ const sanitizeExternalPaymentServicePayload = (
   rubPaymentRateSource:
     data.rubPaymentRateSource === "RAPIRA" ? "RAPIRA" : "CBR",
   rubPaymentProvider:
-    data.rubPaymentProvider === "MULTIFLOW"
+    data.rubPaymentProvider === "DOVERKAPAY"
+      ? "DOVERKAPAY"
+      : data.rubPaymentProvider === "MULTIFLOW"
       ? "MULTIFLOW"
       : data.rubPaymentProvider === "TWO_CAN"
         ? "TWO_CAN"

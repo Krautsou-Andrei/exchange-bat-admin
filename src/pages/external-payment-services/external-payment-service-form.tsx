@@ -1,10 +1,10 @@
 import {
   BooleanInput,
   NumberInput,
+  ReferenceInput,
   SelectInput,
   SimpleForm,
   TextInput,
-  ReferenceInput,
   required,
   useRecordContext,
 } from "react-admin";
@@ -135,12 +135,34 @@ export const ExternalPaymentServiceForm = ({
         { id: "ARBIPAY", name: "ARBIPAY / SBP RUB" },
         { id: "TWO_CAN", name: "2can / SBP RUB" },
         { id: "MULTIFLOW", name: "MultiFlow / SBP RUB" },
+        { id: "DOVERKAPAY", name: "DoverkaPay / SBP RUB" },
       ]}
-      helperText="CBR и Rapira используют прежние настройки. ARBIPAY создаёт SBP QR в RUB через ARBIPAY; его курс и маржа остаются от Rapira. Секреты провайдера хранятся только в backend."
+      helperText="Выберите провайдера QR. DoverkaPay использует локально рассчитанную RUB-сумму и не меняет источник курса ЦБ/Rapira. Секреты провайдеров хранятся только в backend."
       fullWidth
     />
-    <ReferenceInput source="multiflowKycUserId" reference="users" label="Пользователь Didit для MultiFlow" perPage={1000}>
-      <SelectInput optionText={(record) => `${record.telegramId || ""} — ${record.username || record.id}`} emptyText="Не выбран" fullWidth />
+    <SelectInput
+      source="rubPaymentRateSource"
+      label="Источник курса для внешнего платежа"
+      choices={[
+        { id: "CBR", name: "ЦБ" },
+        { id: "RAPIRA", name: "Rapira" },
+      ]}
+      helperText="DoverkaPay получает уже рассчитанную EX88 сумму в RUB. Его собственные курсы не используются."
+      fullWidth
+    />
+    <ReferenceInput
+      source="multiflowKycUserId"
+      reference="users"
+      label="Пользователь Didit для MultiFlow"
+      perPage={1000}
+    >
+      <SelectInput
+        optionText={(record) =>
+          `${record.telegramId || ""} — ${record.username || record.id}`
+        }
+        emptyText="Не выбран"
+        fullWidth
+      />
     </ReferenceInput>
     <NumberInput
       source="rubPaymentCostPercent"

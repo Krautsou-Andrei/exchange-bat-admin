@@ -29,13 +29,14 @@ export type GetConfigResponse = {
   rateAutoUpdateEnabled?: boolean | null;
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   rubUsdtPairRateSource?: "CBR" | "RAPIRA" | string | null;
-  rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | string | null;
+  rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | "DOVERKAPAY" | string | null;
   adminQrPaymentProvider?:
     | "CBR"
     | "RAPIRA"
     | "ARBIPAY"
     | "TWO_CAN"
     | "MULTIFLOW"
+    | "DOVERKAPAY"
     | string
     | null;
   staffQrPaymentProvider?:
@@ -44,6 +45,7 @@ export type GetConfigResponse = {
     | "ARBIPAY"
     | "TWO_CAN"
     | "MULTIFLOW"
+    | "DOVERKAPAY"
     | string
     | null;
   multiflowTestMode?: boolean | null;
@@ -93,7 +95,7 @@ export type UpdateConfigRequest = {
   rateAutoUpdateEnabled?: boolean | string | null;
   rubUsdtRateSource?: "CBR" | "RAPIRA" | string | null;
   rubUsdtPairRateSource?: "CBR" | "RAPIRA" | string | null;
-  rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | string | null;
+  rubPaymentProvider?: "CBR" | "RAPIRA" | "ARBIPAY" | "DOVERKAPAY" | string | null;
   adminQrPaymentProvider?: string | null;
   staffQrPaymentProvider?: string | null;
   multiflowTestMode?: boolean | string | null;
