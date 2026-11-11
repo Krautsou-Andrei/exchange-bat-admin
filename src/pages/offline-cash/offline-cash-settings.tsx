@@ -1,4 +1,5 @@
 import {
+  BooleanField,
   BooleanInput,
   Datagrid,
   Edit,
