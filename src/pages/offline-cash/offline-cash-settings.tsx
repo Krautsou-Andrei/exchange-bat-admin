@@ -18,7 +18,6 @@ export const OfflineCashSettingsList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="botTitle" label="Офлайн-бот" />
       <TextField source="documentChatId" label="Канал документов" />
-      <TextField source="diditWorkflowId" label="Didit OCR workflow" />
       <BooleanField source="hasDriveCredentials" label="Google Drive" />
       <BooleanField source="driveExportEnabled" label="Выгрузка включена" />
       <AdminEditButton />
@@ -40,12 +39,6 @@ export const OfflineCashSettingsEdit = () => (
         source="documentChatId"
         label="ID канала сделок и документов"
         helperText="Обычный Telegram-канал без тем. Добавьте бота администратором канала. Подойдут -100…, @username или ссылка t.me/username."
-        fullWidth
-      />
-      <TextInput
-        source="diditWorkflowId"
-        label="Didit OCR workflow ID"
-        helperText="Укажите ID workflow Didit с включённой ID Verification (OCR). API key и webhook secret берутся из основных настроек Didit."
         fullWidth
       />
       <TextInput

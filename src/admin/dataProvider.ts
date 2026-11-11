@@ -288,6 +288,8 @@ const sanitizeExternalPaymentServicePayload = (
               ? "RAPIRA"
               : "CBR",
   multiflowKycUserId: data.multiflowKycUserId || undefined,
+  diditWorkflowId:
+    data.functionality === "OFFLINE_CASH" ? data.diditWorkflowId || null : undefined,
   isActive: Boolean(data.isActive),
 });
 

@@ -114,6 +114,18 @@ export const TelegramBotForm = ({ edit = false }: { edit?: boolean }) => (
     </FormDataConsumer>
     <FormDataConsumer>
       {({ formData }) =>
+        formData?.functionality === "OFFLINE_CASH" ? (
+          <TextInput
+            source="diditWorkflowId"
+            label="Didit OCR workflow ID"
+            helperText="Workflow с включённой ID Verification (OCR) для этого офлайн-бота. Общие API key и webhook secret Didit берутся из основных настроек."
+            fullWidth
+          />
+        ) : null
+      }
+    </FormDataConsumer>
+    <FormDataConsumer>
+      {({ formData }) =>
         formData?.functionality !== "OFFLINE_CASH" ? (
           <>
             <TextInput
