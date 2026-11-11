@@ -1,5 +1,4 @@
 import {
-  BooleanField,
   BooleanInput,
   Datagrid,
   Edit,
@@ -18,7 +17,7 @@ export const OfflineCashSettingsList = () => (
     <Datagrid rowClick="edit" bulkActionButtons={false}>
       <TextField source="botTitle" label="Офлайн-бот" />
       <TextField source="documentChatId" label="Канал документов" />
-      <BooleanField source="hasDiditApiKey" label="Didit API key" />
+      <TextField source="diditWorkflowId" label="Didit OCR workflow" />
       <BooleanField source="hasDriveCredentials" label="Google Drive" />
       <BooleanField source="driveExportEnabled" label="Выгрузка включена" />
       <AdminEditButton />
@@ -43,20 +42,11 @@ export const OfflineCashSettingsEdit = () => (
         fullWidth
       />
       <TextInput
-        source="diditApiKey"
-        label="Didit API key"
-        type="password"
-        helperText="Оставьте пустым, чтобы сохранить текущий ключ."
+        source="diditWorkflowId"
+        label="Didit OCR workflow ID"
+        helperText="Укажите ID workflow Didit с включённой ID Verification (OCR). API key и webhook secret берутся из основных настроек Didit."
         fullWidth
       />
-      <TextInput
-        source="diditWebhookSecret"
-        label="Didit webhook secret"
-        type="password"
-        helperText="Оставьте пустым, чтобы сохранить текущий секрет."
-        fullWidth
-      />
-      <TextInput source="diditWorkflowId" label="Didit workflow ID" fullWidth />
       <TextInput
         source="diditApplicationId"
         label="Didit application ID"

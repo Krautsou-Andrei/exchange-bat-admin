@@ -525,10 +525,6 @@ const sanitizeOfflineCashDeskPayload = (
 const sanitizeOfflineCashSettingsPayload = (data: Record<string, unknown>) => ({
   adminChatId: data.adminChatId || null,
   documentChatId: data.documentChatId || null,
-  ...(data.diditApiKey ? { diditApiKey: data.diditApiKey } : {}),
-  ...(data.diditWebhookSecret
-    ? { diditWebhookSecret: data.diditWebhookSecret }
-    : {}),
   diditWorkflowId: data.diditWorkflowId || null,
   diditApplicationId: data.diditApplicationId || null,
   diditKycValidityDays: data.diditKycValidityDays ?? 0,
