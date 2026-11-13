@@ -48,6 +48,10 @@ export const UserShow: FC = () => {
           <Datagrid bulkActionButtons={false} rowClick={false}>
             <DateField source="createdAt" label="Дата" showTime />
             <NumberField source="amount" label="Сумма" />
+            <TextField source="currency" label="Валюта выплаты" />
+            <NumberField source="baseAmount" label="Исходная сумма" />
+            <TextField source="baseCurrency" label="Исходная валюта" />
+            <NumberField source="conversionRate" label="Курс в USDT" />
             <NumberField source="level" label="Уровень" />
             <TextField source="exchange.id" label="ID обмена" />
             <TextField source="transaction.id" label="ID перевода" />

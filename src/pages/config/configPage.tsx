@@ -29,6 +29,9 @@ import { useUpdateProjectConfig } from "@/api/entities/projectConfig/hooks/useUp
 import { UTC_OFFSET_CHOICES } from "@/shared/constants/time-zones";
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
+import { useAdminStore } from "@/entities/admin/model/store/admin.store";
+import { ADMIN_ROLES } from "@/entities/admin/model/types/admin.type";
+
 type ReferralDefaultTarget = "refLevel1" | "refLevel2" | "refTransaction";
 
 const RATE_UPDATE_SCHEDULE_CHOICES = [
@@ -87,6 +90,50 @@ const ApplyReferralDefaultButton: FC<{
     <Box sx={{ mt: -1, mb: 2, width: "100%" }}>
       <MuiButton variant="outlined" size="small" onClick={handleApply}>
         установить всем
+      </MuiButton>
+    </Box>
+  );
+};
+
+const RecalculateReferralPaymentsButton: FC = () => {
+  const role = useAdminStore((state) => state.role);
+  const notify = useNotify();
+
+  if (role !== ADMIN_ROLES.SUPER_ADMIN) return null;
+
+  const handleRecalculate = async () => {
+    if (
+      !window.confirm(
+        "Пересчитать все реферальные начисления по успешным обменам? Балансы будут скорректированы на разницу.",
+      )
+    ) {
+      return;
+    }
+    try {
+      const { data } = await apiInstance.post<{
+        processedExchanges: number;
+        recalculatedPayments: number;
+        skipped: Array<{ exchangeId: string; reason: string }>;
+      }>("/admin/referrals/recalculate");
+      const skipped = data.skipped || [];
+      notify(
+        `Пересчитано начислений: ${data.recalculatedPayments}. Обменов обработано: ${data.processedExchanges}.${skipped.length ? ` Пропущено: ${skipped.length}.` : ""}`,
+        { type: skipped.length ? "warning" : "success" },
+      );
+    } catch (error) {
+      notify(
+        error instanceof Error
+          ? error.message
+          : "Не удалось пересчитать реферальные начисления",
+        { type: "error" },
+      );
+    }
+  };
+
+  return (
+    <Box sx={{ mt: 2, mb: 2, width: "100%" }}>
+      <MuiButton color="warning" variant="outlined" onClick={handleRecalculate}>
+        Пересчитать реферальные выплаты в USDT
       </MuiButton>
     </Box>
   );
@@ -285,6 +332,7 @@ export const ConfigPage: FC = () => {
           rateAutoUpdateEnabled: projectConfig.rateAutoUpdateEnabled ?? true,
         }}
       >
+        <RecalculateReferralPaymentsButton />
         <PasswordInput source="apiKey" label="Didit API key" fullWidth />
         <PasswordInput
           source="webhookSecret"
