@@ -277,19 +277,21 @@ const sanitizeExternalPaymentServicePayload = (
     data.rubPaymentProvider === "DOVERKAPAY"
       ? "DOVERKAPAY"
       : data.rubPaymentProvider === "MULTIFLOW"
-      ? "MULTIFLOW"
-      : data.rubPaymentProvider === "TWO_CAN"
-        ? "TWO_CAN"
-        : data.rubPaymentProvider === "ARBIPAY"
-          ? "ARBIPAY"
-          : data.rubPaymentProvider === "RAPIRA"
-            ? "RAPIRA"
-            : data.rubPaymentRateSource === "RAPIRA"
+        ? "MULTIFLOW"
+        : data.rubPaymentProvider === "TWO_CAN"
+          ? "TWO_CAN"
+          : data.rubPaymentProvider === "ARBIPAY"
+            ? "ARBIPAY"
+            : data.rubPaymentProvider === "RAPIRA"
               ? "RAPIRA"
-              : "CBR",
+              : data.rubPaymentRateSource === "RAPIRA"
+                ? "RAPIRA"
+                : "CBR",
   multiflowKycUserId: data.multiflowKycUserId || undefined,
   diditWorkflowId:
-    data.functionality === "OFFLINE_CASH" ? data.diditWorkflowId || null : undefined,
+    data.functionality === "OFFLINE_CASH"
+      ? data.diditWorkflowId || null
+      : undefined,
   isActive: Boolean(data.isActive),
 });
 
@@ -473,8 +475,7 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
       : data.offlineRoundingFromStep,
   offlineRoundingToStep:
     data.offlineRoundingToStep === "" ? undefined : data.offlineRoundingToStep,
-  offlineCostRate:
-    data.offlineCostRate === "" ? null : data.offlineCostRate,
+  offlineCostRate: data.offlineCostRate === "" ? null : data.offlineCostRate,
   roundingStep: data.roundingStep === "" ? undefined : data.roundingStep,
   exchangeMinAmount:
     data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,
@@ -501,6 +502,11 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
         };
       })
     : [],
+});
+
+const sanitizeWithdrawPayload = (data: Record<string, unknown>) => ({
+  ...(data.status !== undefined ? { status: data.status } : {}),
+  ...(data.txHash !== undefined ? { txHash: data.txHash } : {}),
 });
 
 const sanitizeOfflineCashDeskPayload = (
@@ -769,11 +775,13 @@ export const dataProvider = {
                           ? sanitizeExternalPaymentServicePayload(data)
                           : resource === "external-payment-partners"
                             ? sanitizeExternalPaymentPartnerPayload(data)
-                            : resource === "offline-cash-desks"
-                              ? sanitizeOfflineCashDeskPayload(data, false)
-                              : resource === "offline-cash-settings"
-                                ? sanitizeOfflineCashSettingsPayload(data)
-                                : data;
+                            : resource === "withdraw"
+                              ? sanitizeWithdrawPayload(data)
+                              : resource === "offline-cash-desks"
+                                ? sanitizeOfflineCashDeskPayload(data, false)
+                                : resource === "offline-cash-settings"
+                                  ? sanitizeOfflineCashSettingsPayload(data)
+                                  : data;
 
       const url =
         resource === "admin"
