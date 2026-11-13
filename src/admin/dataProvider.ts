@@ -610,6 +610,8 @@ export const dataProvider = {
           params: {
             page: Number(page),
             limit: Number(perPage),
+            sortField: params.sort?.field,
+            sortOrder: params.sort?.order,
             id: params.filter?.id,
             telegramId: params.filter?.telegramId,
             username: params.filter?.username,
