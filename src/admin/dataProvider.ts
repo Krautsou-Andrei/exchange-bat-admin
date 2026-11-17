@@ -288,6 +288,7 @@ const sanitizeExternalPaymentServicePayload = (
                 ? "RAPIRA"
                 : "CBR",
   multiflowKycUserId: data.multiflowKycUserId || undefined,
+  telegramStatusChatId: String(data.telegramStatusChatId || "").trim(),
   diditWorkflowId:
     data.functionality === "OFFLINE_CASH"
       ? data.diditWorkflowId || null

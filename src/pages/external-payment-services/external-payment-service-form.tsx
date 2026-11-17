@@ -1,5 +1,6 @@
 import {
   BooleanInput,
+  FormDataConsumer,
   NumberInput,
   ReferenceInput,
   SelectInput,
@@ -164,6 +165,18 @@ export const ExternalPaymentServiceForm = ({
         fullWidth
       />
     </ReferenceInput>
+    <FormDataConsumer>
+      {({ formData }) =>
+        formData.type === "API" ? (
+          <TextInput
+            source="telegramStatusChatId"
+            label="Telegram ID канала статусов"
+            helperText="Укажите ID канала в формате -100…; основной бот EX88 должен быть администратором канала с правом публикации сообщений."
+            fullWidth
+          />
+        ) : null
+      }
+    </FormDataConsumer>
     <NumberInput
       source="rubPaymentCostPercent"
       label="Себестоимость для внешнего платежа, %"
