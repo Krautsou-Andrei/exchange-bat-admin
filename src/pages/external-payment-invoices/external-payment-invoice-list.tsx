@@ -1,4 +1,5 @@
 import {
+  AutocompleteInput,
   Datagrid,
   DateField,
   DateInput,
@@ -6,12 +7,22 @@ import {
   List,
   ReferenceInput,
   SelectInput,
-  AutocompleteInput,
   TextField,
   TextInput,
 } from "react-admin";
 
 import { ExternalPaymentInvoiceToolbar } from "./external-payment-invoice-toolbar";
+
+const EXTERNAL_PAYMENT_STATUS_LABELS: Record<string, string> = {
+  WAIT: "Ожидает обработки",
+  PAID: "Оплачен",
+  CANCELED: "Отменён",
+  REFUNDED: "Возвращён",
+  ERROR: "Ошибка",
+};
+
+const formatExternalPaymentStatus = (status?: string) =>
+  status ? (EXTERNAL_PAYMENT_STATUS_LABELS[status] ?? status) : "";
 
 const externalPaymentInvoiceFilters = [
   <ReferenceInput
@@ -30,12 +41,7 @@ const externalPaymentInvoiceFilters = [
       label="Внешний сервис"
     />
   </ReferenceInput>,
-  <TextInput
-    key="apiKey"
-    source="apiKey"
-    label="API key / партнёр"
-    alwaysOn
-  />,
+  <TextInput key="apiKey" source="apiKey" label="API key / партнёр" alwaysOn />,
   <ReferenceInput
     key="partnerId"
     source="partnerId"
@@ -109,13 +115,30 @@ export const ExternalPaymentInvoiceList = () => (
       <TextField source="partnerInvoiceId" label="Idempotency / заказ" />
       <TextField source="partnerExternalId" label="External ID" />
       <TextField source="providerPaymentId" label="Provider ID" />
+      <TextField source="payerName" label="ФИО плательщика" />
+      <FunctionField
+        label="Ответ провайдера"
+        render={(record: {
+          responseAmount?: string;
+          responseCurrency?: string;
+        }) =>
+          record?.responseAmount
+            ? `${record.responseAmount} ${record.responseCurrency || ""}`
+            : ""
+        }
+      />
       <FunctionField
         label="Сумма"
         render={(record) =>
           record ? `${record.amount || "0.00"} ${record.currency || ""}` : ""
         }
       />
-      <TextField source="status" label="Статус" />
+      <FunctionField
+        label="Статус"
+        render={(record: { status?: string }) =>
+          formatExternalPaymentStatus(record.status)
+        }
+      />
       <TextField source="providerStatus" label="Статус API" />
       <TextField source="description" label="Описание" />
       <TextField source="lastStatusSendError" label="Ошибка" />

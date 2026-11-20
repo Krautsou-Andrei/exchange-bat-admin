@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import {
   DateField,
+  FunctionField,
   ListButton,
   Show,
   SimpleShowLayout,
@@ -8,7 +9,7 @@ import {
   TopToolbar,
 } from "react-admin";
 
-import { EXCHANGE_FIELDS_LABELS } from "../const";
+import { EXCHANGE_FIELDS_LABELS, formatExchangeStatus } from "../const";
 
 export const ExchangeShow: FC = () => {
   return (
@@ -45,9 +46,11 @@ export const ExchangeShow: FC = () => {
         />
         <TextField source="toAmount" label={EXCHANGE_FIELDS_LABELS.TO_AMOUNT} />
         <TextField source="rate" label={EXCHANGE_FIELDS_LABELS.RATE} />
-        <TextField
-          source="statusExchange"
+        <FunctionField
           label={EXCHANGE_FIELDS_LABELS.STATUS}
+          render={(record: { statusExchange?: string }) =>
+            formatExchangeStatus(record.statusExchange)
+          }
         />
       </SimpleShowLayout>
     </Show>

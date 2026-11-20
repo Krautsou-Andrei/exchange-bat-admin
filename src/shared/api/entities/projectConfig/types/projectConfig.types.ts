@@ -7,6 +7,7 @@ export type GetConfigResponse = {
   telegramMiniAppUrl?: string | null;
   whatsappUrl?: string | null;
   diditExportTelegramChatId?: string | null;
+  errorLogTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | null;
   defaultReferralExchangeLevel1Percent?: number | null;
   defaultReferralExchangeLevel2Percent?: number | null;
@@ -73,6 +74,7 @@ export type UpdateConfigRequest = {
   telegramMiniAppUrl?: string | null;
   whatsappUrl?: string | null;
   diditExportTelegramChatId?: string | null;
+  errorLogTelegramChatId?: string | null;
   referralSecondLevelEnabled?: boolean | string | null;
   defaultReferralExchangeLevel1Percent?: number | string | null;
   defaultReferralExchangeLevel2Percent?: number | string | null;

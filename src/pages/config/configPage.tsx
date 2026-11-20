@@ -269,6 +269,7 @@ export const ConfigPage: FC = () => {
           whatsappUrl: projectConfig.whatsappUrl || "",
           diditExportTelegramChatId:
             projectConfig.diditExportTelegramChatId || "",
+          errorLogTelegramChatId: projectConfig.errorLogTelegramChatId || "",
           referralSecondLevelEnabled:
             projectConfig.referralSecondLevelEnabled ?? true,
           defaultReferralExchangeLevel1Percent:
@@ -367,6 +368,12 @@ export const ConfigPage: FC = () => {
           source="diditExportTelegramChatId"
           label="Telegram chat/channel для выгрузки Didit KYC"
           helperText="Бот должен быть администратором. Можно указать @username, -100..., ссылку t.me/c/... или id канала."
+          fullWidth
+        />
+        <TextInput
+          source="errorLogTelegramChatId"
+          label="Telegram-супергруппа логов"
+          helperText="Только ID вида -100… . В группе включите «Темы» и добавьте основного бота администратором с правами писать сообщения и управлять темами."
           fullWidth
         />
         <BooleanInput

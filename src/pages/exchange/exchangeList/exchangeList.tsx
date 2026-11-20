@@ -38,6 +38,9 @@ type ExchangeListRecord = {
     paymentMethod?: string;
     paymentUrl?: string | null;
     qrUrl?: string | null;
+    payerName?: string | null;
+    responseAmount?: number | null;
+    responseCurrency?: string | null;
     statusPayment?: string;
   };
   user?: {
@@ -71,6 +74,30 @@ export const ExchangeList: FC = ({ ...props }) => {
             record.phone ? (
               <CopyableField record={record} source="phone" />
             ) : null
+          }
+          disableSort
+        />
+        <DataTable.Col
+          source="payment.payerName"
+          label={EXCHANGE_FIELDS_LABELS.PAYER_NAME}
+          render={(record: ExchangeListRecord) =>
+            record.payment?.payerName || ""
+          }
+          disableSort
+        />
+        <DataTable.Col
+          source="payment.responseAmount"
+          label={EXCHANGE_FIELDS_LABELS.RESPONSE_AMOUNT}
+          render={(record: ExchangeListRecord) =>
+            record.payment?.responseAmount ?? ""
+          }
+          disableSort
+        />
+        <DataTable.Col
+          source="payment.responseCurrency"
+          label={EXCHANGE_FIELDS_LABELS.RESPONSE_CURRENCY}
+          render={(record: ExchangeListRecord) =>
+            record.payment?.responseCurrency || ""
           }
           disableSort
         />

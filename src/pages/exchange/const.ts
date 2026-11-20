@@ -5,6 +5,9 @@ export const EXCHANGE_FIELDS_LABELS = {
   USER_ID: "ID пользователя",
   USER_NAME: "Username",
   PHONE: "Телефон",
+  PAYER_NAME: "ФИО плательщика",
+  RESPONSE_AMOUNT: "Сумма ответа провайдера",
+  RESPONSE_CURRENCY: "Валюта ответа провайдера",
   TYPE: "Тип обмена",
   FROM_CURRENCY: "С валюты",
   TO_CURRENCY: "На валюты",
@@ -28,6 +31,10 @@ export const STATUS_EXCHANGE_LABELS: Record<string, string> = {
   WAIT_BANK: "Ожидаем платеж",
   OK: "Деньги получены",
   HOLD: "Ожидаем квитанцию",
+  PAYMENT_RECEIVED_NO_PAYER_DATA:
+    "Платёж получен, ожидаются данные плательщика",
+  PAYMENT_RECEIVED_WITH_PAYER_DATA:
+    "Платёж получен, ожидает ручного подтверждения",
   CANCELED: "Отменен",
   ERROR_ANTIFRAUD: "Ошибка антифрод",
   ERROR_BANK: "Ошибка банка",
