@@ -45,6 +45,8 @@ type ExchangeListRecord = {
   };
   user?: {
     username?: string;
+    firstName?: string | null;
+    lastName?: string | null;
   };
 };
 
@@ -64,6 +66,15 @@ export const ExchangeList: FC = ({ ...props }) => {
         <DataTable.Col
           source="user.username"
           label={EXCHANGE_FIELDS_LABELS.USER_NAME}
+          disableSort
+        />
+        <DataTable.Col
+          label={EXCHANGE_FIELDS_LABELS.USER_FULL_NAME}
+          render={(record: ExchangeListRecord) =>
+            [record.user?.firstName, record.user?.lastName]
+              .filter(Boolean)
+              .join(" ")
+          }
           disableSort
         />
         <DataTable.Col

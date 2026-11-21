@@ -4,6 +4,7 @@ export const EXCHANGE_FIELDS_LABELS = {
   PAYOUT_ID: "ID вывода",
   USER_ID: "ID пользователя",
   USER_NAME: "Username",
+  USER_FULL_NAME: "ФИО пользователя",
   PHONE: "Телефон",
   PAYER_NAME: "ФИО плательщика",
   RESPONSE_AMOUNT: "Сумма ответа провайдера",

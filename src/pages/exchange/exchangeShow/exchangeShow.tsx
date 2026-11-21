@@ -22,6 +22,16 @@ export const ExchangeShow: FC = () => {
           showTime
         />
         <TextField source="userId" label={EXCHANGE_FIELDS_LABELS.USER_ID} />
+        <FunctionField
+          label={EXCHANGE_FIELDS_LABELS.USER_FULL_NAME}
+          render={(record: {
+            user?: { firstName?: string | null; lastName?: string | null };
+          }) =>
+            [record.user?.firstName, record.user?.lastName]
+              .filter(Boolean)
+              .join(" ")
+          }
+        />
         <TextField
           source="user.username"
           label={EXCHANGE_FIELDS_LABELS.USER_NAME}
