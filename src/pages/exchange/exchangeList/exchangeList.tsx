@@ -165,7 +165,7 @@ export const ExchangeList: FC = ({ ...props }) => {
         <DataTable.Col
           render={(record: ExchangeListRecord) => (
             <div className="flex flex-col gap-1">
-              {record.statusExchange === "OK" ? (
+              {record.statusExchange === "COMPLETED" ? (
                 <CopyExchangeButton record={record} />
               ) : (
                 <AdminEditButton record={record} />
@@ -203,12 +203,12 @@ const stopEventPropagation = (event: { stopPropagation?: () => void }) => {
 
 const ExchangeActionsButton = ({ record }: SendQrButtonProps) => {
   const [open, setOpen] = useState(false);
-  const isCompleted =
-    ["OK", "CANCELED"].includes(record.statusExchange ?? "") ||
-    ["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
+  const isCompleted = ["COMPLETED", "CANCELED"].includes(
+    record.statusExchange ?? "",
+  );
   const canSendQr =
     record.fromCurrency === "RUB" &&
-    !["OK", "CANCELED"].includes(record.statusExchange ?? "") &&
+    !["OK", "COMPLETED", "CANCELED"].includes(record.statusExchange ?? "") &&
     !["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
 
   if (isCompleted) {
@@ -256,7 +256,7 @@ const CopyExchangeButton = ({ record }: SendQrButtonProps) => {
   const refresh = useRefresh();
   const [isCopying, setIsCopying] = useState(false);
 
-  if (record.statusExchange !== "OK") {
+  if (record.statusExchange !== "COMPLETED") {
     return null;
   }
 
@@ -301,7 +301,7 @@ const SendQrButton = ({ record }: SendQrButtonProps) => {
   const [isSending, setIsSending] = useState(false);
   const canSendQr =
     record.fromCurrency === "RUB" &&
-    !["OK", "CANCELED"].includes(record.statusExchange ?? "") &&
+    !["OK", "COMPLETED", "CANCELED"].includes(record.statusExchange ?? "") &&
     !["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
 
   if (!canSendQr) {
@@ -369,8 +369,7 @@ const getQuickReplySuccessMessage = (action: ExchangeQuickReplyAction) => {
   if (action === "KYC") return "Ссылка на KYC отправлена";
   if (action === "WAIT_RECEIPT") return "Сообщение о квитанции отправлено";
   if (action === "CANCEL") return "Обмен отменён, пользователь уведомлён";
-  if (action === "COMPLETE_SILENTLY")
-    return "Обмен завершён без уведомления клиента";
+  if (action === "COMPLETE_SILENTLY") return "Сделка завершена";
   if (action.startsWith("FAREWELL_")) return "Прощальное сообщение отправлено";
 
   return "Обмен отмечен завершенным";
@@ -403,7 +402,7 @@ const QUICK_REPLY_BUTTONS: Array<{
   { action: "FAREWELL_3", label: "Прощание 3" },
   {
     action: "COMPLETE_SILENTLY",
-    label: "Завершить без уведомления",
+    label: "Завершить сделку",
     color: "success",
   },
   { action: "CANCEL", label: "Отменить обмен", color: "error" },
@@ -414,9 +413,9 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
   const refresh = useRefresh();
   const [sendingAction, setSendingAction] =
     useState<ExchangeQuickReplyAction | null>(null);
-  const isCompleted =
-    ["OK", "CANCELED"].includes(record.statusExchange ?? "") ||
-    ["OK", "CANCELED"].includes(record.payment?.statusPayment ?? "");
+  const isCompleted = ["COMPLETED", "CANCELED"].includes(
+    record.statusExchange ?? "",
+  );
 
   if (isCompleted) {
     return null;
@@ -437,7 +436,9 @@ const ExchangeQuickReplyButtons = ({ record }: SendQrButtonProps) => {
 
     if (
       action === "COMPLETE_SILENTLY" &&
-      !window.confirm("Завершить обмен без уведомления клиента?")
+      !window.confirm(
+        "Завершить сделку? После этого действия кнопки обмена будут скрыты.",
+      )
     ) {
       return;
     }

@@ -31,6 +31,7 @@ export const STATUS_EXCHANGE_LABELS: Record<string, string> = {
   IN_PROGRESS: "Обмен создан",
   WAIT_BANK: "Ожидаем платеж",
   OK: "Деньги получены",
+  COMPLETED: "Сделка завершена",
   HOLD: "Ожидаем квитанцию",
   PAYMENT_RECEIVED_NO_PAYER_DATA:
     "Платёж получен, ожидаются данные плательщика",

@@ -8,8 +8,8 @@ import {
   SimpleForm,
   TextInput,
   TopToolbar,
-  useRecordContext,
   useNotify,
+  useRecordContext,
   useRedirect,
 } from "react-admin";
 import type { RaRecord } from "react-admin";
@@ -120,8 +120,11 @@ const ExchangeStatusInput = () => {
   return (
     <SelectInput
       source="statusExchange"
-      choices={STATUS_EXCHANGE}
-      disabled={record?.statusExchange === "OK"}
+      choices={STATUS_EXCHANGE.filter(
+        ({ id }) =>
+          id !== "COMPLETED" || record?.statusExchange === "COMPLETED",
+      )}
+      disabled={record?.statusExchange === "COMPLETED"}
       label={EXCHANGE_FIELDS_LABELS.STATUS}
     />
   );
