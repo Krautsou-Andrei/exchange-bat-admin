@@ -44,16 +44,9 @@ const CashierCreateForm = () => (
     <TextInput
       source="telegramId"
       label="Telegram ID"
-      helperText="Пользователь должен сначала отправить /start этому боту."
+      helperText="Пользователь должен предварительно отправить /start этому боту, затем передать свой Telegram ID администратору."
       validate={required()}
       fullWidth
     />
-    <TextInput
-      source="displayName"
-      label="Имя кассира"
-      validate={required()}
-      fullWidth
-    />
-    <TextInput source="username" label="Username" fullWidth />
   </SimpleForm>
 );
