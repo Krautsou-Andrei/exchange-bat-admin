@@ -26,6 +26,7 @@ export const TelegramMessageEdit = () => (
       <TextInput
         source="text"
         label="Текст RU"
+        helperText="Поддерживается Telegram HTML. Для копируемого текста используйте <code>&lt;code&gt;значение&lt;/code&gt;</code>; Markdown-обратные кавычки не применяются."
         multiline
         minRows={8}
         fullWidth
