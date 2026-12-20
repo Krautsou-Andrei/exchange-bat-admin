@@ -151,6 +151,7 @@ export const ConfigPage: FC = () => {
       bitazzaRateUpdateTimesItems?: Array<{ time?: string }>;
       cbrRateUpdateTimesItems?: Array<{ time?: string }>;
       rapiraRateUpdateTimesItems?: Array<{ time?: string }>;
+      abcexRateUpdateTimesItems?: Array<{ time?: string }>;
     },
   ) => {
     await updateProjectConfig({
@@ -162,6 +163,9 @@ export const ConfigPage: FC = () => {
         .map((item) => item.time)
         .filter(Boolean) as string[],
       rapiraRateUpdateTimes: (values.rapiraRateUpdateTimesItems || [])
+        .map((item) => item.time)
+        .filter(Boolean) as string[],
+      abcexRateUpdateTimes: (values.abcexRateUpdateTimesItems || [])
         .map((item) => item.time)
         .filter(Boolean) as string[],
     });
@@ -299,13 +303,18 @@ export const ConfigPage: FC = () => {
           multiflowTestMode: projectConfig.multiflowTestMode ?? false,
           cbrCostMarkupPercent: projectConfig.cbrCostMarkupPercent ?? 5,
           rapiraCostMarkupPercent: projectConfig.rapiraCostMarkupPercent ?? 3,
+          abcexCostMarkupPercent: projectConfig.abcexCostMarkupPercent ?? 3,
           cbrMarginPercent: projectConfig.cbrMarginPercent ?? 2,
           rapiraMarginPercent: projectConfig.rapiraMarginPercent ?? 2,
+          abcexMarginPercent: projectConfig.abcexMarginPercent ?? 2,
           cbrPairCostMarkupPercent: projectConfig.cbrPairCostMarkupPercent ?? 5,
           rapiraPairCostMarkupPercent:
             projectConfig.rapiraPairCostMarkupPercent ?? 3,
+          abcexPairCostMarkupPercent:
+            projectConfig.abcexPairCostMarkupPercent ?? 3,
           cbrPairMarginPercent: projectConfig.cbrPairMarginPercent ?? 2,
           rapiraPairMarginPercent: projectConfig.rapiraPairMarginPercent ?? 2,
+          abcexPairMarginPercent: projectConfig.abcexPairMarginPercent ?? 2,
           binanceCostMarkupPercent:
             projectConfig.binanceCostMarkupPercent ?? 0.25,
           binanceMarginPercent: projectConfig.binanceMarginPercent ?? 2,
@@ -322,10 +331,15 @@ export const ConfigPage: FC = () => {
           rapiraRateUpdateTimesItems: (
             projectConfig.rapiraRateUpdateTimes || ["06:00", "10:00"]
           ).map((time) => ({ time })),
+          abcexRateUpdateTimesItems: (
+            projectConfig.abcexRateUpdateTimes || ["06:00", "10:00"]
+          ).map((time) => ({ time })),
           cbrRateUpdateSchedule:
             projectConfig.cbrRateUpdateSchedule || "CUSTOM",
           rapiraRateUpdateSchedule:
             projectConfig.rapiraRateUpdateSchedule || "CUSTOM",
+          abcexRateUpdateSchedule:
+            projectConfig.abcexRateUpdateSchedule || "CUSTOM",
           binanceRateUpdateSchedule:
             projectConfig.binanceRateUpdateSchedule || "CUSTOM",
           rateAutoUpdateAllSourcesTogether:
@@ -473,7 +487,7 @@ export const ConfigPage: FC = () => {
         <BooleanInput
           source="rateAutoUpdateAllSourcesTogether"
           label="Синхронизировать все источники сразу"
-          helperText="Если включено, при срабатывании любого расписания обновляются ЦБ, Rapira, Binance TH и остальные API-курсы. Если выключено — обновляется только сработавший источник, остальные берутся из сохранённых значений."
+          helperText="Если включено, при срабатывании любого расписания обновляются ЦБ, Rapira, ABCEX, Binance TH и остальные API-курсы. Если выключено — обновляется только сработавший источник, остальные берутся из сохранённых значений."
           fullWidth
         />
         <SelectInput
@@ -522,12 +536,28 @@ export const ConfigPage: FC = () => {
           </SimpleFormIterator>
         </ArrayInput>
         <SelectInput
+          source="abcexRateUpdateSchedule"
+          label="ABCEX: режим автоматической проверки"
+          choices={RATE_UPDATE_SCHEDULE_CHOICES}
+          fullWidth
+        />
+        <ArrayInput
+          source="abcexRateUpdateTimesItems"
+          label="Время проверки ABCEX USDT/RUB (Москва, UTC+3)"
+          helperText="Для режима «Ежедневно» используется первое время. Для режима «Ежечасно» список игнорируется."
+        >
+          <SimpleFormIterator inline>
+            <TextInput source="time" label="Время" type="time" />
+          </SimpleFormIterator>
+        </ArrayInput>
+        <SelectInput
           source="rubUsdtRateSource"
           label="Источник RUB/USDT для расчёта"
-          helperText="CBR и Rapira запрашиваются параллельно, а для расчёта используется выбранный источник."
+          helperText="ЦБ, Rapira и ABCEX запрашиваются параллельно, а для расчёта используется выбранный источник."
           choices={[
             { id: "CBR", name: "ЦБ" },
             { id: "RAPIRA", name: "Rapira" },
+            { id: "ABCEX", name: "ABCEX" },
           ]}
           fullWidth
         />
@@ -572,6 +602,12 @@ export const ConfigPage: FC = () => {
           fullWidth
         />
         <NumberInput
+          source="abcexCostMarkupPercent"
+          label="ABCEX: процент себестоимости"
+          helperText="По умолчанию 3%. Используется для расчёта себестоимости USDT/RUB при выбранном источнике ABCEX."
+          fullWidth
+        />
+        <NumberInput
           source="cbrMarginPercent"
           label="ЦБ: процент маржи"
           helperText="По умолчанию 2%. Используется для расчёта остальных направлений через RUB/USDT."
@@ -583,6 +619,12 @@ export const ConfigPage: FC = () => {
           helperText="По умолчанию 2%. Добавляется к себестоимости Rapira для расчёта остальных направлений."
           fullWidth
         />
+        <NumberInput
+          source="abcexMarginPercent"
+          label="ABCEX: процент маржи"
+          helperText="По умолчанию 2%. Добавляется к себестоимости ABCEX для расчёта остальных направлений."
+          fullWidth
+        />
         <SelectInput
           source="rubUsdtPairRateSource"
           label="Источник RUB/USDT для пары RUB↔USD ONLINE"
@@ -590,6 +632,7 @@ export const ConfigPage: FC = () => {
           choices={[
             { id: "CBR", name: "ЦБ" },
             { id: "RAPIRA", name: "Rapira" },
+            { id: "ABCEX", name: "ABCEX" },
           ]}
           fullWidth
         />
@@ -606,6 +649,12 @@ export const ConfigPage: FC = () => {
           fullWidth
         />
         <NumberInput
+          source="abcexPairCostMarkupPercent"
+          label="Пара RUB↔USD: ABCEX себестоимость, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник ABCEX."
+          fullWidth
+        />
+        <NumberInput
           source="cbrPairMarginPercent"
           label="Пара RUB↔USD: ЦБ маржа, %"
           helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник ЦБ."
@@ -615,6 +664,12 @@ export const ConfigPage: FC = () => {
           source="rapiraPairMarginPercent"
           label="Пара RUB↔USD: Rapira маржа, %"
           helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник Rapira."
+          fullWidth
+        />
+        <NumberInput
+          source="abcexPairMarginPercent"
+          label="Пара RUB↔USD: ABCEX маржа, %"
+          helperText="Используется только для установки курса пары RUB↔USD ONLINE, если выбран источник ABCEX."
           fullWidth
         />
         <NumberInput
