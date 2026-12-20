@@ -15,6 +15,8 @@ import {
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
+import { RateAutoUpdateInputs } from "./rate-auto-update-inputs";
+
 export const RateCreate = () => (
   <Create redirect="list">
     <SimpleForm
@@ -30,6 +32,7 @@ export const RateCreate = () => (
         offlineRoundingFromStep: 0,
         offlineRoundingToStep: 0,
         offlineCostRate: undefined,
+        autoUpdateMode: "AUTO",
       }}
     >
       <TextInput
@@ -110,6 +113,7 @@ export const RateCreate = () => (
         min={0}
         fullWidth
       />
+      <RateAutoUpdateInputs />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />

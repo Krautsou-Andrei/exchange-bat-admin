@@ -15,6 +15,8 @@ import {
 
 import { FormToolbar } from "@/shared/ui/form-toolbar";
 
+import { RateAutoUpdateInputs } from "./rate-auto-update-inputs";
+
 export const RateEdit = () => (
   <Edit mutationMode="pessimistic" redirect="list">
     <SimpleForm toolbar={<FormToolbar showDelete />}>
@@ -87,6 +89,7 @@ export const RateEdit = () => (
         min={0}
         fullWidth
       />
+      <RateAutoUpdateInputs />
       <ArrayInput source="ranges" label="Ranges">
         <SimpleFormIterator inline>
           <NumberInput source="minAmount" label="Min amount" />
