@@ -477,6 +477,13 @@ const sanitizeRatePayload = (data: Record<string, unknown>) => ({
   offlineRoundingToStep:
     data.offlineRoundingToStep === "" ? undefined : data.offlineRoundingToStep,
   offlineCostRate: data.offlineCostRate === "" ? null : data.offlineCostRate,
+  autoUpdateMode: data.autoUpdateMode || "AUTO",
+  autoUpdateTime:
+    data.autoUpdateMode === "DAILY" && typeof data.autoUpdateTime === "string"
+      ? data.autoUpdateTime.trim()
+      : null,
+  maxRate:
+    data.maxRate === "" || data.maxRate === undefined ? null : data.maxRate,
   roundingStep: data.roundingStep === "" ? undefined : data.roundingStep,
   exchangeMinAmount:
     data.exchangeMinAmount === "" ? undefined : data.exchangeMinAmount,

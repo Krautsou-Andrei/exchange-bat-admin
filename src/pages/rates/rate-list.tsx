@@ -37,6 +37,21 @@ export const RateList = () => (
       <BooleanField source="offlineCashEnabled" label="Офлайн-касса" />
       <BooleanField source="offlineCashSuspended" label="Оффлайн остановлен" />
       <FunctionField
+        label="Автообновление"
+        render={(record) =>
+          [
+            record.autoUpdateMode === "MANUAL"
+              ? "Только вручную"
+              : record.autoUpdateMode === "DAILY"
+                ? `Раз в день ${record.autoUpdateTime ?? ""}`
+                : "Авто",
+            record.maxRate ? `макс. ${record.maxRate}` : null,
+          ]
+            .filter(Boolean)
+            .join(", ")
+        }
+      />
+      <FunctionField
         label="Ranges"
         render={(record) =>
           record.ranges
